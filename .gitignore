@@ -11,8 +11,5 @@ app/data/specificfile/*
 !app/data/specificfile/.gitkeep
 
 #ignore data file in test particolari
-app/src/test/java/testparticolari/classificazione1_edss3/data/*
-!app/src/test/java/testparticolari/classificazione1_edss3/data/.gitkeep
-
-app/src/test/java/testparticolari/classificazione2_edss4/data/*
-!app/src/test/java/testparticolari/classificazione2_edss4/data/.gitkeep
+app/src/test/java/testparticolari/adataset/*
+!app/src/test/java/testparticolari/adataset/.gitkeep

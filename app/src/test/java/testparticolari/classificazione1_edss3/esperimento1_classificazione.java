@@ -13,7 +13,7 @@ import testparticolari.skipTestParticolari;
 
 import java.io.File;
 
-public class esperimento1 {
+public class esperimento1_classificazione {
 
     @Test
     public void esperimento1() throws Exception
@@ -22,8 +22,10 @@ public class esperimento1 {
         {   return; }
 
 
-        File configfile = new File("./src/test/java/testparticolari/classificazione1_edss3/data/MEGAFILESAS_POST_1994.json");
-        File fileCS = new File("./src/test/java/testparticolari/classificazione1_edss3/data/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
+        /* ------------ LOAD DATA -------------------- */
+
+        File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
@@ -32,7 +34,8 @@ public class esperimento1 {
 
         PackData pack = controllerLoad.getPackData();
 
-        //**OPTIONAL: set fature usage**
+        /* --------------- set fature usage ------------------- */
+            //**OPTIONAL: set fature usage**
         try
         {
             System.out.println("settaggio uso Ultedss");
@@ -55,12 +58,12 @@ public class esperimento1 {
         }
 
 
+        /* ------------------ Esperimento --------------------- */
 
         MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification("edss3 (agg. 2015)", new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result:");
         System.out.println("Accuracy: "+Matrix.getAccuracy().doubleValue());
-
 
 
     }

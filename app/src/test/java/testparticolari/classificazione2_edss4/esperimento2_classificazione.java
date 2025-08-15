@@ -14,7 +14,7 @@ import testparticolari.skipTestParticolari;
 import java.io.File;
 
 
-public class esperimento2 {
+public class esperimento2_classificazione {
 
     @Test
     public void esperimento_edss4() throws Exception
@@ -23,8 +23,10 @@ public class esperimento2 {
         {   return; }
 
 
-        File configfile = new File("./src/test/java/testparticolari/classificazione2_edss4/data/default.json");
-        File fileCS = new File("./src/test/java/testparticolari/classificazione2_edss4/data/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
+        /* ------------ LOAD DATA -------------------- */
+
+        File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
@@ -33,7 +35,8 @@ public class esperimento2 {
 
         PackData pack = controllerLoad.getPackData();
 
-        //**OPTIONAL: set fature usage**
+        /* --------------- set fature usage ------------------- */
+            //**OPTIONAL: set fature usage**
         try
         {
             System.out.println("settaggio uso Ultedss");
@@ -56,6 +59,7 @@ public class esperimento2 {
         }
 
 
+        /* ------------------ Esperimento --------------------- */
 
         MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification("edss4 (agg. 2015)", new MajorityVoting());
 

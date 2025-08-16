@@ -15,10 +15,17 @@ public class RegressionValidator {
     private ArrayList<Double> ActualValue;
 
 
-    public RegressionValidator() {}
+    public RegressionValidator()
+    {
+        this.ExpectedValue = new ArrayList<>();
+        this.ActualValue = new ArrayList<>();
+    }
 
     public void addPrevision(Double Expected, Double Actual)
     {
+
+
+
         this.ExpectedValue.add(Expected);
         this.ActualValue.add(Actual);
     }

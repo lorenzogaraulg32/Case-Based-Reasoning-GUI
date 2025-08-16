@@ -45,7 +45,7 @@ public class esperimento2_classificazione {
             System.out.println("settaggio uso Data edss3");
             pack.setUsageFeature("data edss3 (agg. 2015)", 0);
 
-            System.out.println("settaggio uso edss4");
+            System.out.println("settaggio uso edss3");
             pack.setUsageFeature("edss3 (agg. 2015)", 0);
 
             System.out.println("settaggio uso Data edss4");

@@ -6,7 +6,9 @@ import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
-import org.junit.Test;
+import cbrlib.packagedata.Regression.validation.RegressionValidator;
+import cbrlib.plugin_components.analyze_result.regression.MediaCampionaria;
+import org.junit.jupiter.api.Test;
 import testparticolari.skipTestParticolari;
 
 import java.io.File;
@@ -32,11 +34,32 @@ public class esperimento1_regressione {
         PackData pack = controllerLoad.getPackData();
 
         /* --------------- set fature usage ------------------- */
+        try
+        {
+            //System.out.println("settaggio uso Data edss3");
+            //pack.setUsageFeature("data edss3 (agg. 2015)", 0);
 
+            System.out.println("settaggio uso edss3");
+            pack.setUsageFeature("edss3 (agg. 2015)", 0);
+
+            System.out.println("settaggio uso edss4");
+            pack.setUsageFeature("edss4 (agg. 2015)", 0);
+
+            System.out.println("settaggio uso Data edss4");
+            pack.setUsageFeature("data edss4 (agg. 2015)", 0);
+
+            System.out.println("settaggio Feature Usage completato");
+        }
+        catch (Exception e)
+        {
+            System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
+        }
 
 
         /* ------------------ Esperimento --------------------- */
+        RegressionValidator regressionValidator = pack.ValidationForRegression("data edss3 (agg. 2015)", new MediaCampionaria());
 
+        System.out.println("scarto quadratico medio del risultato: "+regressionValidator.getResultRSME());
 
 
     }

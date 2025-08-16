@@ -325,15 +325,25 @@ public class PackData {
 
         ArrayList<Double> numElm = new ArrayList<Double>();
 
+        //per ogni caso risultato
         for (CaseResult casoR : CaseResult)
         {
-          Object FtrValue = casoR.getFeature(nomeFeature).getValore();
-          if ( !(FtrValue instanceof Double) )
-          {
-              throw new IllegalArgumentException("no Double value");
-          }
+            //get Feature target
+            Object FtrValue = casoR.getFeature(nomeFeature).getValore();
 
-          numElm.add( (Double) FtrValue );
+            //if is not null
+            if (FtrValue != null)
+            {
+                //need to be Double type or error
+                if ( !(FtrValue instanceof Double) )
+                {
+                    throw new IllegalArgumentException("no Double value");
+                }
+
+                numElm.add( (Double) FtrValue );
+            }
+            //else FtrValue is null ignore
+
         }
 
         return regCalc.Calcolate(numElm);
@@ -364,7 +374,14 @@ public class PackData {
 
             // confrontare il risultato con il suo actuale
             Double Acutal = (Double) tmpExtraction.getFeature(nomeFeature).getValore();
-            Validator.addPrevision(Acutal,RegressionResult);
+
+            //se non sono null e non sono nan, allora conta entrambi i valori contali,
+            //altrimenti ignora entrambi
+            if( ( (RegressionResult != null) && (Acutal != null) )
+                    && ( (!RegressionResult.isNaN() ) && (!Acutal.isNaN() ) ) )
+            {
+                Validator.addPrevision(Acutal,RegressionResult);
+            }
 
 
             //ri-inserire il caso rimosso

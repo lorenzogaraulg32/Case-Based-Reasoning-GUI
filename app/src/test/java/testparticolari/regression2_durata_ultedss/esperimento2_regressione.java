@@ -6,7 +6,7 @@ import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import testparticolari.skipTestParticolari;
 
 import java.io.File;

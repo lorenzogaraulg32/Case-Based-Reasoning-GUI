@@ -197,7 +197,10 @@ public class MetadataLoaderTest {
          for (String filename: Objects.requireNonNull(testdir.list()))
          {
              File filetest = new File(testdir.getCanonicalPath()+"/"+filename);
-             FileUtils.deleteQuietly(filetest);
+             if ( !filetest.getName().equals(".gitkeep") )
+             {
+                 FileUtils.deleteQuietly(filetest);
+             }
          }
 
          //elimina il file di default generato

@@ -49,6 +49,8 @@ public class MajorityVotingPesata extends ClassificationBase {
     @Override
     public String calcolate()
     {
+        //calcolo conto volta: (1.0 - ( caseResult.getDistanceFrom() / this.retrivalset.size() ) )
+
         if (this.retrivalset == null)
         {
             throw new IllegalStateException("no retrivalset loaded");
@@ -61,15 +63,19 @@ public class MajorityVotingPesata extends ClassificationBase {
         {
             Feature featureContare = caseResult.getFeature(nomeFeatrureAnalize);
 
-            Double val = howManyTimes.get( featureContare.getValoreToString() );
-            if (val == null)
+            //tutti i valori contati devono non essere nulli
+            if (featureContare.getValoreToString() != null)
             {
-                howManyTimes.put( featureContare.getValoreToString(), (1.0 - ( caseResult.getDistanceFrom() / this.retrivalset.size() ) )  );
-            }
-            else
-            {
-                val += 1.0 - ( caseResult.getDistanceFrom() / this.retrivalset.size() );
-                howManyTimes.put( featureContare.getValoreToString(), val );
+                Double val = howManyTimes.get( featureContare.getValoreToString() );
+                if (val == null)
+                {
+                    howManyTimes.put( featureContare.getValoreToString(), (1.0 - ( caseResult.getDistanceFrom() / this.retrivalset.size() ) ));
+                }
+                else
+                {
+                    val += (1.0 - ( caseResult.getDistanceFrom() / this.retrivalset.size() ) );
+                    howManyTimes.put( featureContare.getValoreToString(), val );
+                }
             }
         }
 
@@ -80,7 +86,6 @@ public class MajorityVotingPesata extends ClassificationBase {
 
         for (String value : howManyTimes.keySet() )
         {
-
             if (maxVolteValue == null)
             {
                 maxVolteValue = value;

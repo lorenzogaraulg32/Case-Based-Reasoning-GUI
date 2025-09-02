@@ -105,6 +105,11 @@ public class MulticlassConfusionMatrix {
     /* ****************************
      * get valori
      * ****************************/
+    public ArrayList<String> getArrayListOfClassLabel()
+    {
+        return new ArrayList<>(this.labelIndex.keySet());
+    }
+
     public int getClassIndex(String label)
     {
         return this.labelIndex.get(label);
@@ -173,7 +178,8 @@ public class MulticlassConfusionMatrix {
      */
     public Fraction getClassPrecision(String className)
     {
-        int indexClass = this.labelIndex.get(className);
+        Integer indexClass = this.labelIndex.get(className);
+        assert (indexClass != null);
 
         int tp = this.GenericConfusionMatrix[indexClass][indexClass];
         int sum = 0;
@@ -209,7 +215,7 @@ public class MulticlassConfusionMatrix {
         return result;
     }
 
-    
+
 
 
     //orizontali
@@ -325,23 +331,27 @@ public class MulticlassConfusionMatrix {
         return  Fraction.getFraction(numerator, denominator);
     }
 
-    public Fraction getWeightedAccuracy()
+    /**
+     *
+     * @return
+     */
+    public double getWeightedAccuracy()
     {
-        Fraction result = null;
+        Double result = 0.0;
 
         for (String key : this.labelIndex.keySet())
         {
             //prendo le due relative frazioni
-            Fraction tmpPrecision = this.getClassPrecision(key);
-            Fraction tmpRecall = this.getClassRecall(key);
+            double tmpPrecision = this.getClassPrecision(key).doubleValue();
+            double tmpRecall = this.getClassRecall(key).doubleValue();
 
             //moltiplico le due relative
-            Fraction tmp = tmpPrecision.multiplyBy(tmpRecall);
+            double tmp = tmpPrecision * tmpRecall;
 
             //sommo con le altre frazioni pesate
             if (!(result==null) )
             {
-                result = result.add(tmp);
+                result +=tmp ;
             }
             else
             { result = tmp; }

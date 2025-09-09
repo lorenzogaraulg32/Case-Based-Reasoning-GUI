@@ -13,17 +13,20 @@ public class VarianzaCampionaria implements Regression {
 
     public Double Calcolate(ArrayList<Double> numbers)
     {
+        if (numbers.size() < 2)
+        {
+            return null;
+        }
+
         double VarCamp = 0.0;
-
         Double media = new MediaCampionaria().Calcolate(numbers);
-
 
         for (Double elm: numbers)
         {
             VarCamp = VarCamp + Math.pow((elm - media), 2);
         }
 
-        return ( 1 / ( 1 - numbers.size() ) ) * VarCamp;
+        return ( (double) 1 / ( numbers.size() - 1 ) ) * VarCamp;
 
     }
 

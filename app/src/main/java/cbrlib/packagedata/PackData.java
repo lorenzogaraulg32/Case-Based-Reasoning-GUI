@@ -319,12 +319,20 @@ public class PackData {
 
     /* ************** Regression Zone ****************/
 
-
+    /**
+     *
+     * @param CaseResult array of near case
+     * @param nomeFeature is a String this name is the name of the feature to analyze (must be Double type)
+     * @param regCalc which method this function need to use to calcolate the resutl
+     * @return the result from regression
+     */
     public Double RegressionValue(ArrayList<CaseResult> CaseResult, String nomeFeature, Regression regCalc)
     {
 
         ArrayList<Double> numElm = new ArrayList<Double>();
 
+        //(syso da commentare) separare i casi
+        System.out.println("--------------------------------------------");
         //per ogni caso risultato
         for (CaseResult casoR : CaseResult)
         {
@@ -340,16 +348,22 @@ public class PackData {
                     throw new IllegalArgumentException("no Double value");
                 }
 
+                //(syso da commentare) stampa valore del caso
+                System.out.println(FtrValue);
                 numElm.add( (Double) FtrValue );
             }
             //else FtrValue is null ignore
 
         }
 
-        return regCalc.Calcolate(numElm);
+        Double result = regCalc.Calcolate(numElm);
+        //(syso da commentare) stampa valore del caso
+        System.out.println("resutl: "+result);
+
+        return result;
     }
 
-    //TODO change some result
+
     public RegressionValidator ValidationForRegression(String nomeFeature, Regression algo_clf)
     {
         //istanzio il gestore dello scarto

@@ -9,6 +9,7 @@ import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.Regression.validation.RegressionValidator;
 import cbrlib.plugin_components.analyze_result.regression.DeviazioneStandard;
 import cbrlib.plugin_components.analyze_result.regression.MediaCampionaria;
+import cbrlib.plugin_components.analyze_result.regression.VarianzaCampionaria;
 import org.junit.jupiter.api.Test;
 import testparticolari.skipTestParticolari;
 
@@ -37,11 +38,12 @@ public class esperimento1_regressione {
         /* --------------- set fature usage ------------------- */
         try
         {
-            //System.out.println("settaggio uso Data edss3");
-            //pack.setUsageFeature("data edss3 (agg. 2015)", 0);
 
             System.out.println("settaggio uso edss3");
             pack.setUsageFeature("edss3 (agg. 2015)", 0);
+
+            System.out.println("settaggio uso Data edss3");
+            pack.setUsageFeature("data edss3 (agg. 2015)", 0);
 
             System.out.println("settaggio uso edss4");
             pack.setUsageFeature("edss4 (agg. 2015)", 0);
@@ -58,7 +60,7 @@ public class esperimento1_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("data edss3 (agg. 2015)", new MediaCampionaria());
+        RegressionValidator regressionValidator = pack.ValidationForRegression("ULTEDSS", new MediaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
@@ -90,8 +92,8 @@ public class esperimento1_regressione {
         /* --------------- set fature usage ------------------- */
         try
         {
-            //System.out.println("settaggio uso Data edss3");
-            //pack.setUsageFeature("data edss3 (agg. 2015)", 0);
+            System.out.println("settaggio uso Data edss3");
+            pack.setUsageFeature("data edss3 (agg. 2015)", 0);
 
             System.out.println("settaggio uso edss3");
             pack.setUsageFeature("edss3 (agg. 2015)", 0);
@@ -111,7 +113,7 @@ public class esperimento1_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("data edss3 (agg. 2015)", new DeviazioneStandard());
+        RegressionValidator regressionValidator = pack.ValidationForRegression("ULTEDSS", new VarianzaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());

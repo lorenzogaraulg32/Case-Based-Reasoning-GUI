@@ -70,7 +70,7 @@ public class esperimento2_classificazione {
         //risultati generici
         System.out.println("Accuracy General: "+Matrix.getAccuracy().doubleValue());
 
-        System.out.println("Wueighted Accuracy: "+Matrix.getWeightedAccuracy());
+        System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
 
         //risultati per classi
         for (String tmplabel : Matrix.getArrayListOfClassLabel())
@@ -139,7 +139,7 @@ public class esperimento2_classificazione {
         //risultati generici
         System.out.println("Accuracy General: "+Matrix.getAccuracy().doubleValue());
 
-        System.out.println("Wueighted Accuracy: "+Matrix.getWeightedAccuracy());
+        System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
 
         //risultati per classi
         for (String tmplabel : Matrix.getArrayListOfClassLabel())

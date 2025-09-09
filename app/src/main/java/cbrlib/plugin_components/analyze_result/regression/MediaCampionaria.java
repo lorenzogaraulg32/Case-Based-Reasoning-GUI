@@ -13,6 +13,12 @@ public class MediaCampionaria implements Regression {
 
     public Double Calcolate(ArrayList<Double> numbers)
     {
+        if (numbers.isEmpty())
+        {
+            return null;
+        }
+
+
         Double sum = 0.0;
 
         for (Double elm: numbers)

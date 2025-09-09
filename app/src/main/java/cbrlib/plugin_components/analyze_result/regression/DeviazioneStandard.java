@@ -13,6 +13,11 @@ public class DeviazioneStandard implements Regression {
 
     public Double Calcolate(ArrayList<Double> numbers)
     {
+        if (numbers.size() < 2)
+        {
+            return null;
+        }
+
         return Math.sqrt( new VarianzaCampionaria().Calcolate(numbers) );
     }
 

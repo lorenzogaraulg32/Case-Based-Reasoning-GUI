@@ -9,7 +9,6 @@ import java.util.HashMap;
 
 /**
  * ATTENZIONE: solo per valori categorici
- *
  * this class is used to generate a N * M Confusion Matrix (N = M)
  * because a Feature can have "n" Class
  * <br>
@@ -241,7 +240,7 @@ public class MulticlassConfusionMatrix {
             sum = this.GenericConfusionMatrix[indexClass][i] + sum;
         }
 
-        return Fraction.getFraction( tp, sum);
+        return Fraction.getFraction(tp, sum);
     }
 
 
@@ -254,7 +253,7 @@ public class MulticlassConfusionMatrix {
      *
      * @return HashMap(String,Fraction) type rappresentative of Recall for all Feature
      */
-    public  HashMap<String,Fraction>  getAllRecall()
+    public  HashMap<String,Fraction> getAllRecall()
     {
         HashMap<String,Fraction> result = new HashMap<>();
         for (String key : this.labelIndex.keySet())
@@ -313,7 +312,7 @@ public class MulticlassConfusionMatrix {
 
 
 
-    public Fraction getAccuracy()
+    public Fraction getAccuracyFromPrecision()
     {
         HashMap<String,Fraction> result = this.getAllPrecision();
 
@@ -331,30 +330,51 @@ public class MulticlassConfusionMatrix {
         return  Fraction.getFraction(numerator, denominator);
     }
 
-    /**
-     *
-     * @return
-     */
-    public double getWeightedAccuracy()
+    public Fraction getAccuracy()
     {
-        Double result = 0.0;
+        int numerator = 0;
 
         for (String key : this.labelIndex.keySet())
         {
-            //prendo le due relative frazioni
-            double tmpPrecision = this.getClassPrecision(key).doubleValue();
+            int tp_index = this.labelIndex.get(key);
+             numerator += this.GenericConfusionMatrix[tp_index][tp_index];
+
+        }
+
+        return  Fraction.getFraction(numerator, this.population);
+    }
+
+
+    /**
+     *
+     * @return general Weighted Accuracy
+     */
+    public double getWeightedAccuracy()
+    {
+        double result = 0.0;
+
+        for (String key : this.labelIndex.keySet())
+        {
+            //calcolo il peso della classe
+            double classWeight = 0.0;
+
+            //trovo la popolazione per quella classe
+            for (int i = 0; i < this.GenericConfusionMatrix.length; i++)
+            {
+                classWeight += this.GenericConfusionMatrix[i][this.labelIndex.get(key)];
+            }
+            //calcolo il peso
+            classWeight = this.population - classWeight;
+            classWeight /= this.population;
+
+            //calcolo la recall della classe
             double tmpRecall = this.getClassRecall(key).doubleValue();
 
             //moltiplico le due relative
-            double tmp = tmpPrecision * tmpRecall;
+            double tmp = classWeight * tmpRecall;
 
             //sommo con le altre frazioni pesate
-            if (!(result==null) )
-            {
-                result +=tmp ;
-            }
-            else
-            { result = tmp; }
+            result += tmp;
 
         }
 

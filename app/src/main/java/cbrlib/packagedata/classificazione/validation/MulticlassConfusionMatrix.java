@@ -337,7 +337,7 @@ public class MulticlassConfusionMatrix {
         for (String key : this.labelIndex.keySet())
         {
             int tp_index = this.labelIndex.get(key);
-             numerator += this.GenericConfusionMatrix[tp_index][tp_index];
+            numerator += this.GenericConfusionMatrix[tp_index][tp_index];
 
         }
 
@@ -361,7 +361,7 @@ public class MulticlassConfusionMatrix {
             //trovo la popolazione per quella classe
             for (int i = 0; i < this.GenericConfusionMatrix.length; i++)
             {
-                classWeight += this.GenericConfusionMatrix[i][this.labelIndex.get(key)];
+                classWeight += this.GenericConfusionMatrix[this.labelIndex.get(key)][i];
             }
             //calcolo il peso
             classWeight = this.population - classWeight;

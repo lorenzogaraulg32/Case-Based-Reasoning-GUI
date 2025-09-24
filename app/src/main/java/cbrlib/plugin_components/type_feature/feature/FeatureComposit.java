@@ -7,11 +7,11 @@ import java.util.Objects;
 import java.util.Set;
 
 import cbrlib.feature.Feature;
-import cbrlib.feature.default_type.FeatureString;
+import cbrlib.feature.FeatureBase;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 
-public class FeatureComposit implements Feature {
+public class FeatureComposit extends FeatureBase {
     
     private final String nameElm;
 
@@ -38,11 +38,8 @@ public class FeatureComposit implements Feature {
      */
     public FeatureComposit(String nameFeature, Hashtable<String,Integer> value)
     {
-        if (nameFeature == null)
-        {
-            //TODO add log
-            throw new IllegalArgumentException("questo campo non può essere nullo");
-        }
+        super(nameFeature);
+
         this.nameElm = nameFeature;
         this.value = value;
     }
@@ -52,11 +49,6 @@ public class FeatureComposit implements Feature {
      *  INTERFACE FUNCTION
      * 
      ***************************************/
-    @Override
-    public String getname() 
-    {
-        return this.nameElm;
-    }
 
 
     @Override

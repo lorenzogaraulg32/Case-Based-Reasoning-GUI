@@ -1,6 +1,7 @@
 package cbrlib.feature.default_type;
 
 import cbrlib.feature.Feature;
+import cbrlib.feature.FeatureBase;
 import cbrlib.metadata.Metadata;
 
 import cbrlib.logging.Logger;
@@ -9,9 +10,8 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 
-public class FeatureString implements Feature {
+public class FeatureString extends FeatureBase {
 
-    private final String nameElm;
     private final String value;
 
     /* *******************************************************
@@ -27,12 +27,8 @@ public class FeatureString implements Feature {
      */
     public FeatureString(String nameFeature, String value)
     {
-        if (nameFeature == null)
-        {
-            Logger.writeLogsErr("FeatureString", "nameFeature is null");
-            throw new IllegalArgumentException("nameFeature is null");
-        }
-        this.nameElm = nameFeature;
+        super(nameFeature);
+
         this.value = value;
     }
    
@@ -41,12 +37,6 @@ public class FeatureString implements Feature {
      *  INTERFACE FUNCTION
      * 
      ***************************************/
-
-    @Override
-    public String getname()
-    {
-        return this.nameElm;
-    }
 
     @Override
     public String getValore() 
@@ -147,7 +137,6 @@ public class FeatureString implements Feature {
     {
         return Objects.hash(this.nameElm, this.value);
     }
-
 
 
 }

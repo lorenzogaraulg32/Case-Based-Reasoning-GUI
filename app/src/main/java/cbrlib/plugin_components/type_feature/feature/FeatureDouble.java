@@ -1,13 +1,14 @@
 package cbrlib.plugin_components.type_feature.feature;
 
 import cbrlib.feature.Feature;
+import cbrlib.feature.FeatureBase;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 
 import java.util.ArrayList;
 import java.util.Objects;
 
-public class FeatureDouble implements Feature {
+public class FeatureDouble extends FeatureBase {
 
     private final String nameElm;
     private final Double value;
@@ -26,10 +27,8 @@ public class FeatureDouble implements Feature {
      */
     public FeatureDouble(String nameFeature, Double value)
     {
-        if (nameFeature == null) {
-            //TODO add log
-            throw new IllegalArgumentException("questo campo non può essere nullo");
-        }
+        super(nameFeature);
+
         this.nameElm = nameFeature;
         this.value = value;
     }
@@ -40,13 +39,6 @@ public class FeatureDouble implements Feature {
      *  INTERFACE FUNCTION
      * 
      ***************************************/
-    
-    
-    @Override
-    public String getname() 
-    {
-        return this.nameElm;
-    }
 
     @Override
     public Double getValore() 

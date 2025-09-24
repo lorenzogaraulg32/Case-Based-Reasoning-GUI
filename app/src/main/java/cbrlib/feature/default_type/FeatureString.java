@@ -107,7 +107,6 @@ public class FeatureString extends FeatureBase {
         return dist;
     }
 
-
     /* ********************************************
      *
      *  GENERICS FUNCTION

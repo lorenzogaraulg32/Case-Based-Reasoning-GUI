@@ -67,7 +67,7 @@ public class esperimento1_classificazione {
         System.out.println("Multiclass confusion matrix Result for"+FeatureValidation+ ":");
 
         //risultati generici
-        System.out.println("Accuracy General: "+Matrix.getAccuracy().doubleValue());
+        System.out.println("Accuracy General: "+ Matrix.getAccuracy());
 
         System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
 
@@ -77,8 +77,8 @@ public class esperimento1_classificazione {
             System.out.println("--------------------------------");
             System.out.println("per la label: "+tmplabel+"\n");
 
-            System.out.println("Precision: "+Matrix.getClassPrecision(tmplabel).doubleValue());
-            System.out.println("Sensitivity: "+Matrix.getClassRecall(tmplabel).doubleValue());
+            System.out.println("Precision: "+ Matrix.getClassPrecision(tmplabel));
+            System.out.println("Sensitivity: "+ Matrix.getClassRecall(tmplabel));
             System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
         }
 
@@ -152,7 +152,7 @@ public class esperimento1_classificazione {
         System.out.println("Multiclass confusion matrix Result for"+FeatureValidation+ ":");
 
         //risultati generici
-        System.out.println("Accuracy General: "+Matrix.getAccuracy().doubleValue());
+        System.out.println("Accuracy General: "+ Matrix.getAccuracy());
 
         System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
 
@@ -162,8 +162,8 @@ public class esperimento1_classificazione {
             System.out.println("--------------------------------");
             System.out.println("per la label: "+tmplabel+"\n");
 
-            System.out.println("Precision: "+Matrix.getClassPrecision(tmplabel).doubleValue());
-            System.out.println("Sensitivity: "+Matrix.getClassRecall(tmplabel).doubleValue());
+            System.out.println("Precision: "+ Matrix.getClassPrecision(tmplabel));
+            System.out.println("Sensitivity: "+ Matrix.getClassRecall(tmplabel));
             System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
         }
 

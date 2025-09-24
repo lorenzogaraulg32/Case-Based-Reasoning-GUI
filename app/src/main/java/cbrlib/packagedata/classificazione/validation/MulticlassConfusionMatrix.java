@@ -131,7 +131,7 @@ public class MulticlassConfusionMatrix {
      * ****************************/
 
     //verticali
-    public Fraction getClassPrevalence(String className)
+    public Double getClassPrevalence(String className)
     {
         int indexClass = this.labelIndex.get(className);
 
@@ -147,16 +147,16 @@ public class MulticlassConfusionMatrix {
         int P = fp + tp;
         int N = this.population - P;
 
-        return Fraction.getFraction(P, P+N);
+        return (double) P / (P + N); //P / (P+N)
     }
 
-    public HashMap<String,Fraction> getAllPrevalence()
+    public HashMap<String,Double> getAllPrevalence()
     {
-        HashMap<String,Fraction> result = new HashMap<>();
+        HashMap<String,Double> result = new HashMap<>();
 
         for (String key : this.labelIndex.keySet())
         {
-            Fraction tmpResult = this.getClassPrevalence(key);
+            Double tmpResult = this.getClassPrevalence(key);
 
             result.put(key,tmpResult);
         }
@@ -175,7 +175,7 @@ public class MulticlassConfusionMatrix {
      * @param className is the name of the feature
      * @return Fraction type rappresentative of Precision for a Feature
      */
-    public Fraction getClassPrecision(String className)
+    public Double getClassPrecision(String className)
     {
         Integer indexClass = this.labelIndex.get(className);
         assert (indexClass != null);
@@ -189,7 +189,7 @@ public class MulticlassConfusionMatrix {
         }
 
 
-        return Fraction.getFraction((int) tp, (int) sum);
+        return (double) tp / sum;
     }
 
     /**
@@ -200,13 +200,13 @@ public class MulticlassConfusionMatrix {
      *
      * @return HashMap(String,Fraction) type rappresentative of Precision for all Feature
      */
-    public HashMap<String,Fraction> getAllPrecision()
+    public HashMap<String,Double> getAllPrecision()
     {
-        HashMap<String,Fraction> result = new HashMap<>();
+        HashMap<String,Double> result = new HashMap<>();
 
         for (String key : this.labelIndex.keySet())
         {
-            Fraction tmpResult = this.getClassPrecision(key);
+            Double tmpResult = this.getClassPrecision(key);
 
             result.put(key,tmpResult);
         }
@@ -229,7 +229,7 @@ public class MulticlassConfusionMatrix {
      * @param className is the name of the feature
      * @return Fraction type rappresentative of Recall for a Feature
      */
-    public Fraction getClassRecall(String className)
+    public Double getClassRecall(String className)
     {
         int indexClass = this.labelIndex.get(className);
         int tp = this.GenericConfusionMatrix[indexClass][indexClass];
@@ -240,7 +240,7 @@ public class MulticlassConfusionMatrix {
             sum = this.GenericConfusionMatrix[indexClass][i] + sum;
         }
 
-        return Fraction.getFraction(tp, sum);
+        return (double) tp / sum;
     }
 
 
@@ -253,12 +253,12 @@ public class MulticlassConfusionMatrix {
      *
      * @return HashMap(String,Fraction) type rappresentative of Recall for all Feature
      */
-    public  HashMap<String,Fraction> getAllRecall()
+    public  HashMap<String,Double> getAllRecall()
     {
-        HashMap<String,Fraction> result = new HashMap<>();
+        HashMap<String,Double> result = new HashMap<>();
         for (String key : this.labelIndex.keySet())
         {
-            Fraction tmpResult = this.getClassRecall(key);
+            Double tmpResult = this.getClassRecall(key);
             result.put(key,tmpResult);
         }
 
@@ -271,17 +271,11 @@ public class MulticlassConfusionMatrix {
      * @implNote this value is Calculated from recall result not directly from the Confusion Matrix
      * @return HashMap(String,Fraction) type rappresentative of False Negative Rate (FNR) for a Feature
      */
-    public Fraction getClassFNR(String className)
+    public Double getClassFNR(String className)
     {
-        Fraction tmpResult = this.getClassRecall(className);
-
-        int tmp = tmpResult.getDenominator();
-
         //execute 1 - recall result
-        Fraction less1 = Fraction.getFraction(tmp, tmp);
-        tmpResult = tmpResult.subtract(less1);
 
-        return tmpResult;
+        return 1 - this.getClassRecall(className);
     }
 
     /**
@@ -290,18 +284,15 @@ public class MulticlassConfusionMatrix {
      * @implNote this value is Calculated from recall result not directly from the Confusion Matrix
      * @return HashMap(String,Fraction) type rappresentative of Recall for all Feature
      */
-    public HashMap<String,Fraction> getAllFNR(String className)
+    public HashMap<String,Double> getAllFNR(String className)
     {
-        HashMap<String,Fraction> tmpAllResult = this.getAllRecall();
+        HashMap<String,Double> tmpAllResult = this.getAllRecall();
 
         for (String key : tmpAllResult.keySet())
         {
-            Fraction tmpResult = tmpAllResult.get(key);
-            int tmp = tmpResult.getDenominator();
-
+            Double tmpResult = tmpAllResult.get(key);
             //execute 1 - recall result
-            Fraction less1 = Fraction.getFraction(tmp, tmp);
-            tmpResult = tmpResult.subtract(less1);
+            Double tmp = 1 - tmpResult;
 
             tmpAllResult.put(key,tmpResult);
         }
@@ -310,27 +301,7 @@ public class MulticlassConfusionMatrix {
     }
 
 
-
-
-    public Fraction getAccuracyFromPrecision()
-    {
-        HashMap<String,Fraction> result = this.getAllPrecision();
-
-        int numerator = 0;
-        int denominator = 0;
-
-        for (String key : this.labelIndex.keySet())
-        {
-            Fraction tmpResult = this.getClassPrecision(key);
-
-            numerator = tmpResult.getNumerator() + numerator;
-            denominator = tmpResult.getDenominator() + denominator;
-        }
-
-        return  Fraction.getFraction(numerator, denominator);
-    }
-
-    public Fraction getAccuracy()
+    public Double getAccuracy()
     {
         int numerator = 0;
 
@@ -338,10 +309,9 @@ public class MulticlassConfusionMatrix {
         {
             int tp_index = this.labelIndex.get(key);
             numerator += this.GenericConfusionMatrix[tp_index][tp_index];
-
         }
 
-        return  Fraction.getFraction(numerator, this.population);
+        return (double) numerator / this.population;
     }
 
 
@@ -368,7 +338,7 @@ public class MulticlassConfusionMatrix {
             classWeight /= this.population;
 
             //calcolo la recall della classe
-            double tmpRecall = this.getClassRecall(key).doubleValue();
+            double tmpRecall = this.getClassRecall(key);
 
             //moltiplico le due relative
             double tmp = classWeight * tmpRecall;
@@ -386,11 +356,11 @@ public class MulticlassConfusionMatrix {
     //generali
     public double getClassF1Score(String className)
     {
-        Fraction precision = this.getClassPrecision(className);
-        Fraction recall = this.getClassRecall(className);
+        Double precision = this.getClassPrecision(className);
+        Double recall = this.getClassRecall(className);
 
-        double numerator = 2 * precision.doubleValue() * recall.doubleValue();
-        double denominator = precision.doubleValue() + recall.doubleValue();
+        double numerator = 2 * precision * recall;
+        double denominator = precision + recall;
 
         return numerator / denominator;
     }

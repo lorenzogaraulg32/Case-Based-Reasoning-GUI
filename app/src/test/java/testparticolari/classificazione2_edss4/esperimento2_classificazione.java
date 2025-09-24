@@ -27,7 +27,7 @@ public class esperimento2_classificazione {
         /* ------------ LOAD DATA -------------------- */
 
         File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
-        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994V2.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
@@ -83,6 +83,24 @@ public class esperimento2_classificazione {
             System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
         }
 
+
+        //print matrix
+        System.out.println("-----------------------------");
+        System.out.println("print matrix confusion\n");
+
+        int sizeMatrix = Matrix.getArrayListOfClassLabel().size();
+
+        System.out.println(Matrix.getArrayListOfClassLabel().toString());
+        for (int i = 0; i < sizeMatrix; i++)
+        {
+            for (int j = 0; j < sizeMatrix; j++)
+            {
+                System.out.print(Matrix.getMatrixCell(i, j)+" ");
+            }
+            System.out.println();
+        }
+
+
     }
 
 
@@ -96,7 +114,7 @@ public class esperimento2_classificazione {
         /* ------------ LOAD DATA -------------------- */
 
         File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
-        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994V2.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
@@ -151,6 +169,24 @@ public class esperimento2_classificazione {
             System.out.println("Sensitivity: "+Matrix.getClassRecall(tmplabel).doubleValue());
             System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
         }
+
+        //print matrix
+        System.out.println("-----------------------------");
+        System.out.println("print matrix confusion\n");
+
+        int sizeMatrix = Matrix.getArrayListOfClassLabel().size();
+
+        System.out.println(Matrix.getArrayListOfClassLabel().toString());
+        for (int i = 0; i < sizeMatrix; i++)
+        {
+            for (int j = 0; j < sizeMatrix; j++)
+            {
+                System.out.print(Matrix.getMatrixCell(i, j)+" ");
+            }
+            System.out.println();
+        }
+
+
 
     }
 

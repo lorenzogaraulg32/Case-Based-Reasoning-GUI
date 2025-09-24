@@ -75,20 +75,20 @@ public class MulticlassConfusionMatrix {
     }
 
 
-    public void addValue(String expected, String actual)
+    public void addValue(String ActualValue, String PredictedValue)
     {
         if (this.stopInsert == 1)
         {
            throw new IllegalArgumentException("non sono più accettati input");
         }
         //se expected o actual è null, lo tratto come uno 0 e ignoro
-        else if (expected == null || actual == null)
+        else if (ActualValue == null || PredictedValue == null)
         {
             return;
         }
 
-        int indexExpected = this.labelIndex.get(expected);
-        int indexActual = this.labelIndex.get(actual);
+        int indexExpected = this.labelIndex.get(ActualValue);
+        int indexActual = this.labelIndex.get(PredictedValue);
 
         this.GenericConfusionMatrix[indexExpected][indexActual]++;
         this.population += 1;
@@ -119,9 +119,9 @@ public class MulticlassConfusionMatrix {
         return this.population;
     }
 
-    public int getMatrixCell(int row, int col)
+    public int getMatrixCell(int ActualValue, int PredictedValue)
     {
-        return this.GenericConfusionMatrix[row][col];
+        return this.GenericConfusionMatrix[ActualValue][PredictedValue];
     }
 
 

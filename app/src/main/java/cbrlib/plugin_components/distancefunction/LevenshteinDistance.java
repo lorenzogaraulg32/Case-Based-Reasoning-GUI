@@ -17,6 +17,8 @@ public class LevenshteinDistance implements FeatureDistanceFunction
 
     public LevenshteinDistance(Metadata metaD) throws IllegalArgumentException
     {
+
+
         //qui decidere quali tipi di Feature sono accettate
         if (!(
                 ( metaD.getTipo().equals(MetadataType.CBRELMSTRING.label) ) ||

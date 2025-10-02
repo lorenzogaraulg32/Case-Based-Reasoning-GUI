@@ -83,6 +83,22 @@ public class LoaderPluginable {
         LoadPluginable();
     }
 
+    private static void LocalLoadPluginable() throws RuntimeException
+    {
+        try
+        {
+            LoadPluginable();
+        }
+        catch (IOException e) {
+            Logger.writeLogsErr("LoaderPluginable: ","Failed to load pluginable items "+e.getLocalizedMessage());
+            throw new RuntimeException(e);
+        }
+        catch (Exception e) {
+            Logger.writeLogsErr("LoaderPluginable: ","genercic error: "+e.getLocalizedMessage());
+        }
+    }
+
+
     /* ************************************
      *
      *  CLASS UTILITY
@@ -96,7 +112,8 @@ public class LoaderPluginable {
      */
     public static Map<String, Class<?>> getComponents (String name)
     {
-        assert (pluginableItem != null);
+        LocalLoadPluginable();
+        //assert (pluginableItem != null);
 
         return pluginableItem.get(name);
     }
@@ -108,7 +125,9 @@ public class LoaderPluginable {
      */
     public static ArrayList<String> getCommonName (String name)
     {
-        assert (pluginableItem != null);
+        LocalLoadPluginable();
+
+        //assert (pluginableItem != null);
 
         return new ArrayList<String>( pluginableItem.get(name).keySet() );
     }

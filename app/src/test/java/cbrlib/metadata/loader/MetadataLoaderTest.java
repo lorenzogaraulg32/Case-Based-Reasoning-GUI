@@ -26,7 +26,7 @@ public class MetadataLoaderTest {
     @BeforeAll
     static void initFileValido1() throws Exception
     {
-        LoaderPluginable.LoadPluginable();
+        //LoaderPluginable.LoadPluginable();
 
         ArrayList<JsonObject> metaconf = new  ArrayList<JsonObject>();
         MetadataProprieta mtdconf;
@@ -76,7 +76,7 @@ public class MetadataLoaderTest {
     @BeforeAll
     static void initFileNonValido1() throws Exception
     {
-        LoaderPluginable.LoadPluginable();
+        //LoaderPluginable.LoadPluginable();
 
         ArrayList<JsonObject> metaconf;
         MetadataProprieta mtdconf;

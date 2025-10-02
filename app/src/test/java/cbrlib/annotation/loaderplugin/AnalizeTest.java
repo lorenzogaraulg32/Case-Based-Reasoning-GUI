@@ -20,7 +20,7 @@ public class AnalizeTest {
     @Test
     public void analize_classes() throws Exception
     {
-        LoaderPluginable.LoadPluginable();
+        //LoaderPluginable.LoadPluginable();
 
         assertNotNull( getComponents(PluginableType.MetadataType.label) );
     }
@@ -40,7 +40,7 @@ public class AnalizeTest {
         /*   metadata definition   */
 
         //load plugin
-        LoaderPluginable.LoadPluginable();
+        //LoaderPluginable.LoadPluginable();
         assertNotNull( getComponents(PluginableType.MetadataType.label) );
 
 

@@ -21,7 +21,7 @@ public class FeatureDoubleTest {
     @BeforeAll
     public static void setUp () throws IOException
     {
-        LoaderPluginable.LoadPluginable();
+        //LoaderPluginable.LoadPluginable();
     }
 
 

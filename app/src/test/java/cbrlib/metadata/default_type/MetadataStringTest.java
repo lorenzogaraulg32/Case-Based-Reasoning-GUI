@@ -1,12 +1,13 @@
 package cbrlib.metadata.default_type;
 
 import cbrlib.feature.Feature;
+import cbrlib.plugin_components.type_feature.metadata_feature.MetadataDouble;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 
 import cbrlib.metadata.MetadataProprieta;
-import cbrlib.plugincomponentssystem.annotation.specification.MetadataType;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,7 +21,7 @@ public class MetadataStringTest {
     {
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "provanome";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "s1"+ MetadataBase.SEPARATOREMETADATI +"s2"+ MetadataBase.SEPARATOREMETADATI +"s3"; //SEPARATORE: ";"
 
         metaD.opzionale = true;
@@ -31,7 +32,7 @@ public class MetadataStringTest {
         
 
         assertEquals("provanome", elm.getName());
-        assertEquals(MetadataType.CBRELMSTRING.label, elm.getTipo());
+        assertEquals(MetadataString.class.getAnnotation(CommonName.class).name(), elm.getTipo());
         assertEquals("s1"+ MetadataBase.SEPARATOREMETADATI +"s2"+ MetadataBase.SEPARATOREMETADATI +"s3", elm.getRangeToString());
         
 
@@ -56,7 +57,7 @@ public class MetadataStringTest {
         metaD.strongRange = true;
         metaD.funzionedistanza = "default";
 
-        metaD.tipo = MetadataType.CBRELMDOUBLE.label;
+        metaD.tipo = MetadataDouble.class.getAnnotation(CommonName.class).name();
         MetadataString elm1 = new MetadataString(metaD);
         assertNotNull(elm1);
 
@@ -194,7 +195,7 @@ public class MetadataStringTest {
 
         JsonObject expected = new JsonObject();
         expected.addProperty("nome","provanome");
-        expected.addProperty("tipo", MetadataType.CBRELMSTRING.label);
+        expected.addProperty("tipo", MetadataString.class.getAnnotation(CommonName.class).name());
         expected.addProperty("range","ciao;poppo");
         expected.addProperty("opzionale",true);
         expected.addProperty("strongRange",false);

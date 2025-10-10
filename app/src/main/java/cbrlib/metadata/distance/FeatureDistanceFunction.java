@@ -3,14 +3,16 @@ package cbrlib.metadata.distance;
 import cbrlib.feature.Feature;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
-import cbrlib.plugincomponentssystem.annotation.specification.DistanceFunctionType;
+import cbrlib.plugincomponentssystem.annotation.SupportedType;
+import cbrlib.plugincomponentssystem.annotation.specification.DefaultLabel;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
-import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Map;
 
 public interface FeatureDistanceFunction {
@@ -44,39 +46,44 @@ public interface FeatureDistanceFunction {
      */
     public static FeatureDistanceFunction choseDistanceFunction(String nomeFunction, Metadata MetaDFeature)
     {
-        /*
-        try {
-            LoaderPluginable.LoadPluginable(); //just in case
-        } catch (IOException e) {
-            Logger.writeLogsErr("FeatureDistanceFunction","errore di loader");
-        }
-         */
-
         FeatureDistanceFunction returnvalue = null;
 
         //retrive readed Pluginable distance functions
         Map<String, Class<?>> DistanceFunctions = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
         Class<?> DistanceFunction = DistanceFunctions.get(nomeFunction);
 
-        //se la funzione non è nella map table e non è deafault label
-        if ( (DistanceFunction == null) && !nomeFunction.equals(DistanceFunctionType.DEFAULT.label) )
+        //se la funzione non è nella map table e non è default label
+        if ( (DistanceFunction == null) && !nomeFunction.equals(DefaultLabel.DEFAULT.label) )
         {
             Logger.writeLogsWarn("FeatureDistanceFunction","funzione di distanza non trovata, set default string usage");
         }
-        //se la funzione
-        else if ( !(DistanceFunction == null) )
+        //se la funzione esiste
+        else if (DistanceFunction != null)
         {
-            try {
-                Constructor<?> cons = DistanceFunction.getConstructor(Metadata.class);
-                returnvalue = (FeatureDistanceFunction) cons.newInstance(MetaDFeature);
-            }
-            catch (NoSuchMethodException e)
+            //check if this distance function is valid for this type of data
+            String[] supportedFeature = DistanceFunction.getAnnotation(SupportedType.class).value();
+            String commonName = MetaDFeature.getClass().getAnnotation(CommonName.class).name();
+
+            //se la funzione di distanza supporta questo metadato
+            if (Arrays.asList(supportedFeature).contains(commonName))
             {
-                Logger.writeLogsErr("FeatureDistanceFunction","nessun costruttore per la DistanceFunction: "+DistanceFunction.getName());
+                //prova a istanziare il la funzione di distanza
+                try {
+                    Constructor<?> cons = DistanceFunction.getConstructor(Metadata.class);
+                    returnvalue = (FeatureDistanceFunction) cons.newInstance(MetaDFeature);
+                }
+                catch (NoSuchMethodException e)
+                {
+                    Logger.writeLogsErr("FeatureDistanceFunction","nessun costruttore per la DistanceFunction: "+DistanceFunction.getName());
+                }
+                catch (InvocationTargetException | InstantiationException | IllegalAccessException e)
+                {
+                    Logger.writeLogsErr("FeatureDistanceFunction",e.getMessage());
+                }
             }
-            catch (InvocationTargetException | InstantiationException | IllegalAccessException e)
+            else
             {
-                Logger.writeLogsErr("FeatureDistanceFunction",e.getMessage());
+                Logger.writeLogsErr("FeatureDistanceFunction","la funzione di distanza: "+nomeFunction+" non supporta il metadato: "+MetaDFeature.getName()+" set Default");
             }
         }
 
@@ -87,7 +94,7 @@ public interface FeatureDistanceFunction {
      * this function return the name of all Supported Type of FeatureDistanceFunction
      * @return ArrayList<String> where String is the name of one of supported types
      */
-    public static ArrayList<String> getAllSupportedTypes()
+    public static ArrayList<String> getAllisLoadedTypes()
     {
         ArrayList<String> FeatureDistanceFunctionList = new ArrayList<>( LoaderPluginable.getCommonName(PluginableType.FeatureDistanceFunction.label) );
         FeatureDistanceFunctionList.add("default");
@@ -103,6 +110,7 @@ public interface FeatureDistanceFunction {
     public static boolean isSupported(String typeName)
     {
         ArrayList<String> typeAccepted = LoaderPluginable.getCommonName(PluginableType.FeatureDistanceFunction.label);
+
         if (typeAccepted.contains(typeName))
         {
             return true;

@@ -3,6 +3,7 @@ package cbrlib.metadata;
 import java.util.Hashtable;
 
 import cbrlib.metadata.distance.FeatureDistanceFunction;
+import cbrlib.plugincomponentssystem.annotation.specification.DefaultLabel;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -79,7 +80,7 @@ public class MetadataProprieta {
         
         if (this.tipo == null) 
         {
-            this.tipo = "stringa";
+            this.tipo = DefaultLabel.DEFAULTMETADATA.label;
         }
         conf.addProperty("tipo", this.tipo);
 

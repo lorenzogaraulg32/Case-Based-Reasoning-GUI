@@ -78,8 +78,8 @@ public class esperimento2_regressione {
 
         /* ------------ LOAD DATA --------------------*/
 
-        File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
-        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
+        File configfile = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned_Regression.json");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned_edss4.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);

@@ -4,7 +4,7 @@ import cbrlib.feature.Feature;
 import cbrlib.plugin_components.type_feature.feature.FeatureDouble;
 import cbrlib.feature.default_type.FeatureString;
 import cbrlib.metadata.MetadataProprieta;
-import cbrlib.plugincomponentssystem.annotation.specification.MetadataType;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.metadata.default_type.MetadataBase;
 import cbrlib.metadata.default_type.MetadataString;
 import org.junit.jupiter.api.Test;
@@ -53,7 +53,7 @@ class FeatureStringTest {
     {
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "nome1";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "S"+ MetadataBase.SEPARATOREMETADATI +"N"; //SEPARATORE: ";"
 
         metaD.opzionale = true;
@@ -89,7 +89,7 @@ class FeatureStringTest {
     {
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "nome1";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "S"+ MetadataBase.SEPARATOREMETADATI +"N"; //SEPARATORE: ";"
 
         metaD.opzionale = true;
@@ -119,7 +119,7 @@ class FeatureStringTest {
     {
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "nome1";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "S"+ MetadataBase.SEPARATOREMETADATI +"N"; //SEPARATORE: ";"
 
         metaD.opzionale = true;
@@ -150,7 +150,7 @@ class FeatureStringTest {
     {
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "nome1";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "S1"+ MetadataBase.SEPARATOREMETADATI +"N2"; //SEPARATORE: ";"
 
         metaD.opzionale = true;

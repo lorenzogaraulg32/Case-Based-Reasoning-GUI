@@ -1,25 +1,30 @@
 package cbrlib.plugincomponentssystem.annotation.specification;
 
+import cbrlib.metadata.default_type.MetadataString;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
+
 import java.util.ArrayList;
 
-public enum MetadataType {
+public enum DefaultLabel {
 
     //tipi accettati
-    CBRELMSTRING("stringa"),
-    CBRELMDOUBLE("numero"),
-    CBRELMCOMPOSIT("composito");
+
+    //nomefunzione("label corrispondente nel config file"),
+    DEFAULT("default"),
+    DEFAULTMETADATA(MetadataString.class.getAnnotation(CommonName.class).name());
+
 
 
     /* ***************************************
-     * 
+     *
      * INSTANCE CLASS
-     * 
+     *
      *********************************/
 
     //per ogni tipo accettato ha questo
     public final String label;
 
-    private MetadataType(String label) {
+    private DefaultLabel(String label) {
         this.label = label;
     }
 
@@ -31,10 +36,10 @@ public enum MetadataType {
      *********************************/
     public static ArrayList<String> getAllabel()
     {
-        MetadataType[] arr = MetadataType.values();
-        ArrayList<String> Alllabel = new ArrayList<String>();
+        DefaultLabel[] arr = DefaultLabel.values();
+        ArrayList<String> Alllabel = new ArrayList<>();
 
-        for (MetadataType type : arr)
+        for (DefaultLabel type : arr)
         {
             Alllabel.add(type.label);
         }

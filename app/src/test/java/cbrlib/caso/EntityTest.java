@@ -6,7 +6,7 @@ import cbrlib.feature.default_type.FeatureString;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.default_type.MetadataBase;
 import cbrlib.metadata.Metadata;
-import cbrlib.plugincomponentssystem.annotation.specification.MetadataType;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.metadata.default_type.MetadataString;
 import org.junit.jupiter.api.Test;
 
@@ -130,7 +130,7 @@ public class EntityTest {
         //createMetadata nome1
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "nome1";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "S1"+ MetadataBase.SEPARATOREMETADATI + "S2"+ MetadataBase.SEPARATOREMETADATI + "S3";
 
         metaD.opzionale = false;
@@ -141,7 +141,7 @@ public class EntityTest {
         //createMetadata nome2
         MetadataProprieta metaD2 = new MetadataProprieta();
         metaD2.nome = "nome2";
-        metaD2.tipo = MetadataType.CBRELMSTRING.label;
+        metaD2.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD2.range = "pippo"+ MetadataBase.SEPARATOREMETADATI +"porlo";
 
         metaD2.opzionale = true;

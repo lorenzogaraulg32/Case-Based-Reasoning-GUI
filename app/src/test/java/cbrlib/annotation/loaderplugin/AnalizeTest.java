@@ -1,11 +1,12 @@
 package cbrlib.annotation.loaderplugin;
 
+import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
-import cbrlib.plugincomponentssystem.annotation.specification.MetadataType;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.default_type.MetadataBase;
 import cbrlib.metadata.default_type.MetadataString;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Constructor;
@@ -31,7 +32,7 @@ public class AnalizeTest {
         /*   metadata definition   */
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "provanome";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "s1"+ MetadataBase.SEPARATOREMETADATI +"s2"+ MetadataBase.SEPARATOREMETADATI +"s3"; //SEPARATORE: ";"
 
         metaD.opzionale = true;
@@ -50,9 +51,9 @@ public class AnalizeTest {
         Constructor<?> cons = MetaDataStringa.getConstructor(MetadataProprieta.class);
         MetadataString elm = (MetadataString) cons.newInstance(metaD);
 
-        assertNotNull(elm);
+        Assertions.assertNotNull(elm);
         assertEquals("provanome", elm.getName());
-        assertEquals(MetadataType.CBRELMSTRING.label, elm.getTipo());
+        assertEquals(MetadataString.class.getAnnotation(CommonName.class).name(), elm.getTipo());
         assertEquals("s1"+ MetadataBase.SEPARATOREMETADATI +"s2"+ MetadataBase.SEPARATOREMETADATI +"s3", elm.getRangeToString());
 
     }

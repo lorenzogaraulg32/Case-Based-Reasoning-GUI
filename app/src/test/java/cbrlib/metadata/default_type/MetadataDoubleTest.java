@@ -2,7 +2,7 @@ package cbrlib.metadata.default_type;
 
 import cbrlib.feature.Feature;
 import cbrlib.metadata.MetadataProprieta;
-import cbrlib.plugincomponentssystem.annotation.specification.MetadataType;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -20,7 +20,7 @@ public class MetadataDoubleTest {
     {
         MetadataProprieta metaD = new MetadataProprieta();
         metaD.nome = "provanome";
-        metaD.tipo = MetadataType.CBRELMSTRING.label;
+        metaD.tipo = MetadataString.class.getAnnotation(CommonName.class).name();
         metaD.range = "2" + MetadataBase.SEPARATOREMETADATI + "124";
 
         metaD.opzionale = true;
@@ -32,7 +32,7 @@ public class MetadataDoubleTest {
 
 
         assertEquals("provanome", elm.getName());
-        assertEquals(MetadataType.CBRELMDOUBLE.label, elm.getTipo());
+        assertEquals(MetadataDouble.class.getAnnotation(CommonName.class).name(), elm.getTipo());
         assertEquals("2.0" + MetadataBase.SEPARATOREMETADATI + "124.0", elm.getRangeToString());
 
 
@@ -53,7 +53,7 @@ public class MetadataDoubleTest {
         metaD.funzionedistanza = "default";
         metaD.customProprieta = new Hashtable<>();
 
-        metaD.tipo = MetadataType.CBRELMDOUBLE.label;
+        metaD.tipo = MetadataDouble.class.getAnnotation(CommonName.class).name();
         MetadataDouble elm1 = new MetadataDouble(metaD);
         assertNotNull(elm1);
 

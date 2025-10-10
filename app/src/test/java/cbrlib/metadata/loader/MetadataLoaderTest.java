@@ -3,7 +3,6 @@ package cbrlib.metadata.loader;
 
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
-import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import com.google.gson.JsonObject;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.AfterAll;

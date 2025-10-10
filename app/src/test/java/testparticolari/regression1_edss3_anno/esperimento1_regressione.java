@@ -112,7 +112,7 @@ public class esperimento1_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss4", new VarianzaCampionaria());
+        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss3", new VarianzaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());

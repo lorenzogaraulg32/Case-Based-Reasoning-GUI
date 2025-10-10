@@ -2,8 +2,6 @@ package cbrlib.packagedata.classificazione.validation;
 
 
 import cbrlib.metadata.Metadata;
-import org.apache.commons.lang3.math.Fraction;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -138,16 +136,13 @@ public class MulticlassConfusionMatrix {
         int tp = this.GenericConfusionMatrix[indexClass][indexClass];
 
         //False positive for A class
-        int fp = 0;
+        int P = 0;
         for (int i = 0; i < this.GenericConfusionMatrix[indexClass].length; i++)
         {
-            fp += this.GenericConfusionMatrix[indexClass][i];
+            P += this.GenericConfusionMatrix[indexClass][i];
         }
 
-        int P = fp + tp;
-        int N = this.population - P;
-
-        return (double) P / (P + N); //P / (P+N)
+        return (double) P / this.population; //P / (P+N)
     }
 
     public HashMap<String,Double> getAllPrevalence()
@@ -334,7 +329,6 @@ public class MulticlassConfusionMatrix {
                 classWeight += this.GenericConfusionMatrix[this.labelIndex.get(key)][i];
             }
             //calcolo il peso
-            classWeight = this.population - classWeight;
             classWeight /= this.population;
 
             //calcolo la recall della classe

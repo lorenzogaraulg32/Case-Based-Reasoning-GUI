@@ -14,7 +14,7 @@ import java.util.HashMap;
 
 import static org.junit.Assert.*;
 
-public class testMatrixConfusion {
+public class testMultiClassMatrixConfusion {
 
     private TestMetadata metadata;
     private MulticlassConfusionMatrix matrix;

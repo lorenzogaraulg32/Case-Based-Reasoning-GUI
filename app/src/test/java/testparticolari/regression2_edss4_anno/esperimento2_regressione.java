@@ -1,4 +1,4 @@
-package testparticolari.regression2_durata_ultedss;
+package testparticolari.regression2_edss4_anno;
 
 import cbrlib.Loader;
 import cbrlib.caso.loader.CaseLoader;
@@ -17,15 +17,15 @@ import java.io.File;
 public class esperimento2_regressione {
 
     @Test
-    public void testRegression1_durata_ultedss() throws Exception
+    public void testRegression1_edss4() throws Exception
     {
         if (skipTestParticolari.skipTest == 1) //if specific file not present
         {   return; }
 
         /* ------------ LOAD DATA --------------------*/
 
-        File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
-        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994.CSV");
+        File configfile = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned_Regression.json");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned_edss4.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
@@ -39,7 +39,7 @@ public class esperimento2_regressione {
         {
 
             System.out.println("settaggio uso edss3");
-            pack.setUsageFeature("edss3 (agg. 2015)", 0);
+            pack.setUsageFeature("anni_a_edss3", 0);
 
             System.out.println("settaggio uso Data edss3");
             pack.setUsageFeature("data edss3 (agg. 2015)", 0);
@@ -59,7 +59,7 @@ public class esperimento2_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("DURATA_ULTEDSS", new MediaCampionaria());
+        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss4", new MediaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
@@ -71,7 +71,7 @@ public class esperimento2_regressione {
 
 
     @Test
-    public void testRegression2_durata_ultedss() throws Exception
+    public void testRegression2_edss4() throws Exception
     {
         if (skipTestParticolari.skipTest == 1) //if specific file not present
         {   return; }
@@ -92,7 +92,7 @@ public class esperimento2_regressione {
         try
         {
             System.out.println("settaggio uso Data edss3");
-            pack.setUsageFeature("data edss3 (agg. 2015)", 0);
+            pack.setUsageFeature("anni_a_edss3", 0);
 
             System.out.println("settaggio uso edss3");
             pack.setUsageFeature("edss3 (agg. 2015)", 0);
@@ -112,7 +112,7 @@ public class esperimento2_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("DURATA_ULTEDSS", new VarianzaCampionaria());
+        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss4", new VarianzaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());

@@ -25,8 +25,8 @@ public class esperimento1_classificazione {
 
         /* ------------ LOAD DATA -------------------- */
 
-        File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
-        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994V2.CSV");
+        File configfile = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned.json");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
@@ -60,11 +60,13 @@ public class esperimento1_classificazione {
 
 
         /* ------------------ Esperimento --------------------- */
-        String FeatureValidation = "edss3 (agg. 2015)";
+                                //TARGET_EDSS3 , edss3 (agg. 2015)
+        String FeatureValidation = "TARGET_EDSS3";
 
         MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new MajorityVoting());
 
-        System.out.println("Multiclass confusion matrix Result for"+FeatureValidation+ ":");
+        System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
+        System.out.println("using MajorityVoting" + ": ");
 
         //risultati generici
         System.out.println("Accuracy General: "+ Matrix.getAccuracy());
@@ -110,8 +112,8 @@ public class esperimento1_classificazione {
 
         /* ------------ LOAD DATA -------------------- */
 
-        File configfile = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_POST_1994.json");
-        File fileCS = new File("./src/test/java/testparticolari/adataset/MEGAFILESAS_SOLO_colonne_POST_1994V2.CSV");
+        File configfile = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned.json");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned.CSV");
 
         MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
         CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
@@ -145,11 +147,14 @@ public class esperimento1_classificazione {
 
 
         /* ------------------ Esperimento --------------------- */
-        String FeatureValidation = "edss3 (agg. 2015)";
+                                    //TARGET_EDSS3 , edss3 (agg. 2015)
+        String FeatureValidation = "TARGET_EDSS3";
 
         MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new MajorityVotingPesata());
 
-        System.out.println("Multiclass confusion matrix Result for"+FeatureValidation+ ":");
+
+        System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
+        System.out.println("using MajorityVotingPesata" + ": ");
 
         //risultati generici
         System.out.println("Accuracy General: "+ Matrix.getAccuracy());

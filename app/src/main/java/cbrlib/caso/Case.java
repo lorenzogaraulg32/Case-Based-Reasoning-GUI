@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.util.*;
 
 import cbrlib.feature.Feature;
+import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.logging.ErrorMsg;
 import com.google.gson.JsonObject;
@@ -34,6 +35,7 @@ public class Case implements Comparable<Case>{
     {
         if ( this.caso.get(nomeFeature) != null )
         {
+            Logger.writeLogsErr("Case", ErrorMsg.ERRORE_EXSISTING_ELM +" "+ nomeFeature);
             throw new IllegalArgumentException(ErrorMsg.ERRORE_EXSISTING_ELM);
         }
         this.caso.put(nomeFeature, elm);

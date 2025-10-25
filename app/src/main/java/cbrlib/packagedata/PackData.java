@@ -473,9 +473,14 @@ public class PackData {
     {
         ArrayList<Integer> TestCaseSetIndex = new ArrayList<>(testCaseSet.keySet());
         Collections.sort(TestCaseSetIndex);
+
         for (int j = 0; j < testCaseSet.size(); j++)
         {
-            this.dataset.add(TestCaseSetIndex.get(j), testCaseSet.get(j));
+            int index = TestCaseSetIndex.get(j);
+            Case testCase = testCaseSet.get(index);
+
+            assert(testCase !=null);
+            this.dataset.add(index, testCase);
         }
     }
 

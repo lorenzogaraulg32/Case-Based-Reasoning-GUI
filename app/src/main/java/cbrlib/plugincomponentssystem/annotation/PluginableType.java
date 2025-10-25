@@ -5,6 +5,8 @@ public enum PluginableType {
     MetadataType("MetadataType"),
     FeatureDistanceFunction("FeatureDistanceFunction"),
 
+    /*ValidationStrategy("ValidationStrategy"),*/
+
     RegressionComponent("RegressionComponent"),
     ClassificationComponent("ClasificationComponent");
 

@@ -350,8 +350,6 @@ public class PackData {
                     throw new IllegalArgumentException("no Double value");
                 }
 
-                //(syso da commentare) stampa valore del caso
-                System.out.println(FtrValue);
                 numElm.add( (Double) FtrValue );
             }
             //else FtrValue is null ignore
@@ -359,8 +357,6 @@ public class PackData {
         }
 
         Double result = regCalc.Calcolate(numElm);
-        //(syso da commentare) stampa valore del caso
-        System.out.println("resutl: "+result);
 
         return result;
     }
@@ -406,12 +402,7 @@ public class PackData {
             }
 
             //ri-inserire i casi rimossi
-            ArrayList<Integer> TestCaseSetIndex = new ArrayList<>(TestCaseSet.keySet());
-            Collections.sort(TestCaseSetIndex);
-            for (int j = 0; j < TestCaseSet.size(); j++)
-            {
-                this.dataset.add(TestCaseSetIndex.get(j),TestCaseSet.get(j));
-            }
+            MergeDatasetAndTestDataset(TestCaseSet);
         }
 
 
@@ -469,18 +460,23 @@ public class PackData {
             }
 
             //ri-inserire i casi rimossi
-            ArrayList<Integer> TestCaseSetIndex = new ArrayList<>(TestCaseSet.keySet());
-            Collections.sort(TestCaseSetIndex);
-            for (int j = 0; j < TestCaseSet.size(); j++)
-            {
-                this.dataset.add(TestCaseSetIndex.get(j),TestCaseSet.get(j));
-            }
+            MergeDatasetAndTestDataset(TestCaseSet);
         }
 
         //ottenere una classe risultato
         MatrixTemp.endInsertValue();
 
         return MatrixTemp;
+    }
+
+    private void MergeDatasetAndTestDataset(HashMap<Integer, Case> testCaseSet)
+    {
+        ArrayList<Integer> TestCaseSetIndex = new ArrayList<>(testCaseSet.keySet());
+        Collections.sort(TestCaseSetIndex);
+        for (int j = 0; j < testCaseSet.size(); j++)
+        {
+            this.dataset.add(TestCaseSetIndex.get(j), testCaseSet.get(j));
+        }
     }
 
 

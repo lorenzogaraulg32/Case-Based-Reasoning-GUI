@@ -13,7 +13,6 @@ import cbrlib.metadata.Metadata;
 
 public class FeatureComposit extends FeatureBase {
     
-    private final String nameElm;
 
     private final Hashtable<String,Integer> value;
 
@@ -39,8 +38,6 @@ public class FeatureComposit extends FeatureBase {
     public FeatureComposit(String nameFeature, Hashtable<String,Integer> value)
     {
         super(nameFeature);
-
-        this.nameElm = nameFeature;
         this.value = value;
     }
 

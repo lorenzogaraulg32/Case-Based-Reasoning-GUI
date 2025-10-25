@@ -10,7 +10,7 @@ import java.util.Objects;
 
 public class FeatureDouble extends FeatureBase {
 
-    private final String nameElm;
+
     private final Double value;
 
 
@@ -28,8 +28,6 @@ public class FeatureDouble extends FeatureBase {
     public FeatureDouble(String nameFeature, Double value)
     {
         super(nameFeature);
-
-        this.nameElm = nameFeature;
         this.value = value;
     }
 

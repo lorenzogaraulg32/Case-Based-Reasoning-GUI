@@ -4,6 +4,7 @@ import cbrlib.caso.Case;
 import cbrlib.packagedata.validationstrategy.ValidationStrategy;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class KFoldIter implements ValidationStrategy {
 
@@ -30,10 +31,10 @@ public class KFoldIter implements ValidationStrategy {
 
 
     @Override
-    public ArrayList<Case> getTestSet(ArrayList<Case> dataset, int iteration)
+    public HashMap<Integer,Case> getTestSet(ArrayList<Case> dataset, int iteration)
     {
         //init
-        ArrayList<Case> TestSet = new ArrayList<>();
+        HashMap<Integer,Case> TestSet = new HashMap<>();
         this.TestSetIndex = new ArrayList<>();
 
         //set lower bount
@@ -44,14 +45,7 @@ public class KFoldIter implements ValidationStrategy {
         for (int i = startIdx; i < endIdx; i++)
         {
             TestSetIndex.add(i);
-            TestSet.add(dataset.get(i));
-        }
-
-        // Salva gli indici del test set per riferimento futuro
-        TestSetIndex = new ArrayList<>();
-        for (int i = startIdx; i < endIdx; i++)
-        {
-            TestSetIndex.add(i);
+            TestSet.put(i,dataset.remove(i));
         }
 
         return TestSet;

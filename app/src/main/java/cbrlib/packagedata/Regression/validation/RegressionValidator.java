@@ -13,32 +13,32 @@ import java.util.ArrayList;
  */
 public class RegressionValidator {
 
-    private ArrayList<Double> ExpectedValue;
-    private ArrayList<Double> ActualValue;
+    private final ArrayList<Double> RealValue;
+    private final ArrayList<Double> InferencedValue;
 
     //calcoli
 
     //for X
     //media ExpectedValue
-    private Double ExpectedSomma = 0.0;
+    private Double realSomma = 0.0;
 
     /** Varianza Campionaria
      * sommatoria (Xi)^2;
      */
-    private Double ExpectedsumElv2 = 0.0;
+    private Double realSumElv2 = 0.0;
 
     /* ****************************************** */
 
     //for Y
 
     //media ActualValue
-    private Double ActualSomma = 0.0;
+    private Double InferencedSomma = 0.0;
 
 
     /** Varianza Campionaria
      * sommatoria (Yi)^2;
      */
-    private Double ActualsumElv2 = 0.0;
+    private Double InferencedSumElv2 = 0.0;
 
     /* ****************************************** */
     // for X and Y
@@ -57,38 +57,38 @@ public class RegressionValidator {
 
     public RegressionValidator()
     {
-        this.ExpectedValue = new ArrayList<>();
-        this.ActualValue = new ArrayList<>();
+        this.RealValue = new ArrayList<>();
+        this.InferencedValue = new ArrayList<>();
     }
 
-    public void addPrevision(Double Expected, Double Actual)
+    public void addPrevision(Double realValue, Double InferencedValue)
     {
         //add Expected Value
-        this.ExpectedValue.add(Expected);
+        this.RealValue.add(realValue);
 
         //Utility for Expected later Calculus
-        this.ExpectedSomma += Expected;
-        this.ExpectedsumElv2 += Math.pow(Expected, 2);
+        this.realSomma += realValue;
+        this.realSumElv2 += Math.pow(realValue, 2);
 
         //add Actual Value
-        this.ActualValue.add(Actual);
+        this.InferencedValue.add(InferencedValue);
 
         //Utility for Actual later Calculus
-        this.ActualSomma += Actual;
-        this.ActualsumElv2 += Math.pow(Actual, 2);
+        this.InferencedSomma += InferencedValue;
+        this.InferencedSumElv2 += Math.pow(InferencedValue, 2);
 
 
-        this.prodottoCoovarianza += Expected*Actual;
+        this.prodottoCoovarianza += realValue*InferencedValue;
     }
 
     private Double getSampleMeanActual()
     {
-        return this.ActualSomma /  this.ActualValue.size();
+        return this.InferencedSomma /  this.InferencedValue.size();
     }
 
     private Double  getSampleMeanExpected()
     {
-        return this.ExpectedSomma /  this.ExpectedValue.size();
+        return this.realSomma /  this.RealValue.size();
     }
 
 
@@ -98,19 +98,19 @@ public class RegressionValidator {
      */
     public Double getResultSME()
     {
-        if (ActualValue.size() != ExpectedValue.size())
+        if (InferencedValue.size() != RealValue.size())
         {
             throw new IllegalArgumentException("I due array devono avere la stessa lunghezza.");
         }
 
         double sommaQuadrati = 0.0;
-        for (int i = 0; i < ActualValue.size(); i++)
+        for (int i = 0; i < InferencedValue.size(); i++)
         {
-            double differenza = ActualValue.get(i) - ExpectedValue.get(i);
+            double differenza = InferencedValue.get(i) - RealValue.get(i);
             sommaQuadrati += Math.pow(differenza, 2);
         }
 
-        return (sommaQuadrati / ActualValue.size());
+        return (sommaQuadrati / InferencedValue.size());
     }
 
 
@@ -120,7 +120,7 @@ public class RegressionValidator {
      */
     public Double getResultRSME()
     {
-        if (ActualValue.size() != ExpectedValue.size())
+        if (InferencedValue.size() != RealValue.size())
         {
             throw new IllegalArgumentException("I due array devono avere la stessa lunghezza.");
         }
@@ -135,46 +135,46 @@ public class RegressionValidator {
      */
     public Double getResultMAE()
     {
-        if (ActualValue.size() != ExpectedValue.size())
+        if (InferencedValue.size() != RealValue.size())
         {
             throw new IllegalArgumentException("I due array devono avere la stessa lunghezza.");
         }
 
         double sommaAssoluti = 0.0;
-        for (int i = 0; i < ActualValue.size(); i++)
+        for (int i = 0; i < InferencedValue.size(); i++)
         {
-            double differenza = Math.abs(ActualValue.get(i) - ExpectedValue.get(i));
+            double differenza = Math.abs(InferencedValue.get(i) - RealValue.get(i));
             sommaAssoluti += differenza;
         }
 
-        return sommaAssoluti / ActualValue.size();
+        return sommaAssoluti / InferencedValue.size();
     }
 
 
     public Double getCovarianceSampleVariance()
     {
-        if (ActualValue.size() != ExpectedValue.size())
+        if (InferencedValue.size() != RealValue.size())
         {
             throw new IllegalArgumentException("I due array devono avere la stessa lunghezza.");
         }
 
-        double initFraction = Fraction.getFraction(1, (this.ActualValue.size() - 1)).doubleValue();
+        double initFraction = Fraction.getFraction(1, (this.InferencedValue.size() - 1)).doubleValue();
 
-        return initFraction * ( this.prodottoCoovarianza - (this.ActualValue.size() * this.getSampleMeanActual() * this.getSampleMeanExpected()));
+        return initFraction * ( this.prodottoCoovarianza - (this.InferencedValue.size() * this.getSampleMeanActual() * this.getSampleMeanExpected()));
     }
 
     public Double getSampleVarianceExpected()
     {
-        double initFraction = Fraction.getFraction(1, (this.ExpectedValue.size() - 1)).doubleValue();
+        double initFraction = Fraction.getFraction(1, (this.RealValue.size() - 1)).doubleValue();
 
-        return initFraction * ( this.ExpectedsumElv2 - (this.ExpectedValue.size() * Math.pow(this.getSampleMeanExpected(),2) ));
+        return initFraction * ( this.realSumElv2 - (this.RealValue.size() * Math.pow(this.getSampleMeanExpected(),2) ));
     }
 
     public Double getSampleVarianceActual()
     {
-        double initFraction = Fraction.getFraction(1, (this.ActualValue.size() - 1)).doubleValue();
+        double initFraction = Fraction.getFraction(1, (this.InferencedValue.size() - 1)).doubleValue();
 
-        return initFraction * ( this.ActualsumElv2 - (this.ActualValue.size() * Math.pow(this.getSampleMeanActual(),2) ));
+        return initFraction * ( this.InferencedSumElv2 - (this.InferencedValue.size() * Math.pow(this.getSampleMeanActual(),2) ));
     }
 
     public Double getSampleStandardDeviationExpected()

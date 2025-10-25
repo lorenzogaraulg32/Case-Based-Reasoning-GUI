@@ -67,7 +67,7 @@ public class esperimento1_classificazione {
                                 //TARGET_EDSS3 , edss3 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS3";
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new KFoldRandom(50),10, new MajorityVoting());
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new KFoldRandom(100),10, new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
         System.out.println("using MajorityVoting" + ": ");

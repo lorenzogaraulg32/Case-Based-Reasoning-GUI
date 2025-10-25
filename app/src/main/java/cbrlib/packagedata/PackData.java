@@ -1,8 +1,7 @@
 package cbrlib.packagedata;
 
 import java.io.PrintStream;
-import java.util.ArrayList;
-import java.util.Hashtable;
+import java.util.*;
 
 import cbrlib.caso.Case;
 import cbrlib.caso.CaseResult;
@@ -232,6 +231,8 @@ public class PackData {
      */
     public ArrayList<Case> retrivalKnn(Case input, int k)
     {
+        if (k <= 0) return new ArrayList<>();
+
         ArrayList<Case> retirnvalSet = new ArrayList<Case>();
 
         //per ogni entity
@@ -376,10 +377,10 @@ public class PackData {
         {
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
-            ArrayList<Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
-            ArrayList<Integer> TestCaseSetIndex = strategy.getTestSetIndex();
+            HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
 
-            for (Case TestCase : TestCaseSet)
+
+            for (Case TestCase : TestCaseSet.values())
             {
                 //fare la k-nn con limite 10, usando il caso estratto
                 ArrayList<Case> knnResult = this.retrivalKnn(TestCase,kNeighbors);
@@ -392,20 +393,22 @@ public class PackData {
                 Double RegressionResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf);
 
                 // confrontare il risultato con il suo actuale
-                Double Acutal = (Double) TestCase.getFeature(nomeFeature).getValore();
+                Double RealValue = (Double) TestCase.getFeature(nomeFeature).getValore();
 
                 //se non sono null e non sono nan, allora conta entrambi i valori contali,
                 //altrimenti ignora entrambi
-                if( ( (RegressionResult != null) && (Acutal != null) )
-                        && ( (!RegressionResult.isNaN() ) && (!Acutal.isNaN() ) ) )
+                if( ( (RegressionResult != null) && (RealValue != null) )
+                        && ( (!RegressionResult.isNaN() ) && (!RealValue.isNaN() ) ) )
                 {
-                    Validator.addPrevision(Acutal,RegressionResult);
+                    Validator.addPrevision(RealValue,RegressionResult);
                 }
 
             }
 
             //ri-inserire i casi rimossi
-            for (int j = 0; j < TestCaseSetIndex.size(); j++)
+            ArrayList<Integer> TestCaseSetIndex = new ArrayList<>(TestCaseSet.keySet());
+            Collections.sort(TestCaseSetIndex);
+            for (int j = 0; j < TestCaseSet.size(); j++)
             {
                 this.dataset.add(TestCaseSetIndex.get(j),TestCaseSet.get(j));
             }
@@ -447,10 +450,9 @@ public class PackData {
         {
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
-            ArrayList<Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
-            ArrayList<Integer> TestCaseSetIndex = strategy.getTestSetIndex();
+            HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
 
-            for (Case TestCase : TestCaseSet)
+            for (Case TestCase : TestCaseSet.values())
             {
                 //fare la k-nn con limite 10, usando il caso estratto
                 ArrayList<Case> knnResult = this.retrivalKnn(TestCase,kNeighbors);
@@ -467,7 +469,9 @@ public class PackData {
             }
 
             //ri-inserire i casi rimossi
-            for (int j = 0; j < TestCaseSetIndex.size(); j++)
+            ArrayList<Integer> TestCaseSetIndex = new ArrayList<>(TestCaseSet.keySet());
+            Collections.sort(TestCaseSetIndex);
+            for (int j = 0; j < TestCaseSet.size(); j++)
             {
                 this.dataset.add(TestCaseSetIndex.get(j),TestCaseSet.get(j));
             }

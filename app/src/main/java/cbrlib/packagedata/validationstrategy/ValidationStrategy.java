@@ -3,6 +3,7 @@ package cbrlib.packagedata.validationstrategy;
 import cbrlib.caso.Case;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public interface ValidationStrategy {
 
@@ -14,14 +15,6 @@ public interface ValidationStrategy {
      */
     int getTotalIterations(int datasetSize);
 
-    /**
-     * Restituisce gli indici dei casi utilizzati nell'ultimo test set.
-     * Se getTestSet non è stato ancora chiamato, restituisce null.
-     *
-     * @return lista degli indici del test set più recente, null se getTestSet non è stato chiamato
-     */
-    ArrayList<Integer> getTestSetIndex();
-
 
     /**
      * Restituisce il test set per una specifica iterazione.
@@ -30,7 +23,7 @@ public interface ValidationStrategy {
      * @param iteration l'iterazione corrente (base 0)
      * @return una lista contenente i casi del test set
      */
-    ArrayList<Case> getTestSet(ArrayList<Case> dataset, int iteration);
+    HashMap<Integer,Case> getTestSet(ArrayList<Case> dataset, int iteration);
 
     /* *
      * Restituisce il training set per una specifica iterazione.

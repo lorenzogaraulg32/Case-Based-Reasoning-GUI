@@ -4,6 +4,7 @@ import cbrlib.caso.Case;
 import cbrlib.packagedata.validationstrategy.ValidationStrategy;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class LeaveOneOut implements ValidationStrategy {
 
@@ -19,21 +20,16 @@ public class LeaveOneOut implements ValidationStrategy {
         return datasetSize;
     }
 
-    @Override
-    public ArrayList<Integer> getTestSetIndex() {
-        return this.TestSetIndex;
-    }
-
 
     @Override
-    public ArrayList<Case> getTestSet(ArrayList<Case> dataset, int iteration)
+    public HashMap<Integer,Case> getTestSet(ArrayList<Case> dataset, int iteration)
     {
         //init
-        ArrayList<Case> test = new ArrayList<>();
+        HashMap<Integer,Case> test = new HashMap<>();
         this.TestSetIndex = new ArrayList<>();
 
         this.TestSetIndex.add(iteration);
-        test.add(dataset.remove(iteration));
+        test.put(iteration,dataset.remove(iteration));
         return test;
     }
 

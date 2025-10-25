@@ -9,6 +9,7 @@ import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.Regression.validation.RegressionValidator;
 import cbrlib.plugin_components.analyze_result.regression.MediaCampionaria;
 import cbrlib.plugin_components.analyze_result.regression.VarianzaCampionaria;
+import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import org.junit.jupiter.api.Test;
 import testparticolari.skipTestParticolari;
 
@@ -59,7 +60,7 @@ public class esperimento1_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss3", new MediaCampionaria());
+        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss3",new LeaveOneOut(),10, new MediaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
@@ -112,7 +113,7 @@ public class esperimento1_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss3", new VarianzaCampionaria());
+        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss3",new LeaveOneOut(),10, new VarianzaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());

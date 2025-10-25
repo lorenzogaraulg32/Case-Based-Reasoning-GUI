@@ -321,14 +321,15 @@ public class MulticlassConfusionMatrix {
         for (String key : this.labelIndex.keySet())
         {
             //calcolo il peso della classe
-            double classWeight = 0.0;
 
             //trovo la popolazione per quella classe
+            double classWeight = 0.0;
             for (int i = 0; i < this.GenericConfusionMatrix.length; i++)
             {
                 classWeight += this.GenericConfusionMatrix[this.labelIndex.get(key)][i];
             }
             //calcolo il peso
+            classWeight = this.population - classWeight;
             classWeight /= this.population;
 
             //calcolo la recall della classe
@@ -344,6 +345,20 @@ public class MulticlassConfusionMatrix {
 
 
         return result;
+    }
+
+    public double getBalancedAccuracy()
+    {
+        double sumRecalls = 0.0;
+        int numClasses = this.labelIndex.size();
+
+        // Calcola la media delle recall di ogni classe
+        for (String key : this.labelIndex.keySet()) {
+            sumRecalls += this.getClassRecall(key);
+        }
+
+        // Restituisce la media delle recall
+        return sumRecalls / numClasses;
     }
 
 

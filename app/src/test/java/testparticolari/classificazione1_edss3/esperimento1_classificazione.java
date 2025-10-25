@@ -9,10 +9,14 @@ import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVotingPesata;
+import cbrlib.plugin_components.strategyvalidation.KFoldIter;
+import cbrlib.plugin_components.strategyvalidation.KFoldRandom;
+import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import org.junit.jupiter.api.Test;
 import testparticolari.skipTestParticolari;
 
 import java.io.File;
+
 
 public class esperimento1_classificazione {
 
@@ -58,20 +62,20 @@ public class esperimento1_classificazione {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
-
+        System.out.println("\n\n ================= Inference ===============\n\n");
         /* ------------------ Esperimento --------------------- */
                                 //TARGET_EDSS3 , edss3 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS3";
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new MajorityVoting());
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new KFoldRandom(50),10, new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
         System.out.println("using MajorityVoting" + ": ");
 
         //risultati generici
         System.out.println("Accuracy General: "+ Matrix.getAccuracy());
-
         System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
 
         //risultati per classi
         for (String tmplabel : Matrix.getArrayListOfClassLabel())
@@ -150,7 +154,7 @@ public class esperimento1_classificazione {
                                     //TARGET_EDSS3 , edss3 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS3";
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new MajorityVotingPesata());
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new LeaveOneOut(),10, new MajorityVoting());
 
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
@@ -158,8 +162,8 @@ public class esperimento1_classificazione {
 
         //risultati generici
         System.out.println("Accuracy General: "+ Matrix.getAccuracy());
-
         System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
 
         //risultati per classi
         for (String tmplabel : Matrix.getArrayListOfClassLabel())

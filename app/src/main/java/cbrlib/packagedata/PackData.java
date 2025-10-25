@@ -15,6 +15,7 @@ import cbrlib.packagedata.classificazione.Classification;
 import cbrlib.packagedata.Regression.Regression;
 import cbrlib.packagedata.classificazione.validation.ConfusionMatrix;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.validationstrategy.ValidationStrategy;
 
 public class PackData {
 
@@ -364,42 +365,50 @@ public class PackData {
     }
 
 
-    public RegressionValidator ValidationForRegression(String nomeFeature, Regression algo_clf)
+    public RegressionValidator ValidationForRegression(String nomeFeature, ValidationStrategy strategy, int kNeighbors, Regression algo_clf)
     {
         //istanzio il gestore dello scarto
         RegressionValidator Validator = new RegressionValidator();
 
+        int totalIterations = strategy.getTotalIterations(this.dataset.size());
         //per ogni caso nel dataset
-        for (int i = 0; i < this.dataset.size(); i++)
+        for (int i = 0; i < totalIterations; i++)
         {
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
-            Case tmpExtraction = this.dataset.remove(i);
+            ArrayList<Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
+            ArrayList<Integer> TestCaseSetIndex = strategy.getTestSetIndex();
 
-            //fare la k-nn con limite 10, usando il caso estratto
-            ArrayList<Case> knnResult = this.retrivalKnn(tmpExtraction,10);
-
-            //trasformare i casi-Vicini in caseResult
-            this.setUsageFeature(nomeFeature, 2);
-            ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
-
-            //eseguire la classificazione con l'algoritmo specificato
-            Double RegressionResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf);
-
-            // confrontare il risultato con il suo actuale
-            Double Acutal = (Double) tmpExtraction.getFeature(nomeFeature).getValore();
-
-            //se non sono null e non sono nan, allora conta entrambi i valori contali,
-            //altrimenti ignora entrambi
-            if( ( (RegressionResult != null) && (Acutal != null) )
-                    && ( (!RegressionResult.isNaN() ) && (!Acutal.isNaN() ) ) )
+            for (Case TestCase : TestCaseSet)
             {
-                Validator.addPrevision(Acutal,RegressionResult);
+                //fare la k-nn con limite 10, usando il caso estratto
+                ArrayList<Case> knnResult = this.retrivalKnn(TestCase,kNeighbors);
+
+                //trasformare i casi-Vicini in caseResult
+                this.setUsageFeature(nomeFeature, 2);
+                ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
+
+                //eseguire la Regressione con l'algoritmo specificato
+                Double RegressionResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf);
+
+                // confrontare il risultato con il suo actuale
+                Double Acutal = (Double) TestCase.getFeature(nomeFeature).getValore();
+
+                //se non sono null e non sono nan, allora conta entrambi i valori contali,
+                //altrimenti ignora entrambi
+                if( ( (RegressionResult != null) && (Acutal != null) )
+                        && ( (!RegressionResult.isNaN() ) && (!Acutal.isNaN() ) ) )
+                {
+                    Validator.addPrevision(Acutal,RegressionResult);
+                }
+
             }
 
-
-            //ri-inserire il caso rimosso
-            this.dataset.add(i, tmpExtraction);
+            //ri-inserire i casi rimossi
+            for (int j = 0; j < TestCaseSetIndex.size(); j++)
+            {
+                this.dataset.add(TestCaseSetIndex.get(j),TestCaseSet.get(j));
+            }
         }
 
 
@@ -427,36 +436,42 @@ public class PackData {
         return algo_clf.calcolate();
     }
 
-    public MulticlassConfusionMatrix ValidationForClassification(String nomeFeature, Classification algo_clf)
+    public MulticlassConfusionMatrix ValidationForClassification(String nomeFeature, ValidationStrategy strategy, int kNeighbors, Classification algo_clf)
     {
         //istanzio la matrice temporanea
         MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(this.metaData.get(nomeFeature));
 
+        int totalIterations = strategy.getTotalIterations(this.dataset.size());
         //per ogni caso nel dataset
-        for (int i = 0; i < this.dataset.size(); i++)
+        for (int i = 0; i < totalIterations; i++)
         {
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
-            Case tmpExtraction = this.dataset.remove(i);
+            ArrayList<Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
+            ArrayList<Integer> TestCaseSetIndex = strategy.getTestSetIndex();
 
-            //fare la k-nn con limite 10, usando il caso estratto
-            ArrayList<Case> knnResult = this.retrivalKnn(tmpExtraction,10);
+            for (Case TestCase : TestCaseSet)
+            {
+                //fare la k-nn con limite 10, usando il caso estratto
+                ArrayList<Case> knnResult = this.retrivalKnn(TestCase,kNeighbors);
 
-            //trasformare i casi-Vicini in caseResult
-            this.setUsageFeature(nomeFeature, 2);
-            ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
+                //trasformare i casi-Vicini in caseResult
+                this.setUsageFeature(nomeFeature, 2);
+                ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
-            //eseguire la classificazione con l'algoritmo specificato
-            String ClassificationResult = this.ClassificationValue(ConvertedCase, nomeFeature, algo_clf);
+                //eseguire la classificazione con l'algoritmo specificato
+                String ClassificationResult = this.ClassificationValue(ConvertedCase, nomeFeature, algo_clf);
 
-            MatrixTemp.addValue(tmpExtraction.getFeature(nomeFeature).getValoreToString(),ClassificationResult);
+                MatrixTemp.addValue(TestCase.getFeature(nomeFeature).getValoreToString(),ClassificationResult);
 
+            }
 
-            //ri-inserire il caso rimosso
-            this.dataset.add(i, tmpExtraction);
+            //ri-inserire i casi rimossi
+            for (int j = 0; j < TestCaseSetIndex.size(); j++)
+            {
+                this.dataset.add(TestCaseSetIndex.get(j),TestCaseSet.get(j));
+            }
         }
-
-        //conversione della matrice temporanea a quella
 
         //ottenere una classe risultato
         MatrixTemp.endInsertValue();

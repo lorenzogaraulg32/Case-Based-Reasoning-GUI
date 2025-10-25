@@ -9,6 +9,7 @@ import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVotingPesata;
+import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import org.junit.jupiter.api.Test;
 import testparticolari.skipTestParticolari;
 
@@ -64,15 +65,15 @@ public class esperimento2_classificazione {
                                 //TARGET_EDSS4 , edss4 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS4";
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new MajorityVoting());
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new LeaveOneOut(),10, new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");
 
         //risultati generici
         System.out.println("Accuracy General: "+Matrix.getAccuracy());
-
         System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
 
         //risultati per classi
         for (String tmplabel : Matrix.getArrayListOfClassLabel())
@@ -153,10 +154,11 @@ public class esperimento2_classificazione {
                                 //TARGET_EDSS4 , edss4 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS4";
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new MajorityVotingPesata());
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new LeaveOneOut(),10, new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");
+        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
 
         //risultati generici
         System.out.println("Accuracy General: "+Matrix.getAccuracy());

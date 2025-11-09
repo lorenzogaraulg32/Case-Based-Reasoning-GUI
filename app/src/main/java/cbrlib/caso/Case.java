@@ -10,11 +10,10 @@ import cbrlib.logging.ErrorMsg;
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 
-public class Case implements Comparable<Case>{
+public class Case {
     
     //con l'hash map i duplicati non sono ammessi
     private final HashMap<String, Feature> caso; // metadataNome --> Feature
-    public double DistanceFrom = 0.0;
 
 
 
@@ -178,15 +177,4 @@ public class Case implements Comparable<Case>{
 
         return distanceTotale;
     }
-
-
-    @Override
-    public int compareTo(@NotNull Case csvRecord)
-    {
-        return Double.compare(this.DistanceFrom, csvRecord.DistanceFrom);
-    }
-
-
-
-
 }

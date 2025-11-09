@@ -1,14 +1,27 @@
 package cbrlib.plugin_components.strategyvalidation;
 
 import cbrlib.caso.Case;
-import cbrlib.packagedata.validationstrategy.ValidationStrategy;
+import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.PluginableItem;
+import cbrlib.plugincomponentssystem.annotation.PluginableType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class LeaveOneOut implements ValidationStrategy {
+@PluginableItem(typeAddon = PluginableType.ValidationStrategy)
+@CommonName(name = "LeaveOneOut")
+public class LeaveOneOut extends ValidationStrategy {
 
     public LeaveOneOut() {}
+
+    @Override
+    public ArrayList<String> getParameter() {
+        return null;
+    }
+
+    @Override
+    public void setParameter(HashMap<String, String> parameters) {}
 
 
     @Override
@@ -23,8 +36,9 @@ public class LeaveOneOut implements ValidationStrategy {
     {
         //init
         HashMap<Integer,Case> test = new HashMap<>();
-        test.put(iteration,dataset.remove(iteration));
+        test.put(iteration,dataset.get(iteration));
         return test;
     }
+
 
 }

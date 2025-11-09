@@ -3,7 +3,6 @@
  */
 package cbr_multi;
 
-import cbr_multi.commandline.StartUp;
 import cbr_multi.gui.Gui;
 
 import java.awt.*;
@@ -16,7 +15,7 @@ public class App extends Component {
     {
         //gui2 pp = new gui2();
 
-        StartUp instance = new StartUp(); instance.menuinit();
+        /*StartUp instance = new StartUp(); instance.menuinit();*/
 
     }
 

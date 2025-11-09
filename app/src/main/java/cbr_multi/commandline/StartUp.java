@@ -19,6 +19,7 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.Hashtable;
 
+/*
 public class StartUp {
 
     private Gui UserInterfaceGUI = new Gui();
@@ -232,6 +233,7 @@ public class StartUp {
                  *  exit options
                  */
 
+                /*
                 case 20 -> {
                     exittriggered = true;
                     System.out.println("dataset pausa");
@@ -255,7 +257,7 @@ public class StartUp {
 
 
     /* *********************************************************/
-
+/*
     private PackData loadingData(File CSVFile, File configFile)
     {
         Loader loader = null;
@@ -378,12 +380,12 @@ public class StartUp {
          *  scelta della feature a cui cambiare peso
          *****************/
 
-
+/*
         String scelta = this.sceltaGetnomeFeature(pack);
 
         /* **************
          *  set new peso
-         *****************/
+         *****************/                 /*
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         Metadata metadataChangePeso = pack.getMetadataByNome(scelta);
@@ -437,7 +439,8 @@ public class StartUp {
          *  scelta della feature a cui cambiare l'utilizzo
          *****************/
 
-        String scelta = this.sceltaGetnomeFeature(pack);
+
+     /*   String scelta = this.sceltaGetnomeFeature(pack);
         if (pack.getMetadataByNome(scelta) == null)
         {
             Logger.writeLogsErr("StartUp", "ERRORE!!! questa feature non ha un metadata");
@@ -448,7 +451,7 @@ public class StartUp {
          *  set new utilizzo
          *****************/
 
-        Hashtable<String,Integer> currentUsageFeature = pack.getAllFeaturesUsage();
+      /*  Hashtable<String,Integer> currentUsageFeature = pack.getAllFeaturesUsage();
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         int newUtilizzo = 1;
@@ -511,7 +514,7 @@ public class StartUp {
          *****************/
 
         //stampo tutte le funzioni disponibili
-        ArrayList<String> labelDistanceFunction = new ArrayList<>( LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label).keySet() );
+    /*    ArrayList<String> labelDistanceFunction = new ArrayList<>( LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label).keySet() );
         for (int i = 0; i < labelDistanceFunction.size(); i++)
         {
             System.out.println(i+". "+labelDistanceFunction.get(i));
@@ -562,7 +565,7 @@ public class StartUp {
      *
      ****************************************/
 
-    private String sceltaGetnomeFeature(PackData pack)
+ /*   private String sceltaGetnomeFeature(PackData pack)
     {
         System.out.println("|============================================================|");
         System.out.println("|            Scelte Feature disponibili                      |");
@@ -668,7 +671,7 @@ public class StartUp {
      *
      * @param nearCase
      */
-    private void classificazione(ArrayList<Case> nearCase) {
+  /*  private void classificazione(ArrayList<Case> nearCase) {
         //scelta metodo di calcolo
         System.out.println("|============================================================|");
         System.out.println("|            Scelte disponibili Calcolo                      |");
@@ -716,4 +719,4 @@ public class StartUp {
 
     }
 
-}
+}*/

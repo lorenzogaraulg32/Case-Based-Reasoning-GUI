@@ -7,15 +7,16 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
-import cbrlib.plugin_components.analyze_result.classificazione.MajorityVotingPesata;
-import cbrlib.plugin_components.strategyvalidation.KFoldIter;
-import cbrlib.plugin_components.strategyvalidation.KFoldRandom;
+import cbrlib.plugin_components.strategyvalidation.KFold;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
+import cbrlib.plugin_components.strategyvalidation.RandomizeCrossValidation;
 import org.junit.jupiter.api.Test;
 import testparticolari.skipTestParticolari;
 
 import java.io.File;
+import java.util.HashMap;
 
 
 public class esperimento1_classificazione {
@@ -65,9 +66,17 @@ public class esperimento1_classificazione {
         System.out.println("\n\n ================= Inference ===============\n\n");
         /* ------------------ Esperimento --------------------- */
                                 //TARGET_EDSS3 , edss3 (agg. 2015)
-        String FeatureValidation = "TARGET_EDSS3";
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new KFoldRandom(100),10, new MajorityVoting());
+        //Retrival Strategy
+
+
+        //Validation Strategy
+        String FeatureValidation = "TARGET_EDSS3";
+        ValidationStrategy VldtnStrtg = new RandomizeCrossValidation();
+        HashMap<String, String> param = new HashMap<String,String>(); param.put("testSetSize",String.valueOf(80));
+        VldtnStrtg.setParameter(param);
+
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, VldtnStrtg,10, new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
         System.out.println("using MajorityVoting" + ": ");

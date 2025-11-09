@@ -12,9 +12,11 @@ import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.Regression.validation.RegressionValidator;
 import cbrlib.packagedata.classificazione.Classification;
 import cbrlib.packagedata.Regression.Regression;
-import cbrlib.packagedata.classificazione.validation.ConfusionMatrix;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
-import cbrlib.packagedata.validationstrategy.ValidationStrategy;
+import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
+import cbrlib.plugin_components.strategyretrival.knn;
+import cbrlib.utils.Pair;
 
 public class PackData {
 
@@ -27,9 +29,9 @@ public class PackData {
      * Questa table serve a decidere se il dato serve o no nel calcolo della distanza
      * o serve dopo valori possibili
      * <ul>
-     *     <li> "0" feature non vale per il calcolo della distanza o per la composizione del risultato</li>
-     *     <li> "1" feature vale per il calcolo della distanza ma non per la composizione del risultato</li>
-     *     <li> "2" feature non vale per il calcolo della distanza ma vale per la composizione del risultato</li>
+     *     <li> "0" (feature spenta) feature non vale per il calcolo della distanza o per la composizione del risultato</li>
+     *     <li> "1" (feature costruzione caso) feature vale per il calcolo della distanza ma non per la composizione del risultato</li>
+     *     <li> "2" (feature costruzione soluzione) feature non vale per il calcolo della distanza ma vale per la composizione del risultato</li>
      * </ul>
      */
     private final Hashtable<String, Integer> featureUsage;
@@ -220,75 +222,14 @@ public class PackData {
 
     /* ************************************************
      *
-     *  retrivalKnn OUTPUT PACKAGE DATA
+     *  retrival OUTPUT PACKAGE DATA
      *
      ***************************************************/
 
-    /**
-     * @param input CSVrecord dalla quale calcolare la distanza
-     * @param k     partendo da quello più vicino quanti record prendere
-     * @return k entity meno distanti dalla input Entity
-     */
-    public ArrayList<Case> retrivalKnn(Case input, int k)
+    public ArrayList<Pair<Double, Case>> getRetrivalResult(Case input, RetrivalStrategy strategy)
     {
-        if (k <= 0) return new ArrayList<>();
-
-        ArrayList<Case> retirnvalSet = new ArrayList<Case>();
-
-        //per ogni entity
-        for (Case rcd : dataset)
-        {
-            //calcolo la distanza dal riferimento
-            rcd.DistanceFrom = rcd.getDistance(input, this.metaData, this.featureUsage);
-
-            //lo aggiungo al retrival set
-            retirnvalSet.add(rcd);
-
-            // sorto gli elementi
-            retirnvalSet.sort(Case::compareTo);
-
-            //se entity va a superare (k-1)+1 elementi
-            if (retirnvalSet.size() > k)
-            {
-                //rimuovo l'ultimo
-                retirnvalSet.remove(k);
-
-            }
-        }
-
-        return retirnvalSet;
-
+        return strategy.CalculateRetrivalResult(input, this.dataset, this.metaData, this.featureUsage);
     }
-
-    /**
-     * @param input       CSVrecord dalla quale calcolare la distanza
-     * @param maxDistance tutti i record con distanza minore di questo
-     * @return i n elementi che non superano la distanza maxDistance, dall' Entity input
-     */
-    public ArrayList<Case> retrivalBythisMax(Case input, Double maxDistance)
-    {
-        ArrayList<Case> retirnvalSet = new ArrayList<Case>();
-
-        //per ogni entity
-        for (Case rcd : dataset)
-        {
-            //calcolo la distanza dal riferimento
-            rcd.DistanceFrom = rcd.getDistance(input, this.metaData, this.featureUsage);
-
-            //se entity è minore o uguale alla distanza massima
-            if (rcd.DistanceFrom <= maxDistance) {
-                //lo aggiungo al retrival set
-                retirnvalSet.add(rcd);
-
-                // sorto gli elementi
-                retirnvalSet.sort(Case::compareTo);
-            }
-        }
-
-        return retirnvalSet;
-
-    }
-
 
     /**
      * Conversione da Case a CaseResult
@@ -296,15 +237,15 @@ public class PackData {
      * @return ArrayList<CaseResult>
      * @implNote non modifica l'ordine, non controlla l'ordine
      */
-    public ArrayList<CaseResult> fromCaseToCaseResult(ArrayList<Case> converting)
+    public ArrayList<CaseResult> fromCaseToCaseResult(ArrayList<Pair<Double, Case>> converting)
     {
         ArrayList<CaseResult> results = new ArrayList<>();
 
         //per ogni entity nel risultato
-        for (Case elm : converting)
+        for (Pair<Double, Case> elm : converting)
         {
             //converti l'oggetto in una entity result
-            results.add( new CaseResult( elm , this.featureUsage, elm.DistanceFrom ) );
+            results.add( new CaseResult( elm.Right, this.featureUsage, elm.Left) );
         }
 
 
@@ -367,6 +308,11 @@ public class PackData {
         //istanzio il gestore dello scarto
         RegressionValidator Validator = new RegressionValidator();
 
+        //predispongo la classe per la k-nn e setto i parametri
+        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(kNeighbors));
+        RtvlStrtg.setParameter(param);
+
         int totalIterations = strategy.getTotalIterations(this.dataset.size());
         //per ogni caso nel dataset
         for (int i = 0; i < totalIterations; i++)
@@ -379,7 +325,7 @@ public class PackData {
             for (Case TestCase : TestCaseSet.values())
             {
                 //fare la k-nn con limite 10, usando il caso estratto
-                ArrayList<Case> knnResult = this.retrivalKnn(TestCase,kNeighbors);
+                ArrayList<Pair<Double, Case>> knnResult = this.getRetrivalResult(TestCase,RtvlStrtg);
 
                 //trasformare i casi-Vicini in caseResult
                 this.setUsageFeature(nomeFeature, 2);
@@ -435,6 +381,12 @@ public class PackData {
         //istanzio la matrice temporanea
         MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(this.metaData.get(nomeFeature));
 
+        //predispongo la classe per la k-nn e setto i parametri
+        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(kNeighbors));
+        RtvlStrtg.setParameter(param);
+
+
         int totalIterations = strategy.getTotalIterations(this.dataset.size());
         //per ogni caso nel dataset
         for (int i = 0; i < totalIterations; i++)
@@ -442,11 +394,12 @@ public class PackData {
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
             HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
+            RtvlStrtg.setIgnoredCase(new ArrayList<>(TestCaseSet.keySet()));
 
             for (Case TestCase : TestCaseSet.values())
             {
                 //fare la k-nn con limite 10, usando il caso estratto
-                ArrayList<Case> knnResult = this.retrivalKnn(TestCase,kNeighbors);
+                ArrayList<Pair<Double, Case>> knnResult = this.getRetrivalResult(TestCase,RtvlStrtg);
 
                 //trasformare i casi-Vicini in caseResult
                 this.setUsageFeature(nomeFeature, 2);
@@ -459,8 +412,7 @@ public class PackData {
 
             }
 
-            //ri-inserire i casi rimossi
-            MergeDatasetAndTestDataset(TestCaseSet);
+
         }
 
         //ottenere una classe risultato

@@ -7,6 +7,7 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.classificazione.validation.ValidationMatrixResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
@@ -85,25 +86,26 @@ public class Esperimento2ClassificazioneTest {
         //HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
         //VldtnStrtg.setParameter(paramValidation);
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");
 
         //risultati generici
-        System.out.println("Accuracy General: "+Matrix.getAccuracy());
-        System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
-        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
+        System.out.println("Accuracy General: "+ConfusionMatt.getAccuracy());
+        System.out.println("Weighted Accuracy: "+ConfusionMatt.getWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+ConfusionMatt.getBalancedAccuracy());
 
         //risultati per classi
-        for (String tmplabel : Matrix.getArrayListOfClassLabel())
+        for (String tmplabel : ConfusionMatt.getArrayListOfClassLabel())
         {
             System.out.println("--------------------------------");
             System.out.println("per la label: "+tmplabel+"\n");
 
-            System.out.println("Precision: "+Matrix.getClassPrecision(tmplabel));
-            System.out.println("Sensitivity: "+Matrix.getClassRecall(tmplabel));
-            System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
+            System.out.println("Precision: "+ConfusionMatt.getClassPrecision(tmplabel));
+            System.out.println("Sensitivity: "+ConfusionMatt.getClassRecall(tmplabel));
+            System.out.println("F1 Score: "+ConfusionMatt.getClassF1Score(tmplabel));
         }
 
 
@@ -111,14 +113,14 @@ public class Esperimento2ClassificazioneTest {
         System.out.println("-----------------------------");
         System.out.println("print matrix confusion\n");
 
-        int sizeMatrix = Matrix.getArrayListOfClassLabel().size();
+        int sizeMatrix = ConfusionMatt.getArrayListOfClassLabel().size();
 
-        System.out.println(Matrix.getArrayListOfClassLabel().toString());
+        System.out.println(ConfusionMatt.getArrayListOfClassLabel().toString());
         for (int i = 0; i < sizeMatrix; i++)
         {
             for (int j = 0; j < sizeMatrix; j++)
             {
-                System.out.print(Matrix.getMatrixCell(i, j)+" ");
+                System.out.print(ConfusionMatt.getMatrixCell(i, j)+" ");
             }
             System.out.println();
         }
@@ -184,40 +186,41 @@ public class Esperimento2ClassificazioneTest {
         //HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
         //VldtnStrtg.setParameter(paramValidation);
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");
-        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+ConfusionMatt.getBalancedAccuracy());
 
         //risultati generici
-        System.out.println("Accuracy General: "+Matrix.getAccuracy());
+        System.out.println("Accuracy General: "+ConfusionMatt.getAccuracy());
 
-        System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
+        System.out.println("Weighted Accuracy: "+ConfusionMatt.getWeightedAccuracy());
 
         //risultati per classi
-        for (String tmplabel : Matrix.getArrayListOfClassLabel())
+        for (String tmplabel : ConfusionMatt.getArrayListOfClassLabel())
         {
             System.out.println("--------------------------------");
             System.out.println("per la label: "+tmplabel+"\n");
 
-            System.out.println("Precision: "+ Matrix.getClassPrecision(tmplabel));
-            System.out.println("Sensitivity: "+ Matrix.getClassRecall(tmplabel));
-            System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
+            System.out.println("Precision: "+ ConfusionMatt.getClassPrecision(tmplabel));
+            System.out.println("Sensitivity: "+ ConfusionMatt.getClassRecall(tmplabel));
+            System.out.println("F1 Score: "+ConfusionMatt.getClassF1Score(tmplabel));
         }
 
         //print matrix
         System.out.println("-----------------------------");
         System.out.println("print matrix confusion\n");
 
-        int sizeMatrix = Matrix.getArrayListOfClassLabel().size();
+        int sizeMatrix = ConfusionMatt.getArrayListOfClassLabel().size();
 
-        System.out.println(Matrix.getArrayListOfClassLabel().toString());
+        System.out.println(ConfusionMatt.getArrayListOfClassLabel().toString());
         for (int i = 0; i < sizeMatrix; i++)
         {
             for (int j = 0; j < sizeMatrix; j++)
             {
-                System.out.print(Matrix.getMatrixCell(i, j)+" ");
+                System.out.print(ConfusionMatt.getMatrixCell(i, j)+" ");
             }
             System.out.println();
         }

@@ -88,9 +88,7 @@ public class FeatureComposit extends FeatureBase {
 
     public ArrayList<Object> getValoriToArray()
     {
-        ArrayList<Object> valori = new ArrayList<>(this.value.keySet());
-
-        return valori;
+        return new ArrayList<>(this.value.keySet());
     }
 
 

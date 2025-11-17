@@ -7,10 +7,12 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.classificazione.validation.ValidationMatrixResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
 import cbrlib.plugin_components.strategyretrival.knn;
+import cbrlib.plugin_components.strategyvalidation.KFold;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import cbrlib.plugin_components.strategyvalidation.RandomizeCrossValidation;
 import org.junit.jupiter.api.Test;
@@ -84,46 +86,45 @@ public class Esperimento1ClassificazioneTest {
 
 
         //Validation Strategy
-        ValidationStrategy VldtnStrtg = new RandomizeCrossValidation();
+        ValidationStrategy VldtnStrtg = new LeaveOneOut();
         HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
         VldtnStrtg.setParameter(paramValidation);
 
+        ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
-
-
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
         System.out.println("using MajorityVoting" + ": ");
 
         //risultati generici
-        System.out.println("Accuracy General: "+ Matrix.getAccuracy());
-        System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
-        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
+        System.out.println("Accuracy General: "+ Matrixs.getAverageAccuracy());
+        System.out.println("Weighted Accuracy: "+Matrixs.getAverageWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+Matrixs.getAverageBalancedAccuracy());
 
         //risultati per classi
-        for (String tmplabel : Matrix.getArrayListOfClassLabel())
+        for (String tmplabel : Matrixs.getAllClassLabel())
         {
             System.out.println("--------------------------------");
             System.out.println("per la label: "+tmplabel+"\n");
 
-            System.out.println("Precision: "+ Matrix.getClassPrecision(tmplabel));
-            System.out.println("Sensitivity: "+ Matrix.getClassRecall(tmplabel));
-            System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
+            System.out.println("Precision: "+ Matrixs.getAverageClassPrecision(tmplabel));
+            System.out.println("Sensitivity: "+ Matrixs.getAverageClassRecall(tmplabel));
+            System.out.println("F1 Score: "+Matrixs.getAverageClassF1Score(tmplabel));
         }
 
         //print matrix
         System.out.println("-----------------------------");
         System.out.println("print matrix confusion\n");
 
-        int sizeMatrix = Matrix.getArrayListOfClassLabel().size();
+        int sizeMatrix = ConfusionMatt.getArrayListOfClassLabel().size();
 
-        System.out.println(Matrix.getArrayListOfClassLabel().toString());
+        System.out.println(ConfusionMatt.getArrayListOfClassLabel().toString());
         for (int i = 0; i < sizeMatrix; i++)
         {
             for (int j = 0; j < sizeMatrix; j++)
             {
-                System.out.print(Matrix.getMatrixCell(i, j)+" ");
+                System.out.print(ConfusionMatt.getMatrixCell(i, j)+" ");
             }
             System.out.println();
         }
@@ -184,46 +185,46 @@ public class Esperimento1ClassificazioneTest {
 
 
         //Validation Strategy
-        ValidationStrategy VldtnStrtg = new LeaveOneOut();
-        //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
-        //VldtnStrtg.setParameter(paramValidation);
+        ValidationStrategy VldtnStrtg = new RandomizeCrossValidation();
+        HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
+        VldtnStrtg.setParameter(paramValidation);
 
 
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
-
+        ValidationMatrixResults  Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");
 
         //risultati generici
-        System.out.println("Accuracy General: "+ Matrix.getAccuracy());
-        System.out.println("Weighted Accuracy: "+Matrix.getWeightedAccuracy());
-        System.out.println("Balanced Accuracy" + ": "+Matrix.getBalancedAccuracy());
+        System.out.println("Accuracy General: "+ ConfusionMatt.getAccuracy());
+        System.out.println("Weighted Accuracy: "+ConfusionMatt.getWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+ConfusionMatt.getBalancedAccuracy());
 
         //risultati per classi
-        for (String tmplabel : Matrix.getArrayListOfClassLabel())
+        for (String tmplabel : ConfusionMatt.getArrayListOfClassLabel())
         {
             System.out.println("--------------------------------");
             System.out.println("per la label: "+tmplabel+"\n");
 
-            System.out.println("Precision: "+ Matrix.getClassPrecision(tmplabel));
-            System.out.println("Sensitivity: "+ Matrix.getClassRecall(tmplabel));
-            System.out.println("F1 Score: "+Matrix.getClassF1Score(tmplabel));
+            System.out.println("Precision: "+ ConfusionMatt.getClassPrecision(tmplabel));
+            System.out.println("Sensitivity: "+ ConfusionMatt.getClassRecall(tmplabel));
+            System.out.println("F1 Score: "+ConfusionMatt.getClassF1Score(tmplabel));
         }
 
         //print matrix
         System.out.println("-----------------------------");
         System.out.println("print matrix confusion\n");
 
-        int sizeMatrix = Matrix.getArrayListOfClassLabel().size();
+        int sizeMatrix = ConfusionMatt.getArrayListOfClassLabel().size();
 
-        System.out.println(Matrix.getArrayListOfClassLabel().toString());
+        System.out.println(ConfusionMatt.getArrayListOfClassLabel().toString());
         for (int i = 0; i < sizeMatrix; i++)
         {
             for (int j = 0; j < sizeMatrix; j++)
             {
-                System.out.print(Matrix.getMatrixCell(i, j)+" ");
+                System.out.print(ConfusionMatt.getMatrixCell(i, j)+" ");
             }
             System.out.println();
         }
@@ -231,6 +232,111 @@ public class Esperimento1ClassificazioneTest {
 
 
     }
+
+
+    @Test
+    public void esperimento3() throws Exception
+    {
+
+
+        /* ------------ LOAD DATA -------------------- */
+
+        File configfile = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned.json");
+        File fileCS = new File("./src/test/java/testparticolari/adataset/v1/dataset_raw_cleaned.CSV");
+
+        MetadataLoader loaderMT = new MetadataLoaderJson(configfile);
+        CaseLoader loaderCS = new CaseLoaderCSV(fileCS);
+
+        Loader controllerLoad = new Loader(loaderCS, loaderMT);
+
+        PackData pack = controllerLoad.getPackData();
+
+        /* --------------- set fature usage ------------------- */
+        //**OPTIONAL: set fature usage**
+        try
+        {
+            System.out.println("settaggio uso Ultedss");
+            pack.setUsageFeature("ULTEDSS", 0);
+
+            System.out.println("settaggio uso Data edss3");
+            pack.setUsageFeature("data edss3 (agg. 2015)", 0);
+
+            System.out.println("settaggio uso edss4");
+            pack.setUsageFeature("edss4 (agg. 2015)", 0);
+
+            System.out.println("settaggio uso Data edss4");
+            pack.setUsageFeature("data edss4 (agg. 2015)", 0);
+
+            System.out.println("settaggio Feature Usage completato");
+        }
+        catch (Exception e)
+        {
+            System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
+        }
+
+
+        /* ------------------ Esperimento --------------------- */
+        //TARGET_EDSS3 , edss3 (agg. 2015)
+        String FeatureValidation = "TARGET_EDSS3";
+
+        //retrival Strategy
+        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        //predispongo la classe per la k-nn e setto i parametri
+        HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
+        RtvlStrtg.setParameter(paramRetrival);
+
+
+        //Validation Strategy
+        ValidationStrategy VldtnStrtg = new KFold();
+        HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("Kiteration",String.valueOf(40));
+        VldtnStrtg.setParameter(paramValidation);
+
+
+
+        ValidationMatrixResults  Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        //MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
+
+        System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
+        System.out.println("using MajorityVoting" + ": ");
+
+        //risultati generici
+        System.out.println("Accuracy General: "+ Matrixs.getAverageAccuracy());
+        System.out.println("Weighted Accuracy: "+Matrixs.getAverageWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+Matrixs.getAverageBalancedAccuracy());
+
+        //risultati per classi
+        for (String tmplabel : Matrixs.getAllClassLabel())
+        {
+            System.out.println("--------------------------------");
+            System.out.println("per la label: "+tmplabel+"\n");
+
+            System.out.println("Precision: "+ Matrixs.getAverageClassPrecision(tmplabel));
+            System.out.println("Sensitivity: "+ Matrixs.getAverageClassRecall(tmplabel));
+            System.out.println("F1 Score: "+Matrixs.getAverageClassF1Score(tmplabel));
+        }
+
+        //print matrix
+        System.out.println("-----------------------------");
+        System.out.println("print matrix confusion\n");
+
+        /*
+        int sizeMatrix = ConfusionMatt.getArrayListOfClassLabel().size();
+
+        System.out.println(ConfusionMatt.getArrayListOfClassLabel().toString());
+        for (int i = 0; i < sizeMatrix; i++)
+        {
+            for (int j = 0; j < sizeMatrix; j++)
+            {
+                System.out.print(ConfusionMatt.getMatrixCell(i, j)+" ");
+            }
+            System.out.println();
+        }
+        */
+
+
+    }
+
+
 
 
 

@@ -15,6 +15,7 @@ public class RegressionValidator {
 
     private final ArrayList<Double> RealValue;
     private final ArrayList<Double> InferencedValue;
+    private int stopInsert = 0;
 
     //calcoli
 
@@ -63,6 +64,11 @@ public class RegressionValidator {
 
     public void addPrevision(Double realValue, Double InferencedValue)
     {
+        if(this.stopInsert == 1)
+        {
+            throw new IllegalArgumentException("non sono più accettati input");
+        }
+
         //add Expected Value
         this.RealValue.add(realValue);
 
@@ -79,6 +85,12 @@ public class RegressionValidator {
 
 
         this.prodottoCoovarianza += realValue*InferencedValue;
+    }
+
+    public boolean endInsertValue()
+    {
+        this.stopInsert = 1;
+        return true;
     }
 
     private Double getSampleMeanActual()

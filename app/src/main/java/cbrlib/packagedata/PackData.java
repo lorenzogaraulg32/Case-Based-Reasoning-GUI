@@ -349,6 +349,7 @@ public class PackData {
 
 
         //ottenere una classe risultato
+        Validator.endInsertValue();
         return Validator;
 
     }
@@ -372,28 +373,16 @@ public class PackData {
         return algo_clf.calcolate();
     }
 
-    public MulticlassConfusionMatrix ValidationForClassification(String nomeFeature,RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
+    public ValidationMatrixResults ValidationForClassification(String nomeFeature,RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
     {
         //istanzio il risultato e inizializzo la variabile MatrixTemp
         ValidationMatrixResults results = new ValidationMatrixResults();
-        MulticlassConfusionMatrix MatrixTemp = null;
+        MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(0,this.metaData.get(nomeFeature));
 
         int totalIterations = strategy.getTotalIterations(this.dataset.size());
         //per ogni caso nel dataset
         for (int i = 0; i < totalIterations; i++)
         {
-            if ((i == 0) || strategy.isNExperimentEnd())
-            {
-                if (i !=0 )
-                {
-                    assert(MatrixTemp != null);
-                    results.addMulticlassConfusionMatrix(MatrixTemp);
-                }
-                MatrixTemp = new MulticlassConfusionMatrix(i,this.metaData.get(nomeFeature));
-
-            }
-
-
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
             HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
@@ -416,13 +405,18 @@ public class PackData {
             }
 
 
+            if (strategy.isNExperimentEnd())
+            {
+                MatrixTemp.endInsertValue();
+                results.addMulticlassConfusionMatrix(MatrixTemp);
+
+                MatrixTemp = new MulticlassConfusionMatrix(i,this.metaData.get(nomeFeature));
+            }
         }
 
         //ottenere una classe risultato
-        assert(MatrixTemp != null);
-        MatrixTemp.endInsertValue();
-
-        return MatrixTemp;
+        assert(MatrixTemp != null) : "ERROR MatrixTemp Must be Not Null";
+        return results;
     }
 
     private void MergeDatasetAndTestDataset(HashMap<Integer, Case> testCaseSet)

@@ -90,6 +90,8 @@ public class Esperimento2ClassificazioneTest {
         ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
+        System.out.println("\n\n ================= Result ===============\n\n");
+
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");
 
@@ -190,6 +192,8 @@ public class Esperimento2ClassificazioneTest {
 
         ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
+
+        System.out.println("\n\n ================= Result ===============\n\n");
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");

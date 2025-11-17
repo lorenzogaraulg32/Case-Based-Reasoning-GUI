@@ -1,5 +1,6 @@
 package cbrlib.packagedata.Regression.validation;
 
+import cbrlib.logging.Logger;
 import org.apache.commons.lang3.math.Fraction;
 
 import java.util.ArrayList;
@@ -46,7 +47,7 @@ public class RegressionValidator {
 
     //coovarianz mid part
     /**
-     * sommatoria (Xi * Yi);
+     * Sommatoria (Xi * Yi);
      */
     private Double prodottoCoovarianza = 0.0;
 
@@ -67,6 +68,13 @@ public class RegressionValidator {
         if(this.stopInsert == 1)
         {
             throw new IllegalArgumentException("non sono più accettati input");
+        }
+
+        if (InferencedValue == null || realValue == null || InferencedValue.isNaN() || realValue.isNaN() )
+        {
+            Logger.writeLogsWarn("RegressionValidator","value skipped, RealValue or InferenceValue, are null");
+            Logger.writeLogsWarn("RegressionValidator","inference_Value: "+ InferencedValue+"; Real_Value: "+realValue);
+            return;
         }
 
         //add Expected Value

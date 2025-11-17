@@ -86,8 +86,8 @@ public class MulticlassConfusionMatrix {
         //se expected o actual è null, lo tratto come uno 0 e ignoro
         else if (RealValue == null || InferenceValue == null)
         {
-
             Logger.writeLogsWarn("MulticlassConfusionMatrix","value skipped, RealValue or InferenceValue, are null");
+            Logger.writeLogsWarn("MulticlassConfusionMatrix","inferenced_Value: "+ InferenceValue+"; Real_Value: "+RealValue);
             return;
         }
 

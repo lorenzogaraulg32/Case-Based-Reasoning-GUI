@@ -69,6 +69,7 @@ public class Esperimento2RegressioneTest {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
+        System.out.println("\n\n ================= Inference ===============\n\n");
 
         /* ------------------ Esperimento --------------------- */
         String FeatureValidation = "anni_a_edss4";
@@ -85,6 +86,8 @@ public class Esperimento2RegressioneTest {
         //VldtnStrtg.setParameter(paramValidation);
 
         RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
+
+        System.out.println("\n\n ================= Result ===============\n\n");
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
@@ -134,6 +137,7 @@ public class Esperimento2RegressioneTest {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
+        System.out.println("\n\n ================= Inference ===============\n\n");
 
         /* ------------------ Esperimento --------------------- */
         String FeatureValidation = "anni_a_edss4";
@@ -150,6 +154,8 @@ public class Esperimento2RegressioneTest {
         //VldtnStrtg.setParameter(paramValidation);
 
         RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new VarianzaCampionaria());
+
+        System.out.println("\n\n ================= Result ===============\n\n");
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());

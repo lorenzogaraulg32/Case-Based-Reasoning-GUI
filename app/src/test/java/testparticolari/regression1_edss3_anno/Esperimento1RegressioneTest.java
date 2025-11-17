@@ -85,6 +85,8 @@ public class Esperimento1RegressioneTest {
 
         RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
 
+        System.out.println("\n\n ================= Result ===============\n\n");
+
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
         System.out.println("scarto quadratico medio del risultato(RSME): "+regressionValidator.getResultRSME());
@@ -148,6 +150,8 @@ public class Esperimento1RegressioneTest {
         //VldtnStrtg.setParameter(paramValidation);
 
         RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new VarianzaCampionaria());
+
+        System.out.println("\n\n ================= Result ===============\n\n");
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());

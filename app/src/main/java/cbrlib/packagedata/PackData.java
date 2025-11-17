@@ -274,8 +274,6 @@ public class PackData {
 
         ArrayList<Double> numElm = new ArrayList<Double>();
 
-        //(syso da commentare) separare i casi
-        System.out.println("--------------------------------------------");
         //per ogni caso risultato
         for (CaseResult casoR : CaseResult)
         {
@@ -328,23 +326,20 @@ public class PackData {
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la Regressione con l'algoritmo specificato
-                Double RegressionResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf);
+                Double InferenceResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf);
 
                 // confrontare il risultato con il suo actuale
                 Double RealValue = (Double) TestCase.getFeature(nomeFeature).getValore();
 
-                //se non sono null e non sono nan, allora conta entrambi i valori contali,
-                //altrimenti ignora entrambi
-                if( ( (RegressionResult != null) && (RealValue != null) )
-                        && ( (!RegressionResult.isNaN() ) && (!RealValue.isNaN() ) ) )
-                {
-                    Validator.addPrevision(RealValue,RegressionResult);
-                }
+                //aggiungi il valore delle previsioni
+                Validator.addPrevision(RealValue,InferenceResult);
+
+
 
             }
 
             //ri-inserire i casi rimossi
-            MergeDatasetAndTestDataset(TestCaseSet);
+            //MergeDatasetAndTestDataset(TestCaseSet);
         }
 
 

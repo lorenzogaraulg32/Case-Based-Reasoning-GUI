@@ -93,6 +93,7 @@ public class Esperimento1ClassificazioneTest {
         ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
+        System.out.println("\n\n ================= Result ===============\n\n");
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
         System.out.println("using MajorityVoting" + ": ");
@@ -190,9 +191,10 @@ public class Esperimento1ClassificazioneTest {
         VldtnStrtg.setParameter(paramValidation);
 
 
-
         ValidationMatrixResults  Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
+
+        System.out.println("\n\n ================= Result ===============\n\n");
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);
         System.out.println("using MajorityVotingPesata" + ": ");
@@ -291,10 +293,10 @@ public class Esperimento1ClassificazioneTest {
         HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("Kiteration",String.valueOf(76));
         VldtnStrtg.setParameter(paramValidation);
 
-
-
         ValidationMatrixResults  Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         //MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
+
+        System.out.println("\n\n ================= Result ===============\n\n");
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
         System.out.println("using MajorityVoting" + ": ");

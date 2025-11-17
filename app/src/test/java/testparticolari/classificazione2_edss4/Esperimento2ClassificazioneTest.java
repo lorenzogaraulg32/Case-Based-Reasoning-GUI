@@ -70,6 +70,7 @@ public class Esperimento2ClassificazioneTest {
         }
 
 
+        System.out.println("\n\n ================= Inference ===============\n\n");
         /* ------------------ Esperimento --------------------- */
                                 //TARGET_EDSS4 , edss4 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS4";
@@ -130,7 +131,7 @@ public class Esperimento2ClassificazioneTest {
 
 
     @Test
-    public void esperimento2_edss3() throws Exception
+    public void esperimento2_edss4() throws Exception
     {
 
 
@@ -170,6 +171,7 @@ public class Esperimento2ClassificazioneTest {
         }
 
 
+        System.out.println("\n\n ================= Inference ===============\n\n");
         /* ------------------ Esperimento --------------------- */
                                 //TARGET_EDSS4 , edss4 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS4";

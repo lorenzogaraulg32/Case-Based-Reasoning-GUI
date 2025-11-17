@@ -172,7 +172,7 @@ public class Esperimento1ClassificazioneTest {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
-
+        System.out.println("\n\n ================= Inference ===============\n\n");
         /* ------------------ Esperimento --------------------- */
                                     //TARGET_EDSS3 , edss3 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS3";
@@ -274,7 +274,7 @@ public class Esperimento1ClassificazioneTest {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
-
+        System.out.println("\n\n ================= Inference ===============\n\n");
         /* ------------------ Esperimento --------------------- */
         //TARGET_EDSS3 , edss3 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS3";
@@ -288,7 +288,7 @@ public class Esperimento1ClassificazioneTest {
 
         //Validation Strategy
         ValidationStrategy VldtnStrtg = new KFold();
-        HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("Kiteration",String.valueOf(40));
+        HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("Kiteration",String.valueOf(76));
         VldtnStrtg.setParameter(paramValidation);
 
 

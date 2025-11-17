@@ -55,6 +55,12 @@ public class RandomizeCrossValidation extends ValidationStrategy {
     @Override
     public boolean isNExperimentEnd()
     {
+        //each experiment need to use the same matrix
+        if ( (this.totalIteration != null) && (this.actualIteration != null) )
+        {
+            return this.actualIteration.equals(this.totalIteration-1);
+        }
+
         return false;
     }
 
@@ -62,6 +68,7 @@ public class RandomizeCrossValidation extends ValidationStrategy {
     @Override
     public int getTotalIterations(int datasetSize)
     {
+        this.totalIteration = 1;
         return 1;
     }
 
@@ -78,7 +85,7 @@ public class RandomizeCrossValidation extends ValidationStrategy {
             throw new IllegalArgumentException("Error testSetSize Greater of dataset size");
         }
 
-
+        this.actualIteration = 0;
         //init
         HashMap<Integer,Case> TestSet = new HashMap<>();
 

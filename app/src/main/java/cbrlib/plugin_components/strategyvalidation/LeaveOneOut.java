@@ -28,6 +28,11 @@ public class LeaveOneOut extends ValidationStrategy {
     public boolean isNExperimentEnd()
     {
         //each experiment need to use the same matrix
+        if ( (this.totalIteration != null) && (this.actualIteration != null) )
+        {
+            return this.actualIteration.equals(this.totalIteration-1);
+        }
+
         return false;
     }
 
@@ -35,6 +40,7 @@ public class LeaveOneOut extends ValidationStrategy {
     @Override
     public int getTotalIterations(int datasetSize)
     {
+        this.totalIteration = datasetSize;
         return datasetSize;
     }
 
@@ -43,6 +49,8 @@ public class LeaveOneOut extends ValidationStrategy {
     public HashMap<Integer,Case> getTestSet(ArrayList<Case> dataset, int iteration)
     {
         //init
+        this.actualIteration = iteration;
+
         HashMap<Integer,Case> test = new HashMap<>();
         test.put(iteration,dataset.get(iteration));
         return test;

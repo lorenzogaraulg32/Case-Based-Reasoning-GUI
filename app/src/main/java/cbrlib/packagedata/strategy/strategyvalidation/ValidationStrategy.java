@@ -10,7 +10,8 @@ import java.util.HashMap;
 
 public abstract class ValidationStrategy extends Strategy {
 
-
+    protected Integer totalIteration = null;
+    protected Integer actualIteration = null;
 
     /**
      * Calcola il numero totale di iterazioni necessarie per la strategia di validazione.

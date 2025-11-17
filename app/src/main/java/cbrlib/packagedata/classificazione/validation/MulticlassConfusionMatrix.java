@@ -1,6 +1,7 @@
 package cbrlib.packagedata.classificazione.validation;
 
 
+import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -85,6 +86,8 @@ public class MulticlassConfusionMatrix {
         //se expected o actual è null, lo tratto come uno 0 e ignoro
         else if (RealValue == null || InferenceValue == null)
         {
+
+            Logger.writeLogsWarn("MulticlassConfusionMatrix","value skipped, RealValue or InferenceValue, are null");
             return;
         }
 

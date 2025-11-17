@@ -52,6 +52,12 @@ public class RandomizeCrossValidation extends ValidationStrategy {
         this.RequireParametersSet = true;
     }
 
+    @Override
+    public boolean isNExperimentEnd()
+    {
+        return false;
+    }
+
 
     @Override
     public int getTotalIterations(int datasetSize)

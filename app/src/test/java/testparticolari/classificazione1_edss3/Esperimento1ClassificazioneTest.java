@@ -7,25 +7,31 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
-import cbrlib.plugin_components.strategyvalidation.KFold;
+import cbrlib.plugin_components.strategyretrival.knn;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import cbrlib.plugin_components.strategyvalidation.RandomizeCrossValidation;
 import org.junit.jupiter.api.Test;
-import testparticolari.skipTestParticolari;
+
 
 import java.io.File;
 import java.util.HashMap;
 
-
-public class esperimento1_classificazione {
+/**
+ * NOTA: Le classi che iniziano con "Esperimento" sono escluse dall'esecuzione dei test
+ * tramite configurazione Gradle. Verificare il file build.gradle per i dettagli.
+ * <p>
+ * Per sbloccare l'esecuzione di questi test, rimuovere o commentare la seguente riga nel file build.gradle:
+ * exclude '**\Esperimento*.class'
+ * </p>
+ * */
+public class Esperimento1ClassificazioneTest {
 
     @Test
     public void esperimento1() throws Exception
     {
-        if (skipTestParticolari.skipTest == 1) //if specific file not present
-        {   return; }
 
 
         /* ------------ LOAD DATA -------------------- */
@@ -67,16 +73,25 @@ public class esperimento1_classificazione {
         /* ------------------ Esperimento --------------------- */
                                 //TARGET_EDSS3 , edss3 (agg. 2015)
 
-        //Retrival Strategy
+        //Feature Target
+        String FeatureValidation = "TARGET_EDSS3";
+
+        //retrival Strategy
+        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        //predispongo la classe per la k-nn e setto i parametri
+        HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
+        RtvlStrtg.setParameter(paramRetrival);
 
 
         //Validation Strategy
-        String FeatureValidation = "TARGET_EDSS3";
         ValidationStrategy VldtnStrtg = new RandomizeCrossValidation();
-        HashMap<String, String> param = new HashMap<String,String>(); param.put("testSetSize",String.valueOf(80));
-        VldtnStrtg.setParameter(param);
+        HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
+        VldtnStrtg.setParameter(paramValidation);
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, VldtnStrtg,10, new MajorityVoting());
+
+
+
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation+ ":");
         System.out.println("using MajorityVoting" + ": ");
@@ -119,8 +134,6 @@ public class esperimento1_classificazione {
     @Test
     public void esperimento2() throws Exception
     {
-        if (skipTestParticolari.skipTest == 1) //if specific file not present
-        {   return; }
 
 
         /* ------------ LOAD DATA -------------------- */
@@ -163,7 +176,21 @@ public class esperimento1_classificazione {
                                     //TARGET_EDSS3 , edss3 (agg. 2015)
         String FeatureValidation = "TARGET_EDSS3";
 
-        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation, new LeaveOneOut(),10, new MajorityVoting());
+        //retrival Strategy
+        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        //predispongo la classe per la k-nn e setto i parametri
+        HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
+        RtvlStrtg.setParameter(paramRetrival);
+
+
+        //Validation Strategy
+        ValidationStrategy VldtnStrtg = new LeaveOneOut();
+        //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
+        //VldtnStrtg.setParameter(paramValidation);
+
+
+
+        MulticlassConfusionMatrix  Matrix = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
 
 
         System.out.println("Multiclass confusion matrix Result for "+FeatureValidation);

@@ -7,21 +7,32 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.Regression.validation.RegressionValidator;
+import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.regression.MediaCampionaria;
 import cbrlib.plugin_components.analyze_result.regression.VarianzaCampionaria;
+import cbrlib.plugin_components.strategyretrival.knn;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import org.junit.jupiter.api.Test;
-import testparticolari.skipTestParticolari;
+
 
 import java.io.File;
+import java.util.HashMap;
 
-public class esperimento2_regressione {
+/**
+ * NOTA: Le classi che iniziano con "Esperimento" sono escluse dall'esecuzione dei test
+ * tramite configurazione Gradle. Verificare il file build.gradle per i dettagli.
+ * <p>
+ * Per sbloccare l'esecuzione di questi test, rimuovere o commentare la seguente riga nel file build.gradle:
+ * exclude '**\Esperimento*.class'
+ * </p>
+ * */
+public class Esperimento2RegressioneTest {
 
     @Test
     public void testRegression1_edss4() throws Exception
     {
-        if (skipTestParticolari.skipTest == 1) //if specific file not present
-        {   return; }
+
 
         /* ------------ LOAD DATA --------------------*/
 
@@ -60,7 +71,20 @@ public class esperimento2_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss4",new LeaveOneOut(),10, new MediaCampionaria());
+        String FeatureValidation = "anni_a_edss4";
+
+
+        //retrival Strategy
+        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(10));
+        RtvlStrtg.setParameter(param);
+
+        //Validation Strategy
+        ValidationStrategy VldtnStrtg = new LeaveOneOut();
+        //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
+        //VldtnStrtg.setParameter(paramValidation);
+
+        RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
@@ -74,8 +98,7 @@ public class esperimento2_regressione {
     @Test
     public void testRegression2_edss4() throws Exception
     {
-        if (skipTestParticolari.skipTest == 1) //if specific file not present
-        {   return; }
+
 
         /* ------------ LOAD DATA --------------------*/
 
@@ -113,7 +136,20 @@ public class esperimento2_regressione {
 
 
         /* ------------------ Esperimento --------------------- */
-        RegressionValidator regressionValidator = pack.ValidationForRegression("anni_a_edss4",new LeaveOneOut(),10, new VarianzaCampionaria());
+        String FeatureValidation = "anni_a_edss4";
+
+
+        //retrival Strategy
+        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(10));
+        RtvlStrtg.setParameter(param);
+
+        //Validation Strategy
+        ValidationStrategy VldtnStrtg = new LeaveOneOut();
+        //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
+        //VldtnStrtg.setParameter(paramValidation);
+
+        RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new VarianzaCampionaria());
 
         System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
         System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());

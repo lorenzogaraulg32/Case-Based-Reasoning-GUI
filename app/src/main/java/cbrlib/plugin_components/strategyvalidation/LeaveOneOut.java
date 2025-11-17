@@ -25,6 +25,14 @@ public class LeaveOneOut extends ValidationStrategy {
 
 
     @Override
+    public boolean isNExperimentEnd()
+    {
+        //each experiment need to use the same matrix
+        return false;
+    }
+
+
+    @Override
     public int getTotalIterations(int datasetSize)
     {
         return datasetSize;

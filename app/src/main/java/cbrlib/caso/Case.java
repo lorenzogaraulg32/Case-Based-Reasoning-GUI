@@ -8,7 +8,6 @@ import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.logging.ErrorMsg;
 import com.google.gson.JsonObject;
-import org.jetbrains.annotations.NotNull;
 
 public class Case {
     
@@ -19,7 +18,7 @@ public class Case {
 
     public Case() //HashMap<String, Feature> entity
     {
-        this.caso = new HashMap<String, Feature>();
+        this.caso = new HashMap<>();
     }
 
 

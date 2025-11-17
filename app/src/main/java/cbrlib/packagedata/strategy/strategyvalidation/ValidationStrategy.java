@@ -30,6 +30,19 @@ public abstract class ValidationStrategy extends Strategy {
      */
     public abstract HashMap<Integer,Case> getTestSet(ArrayList<Case> dataset, int iteration);
 
+    /**
+     * Verifica se l'ennesimo esperimento di verifica è terminato.
+     * <ul>
+     *      <li>se restituisce {@code true} alla prossima iterazione, deve essere usata una nuova matrice di confusione</li>
+     *      <li>se restituisce {@code false} alla prossima iterazione, deve essere usata la stessa matrice di confusione</li>
+     * </ul>
+     *
+     *
+     *
+     * @return {@code true} se l'esperimento è terminato, {@code false} altrimenti.
+     */
+    public abstract boolean isNExperimentEnd();
+
 
 
 

@@ -36,7 +36,7 @@ public interface FeatureDistanceFunction {
     /**
      *
      * <p>
-     *     questa funzione data nomeFunction e MetaDFeature
+     *     Questa funzione data nomeFunction e MetaDFeature
      *     prova a istanziare la funzione di distanza e controllare se quella funzione accetta
      * </p>
      *

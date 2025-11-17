@@ -2,9 +2,13 @@ package cbrlib.packagedata.classificazione.validation;
 
 import java.util.HashMap;
 
-public class ConfusionMatrix {
+/**
+ * @deprecated not used, but maintained or is used as example for the main confusion matrix
+ */
+public class BinaryConfusionMatrix {
 
     /**
+     *
      *
      * this variabe contains the base information to do all calculation
      * for confusion matrix
@@ -31,7 +35,7 @@ public class ConfusionMatrix {
     protected final HashMap<String,Double> confusionMatrix;
     protected Double populationSize;
 
-    public ConfusionMatrix()
+    public BinaryConfusionMatrix()
     {
         //init matrix
         this.confusionMatrix = new HashMap<>();

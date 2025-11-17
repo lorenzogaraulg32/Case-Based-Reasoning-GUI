@@ -52,7 +52,6 @@ public class KFold extends ValidationStrategy {
     }
 
 
-
     @Override
     public int getTotalIterations(int datasetSize)
     {
@@ -60,6 +59,13 @@ public class KFold extends ValidationStrategy {
             throw new IllegalArgumentException("Error Required Parameters Must be set");
 
         return Kiteration;
+    }
+
+    @Override
+    public boolean isNExperimentEnd()
+    {
+        //each experiment need to use a new matrix
+        return true;
     }
 
 

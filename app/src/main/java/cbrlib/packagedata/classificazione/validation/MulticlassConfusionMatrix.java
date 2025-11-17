@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
+ *
+ *
+ *
  * ATTENZIONE: solo per valori categorici
  * this class is used to generate a N * M Confusion Matrix (N = M)
  * because a Feature can have "n" Class
@@ -51,7 +54,7 @@ public class MulticlassConfusionMatrix {
 
     private int population = 0;
 
-    public MulticlassConfusionMatrix(Metadata meta)
+    public MulticlassConfusionMatrix(int idExperiment,Metadata meta)
     {
         this.mtD = meta;
 

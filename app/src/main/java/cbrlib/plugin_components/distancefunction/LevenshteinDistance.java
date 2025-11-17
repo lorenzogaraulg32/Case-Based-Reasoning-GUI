@@ -14,10 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 @SupportedType(value = {"stringa","composito"})
 public class LevenshteinDistance implements FeatureDistanceFunction
 {
-    public LevenshteinDistance(Metadata metaD) throws IllegalArgumentException
-    {
-
-    }
+    public LevenshteinDistance(Metadata metaD) {}
 
 
 

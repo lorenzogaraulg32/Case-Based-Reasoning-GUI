@@ -9,12 +9,14 @@ import cbrlib.feature.Feature;
 import cbrlib.plugin_components.type_feature.feature.FeatureComposit;
 import cbrlib.plugin_components.type_feature.feature.FeatureDouble;
 import cbrlib.feature.default_type.FeatureString;
+import cbrlib.plugincomponentssystem.annotation.SupportedType;
 
 import java.util.ArrayList;
 import java.util.Hashtable;
 
 @PluginableItem(typeAddon = PluginableType.ClassificationComponent)
 @CommonName(name = "Majority Voting pesato sulla distanza")
+@SupportedType(value = {"stringa","numero","composito"})
 public class MajorityVotingPesata extends ClassificationBase {
 
     public MajorityVotingPesata()

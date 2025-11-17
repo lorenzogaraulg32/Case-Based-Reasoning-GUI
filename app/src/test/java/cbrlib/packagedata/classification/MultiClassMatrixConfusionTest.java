@@ -10,14 +10,13 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class testMultiClassMatrixConfusion {
+public class MultiClassMatrixConfusionTest {
 
     private TestMetadata metadata;
     private MulticlassConfusionMatrix matrix;
@@ -107,7 +106,7 @@ public class testMultiClassMatrixConfusion {
         metadata = new TestMetadata(classes);
 
         // Creazione della matrice
-        matrix = new MulticlassConfusionMatrix(metadata);
+        matrix = new MulticlassConfusionMatrix(0,metadata);
     }
 
     @Test
@@ -123,7 +122,7 @@ public class testMultiClassMatrixConfusion {
     {
         ArrayList<Object> invalidClasses = new ArrayList<>(Arrays.asList(1, 2, 3));
         TestMetadata invalidMetadata = new TestMetadata(invalidClasses);
-        assertThrows(IllegalArgumentException.class, () -> new MulticlassConfusionMatrix(invalidMetadata));
+        assertThrows(IllegalArgumentException.class, () -> new MulticlassConfusionMatrix(0,invalidMetadata));
     }
 
     @Test
@@ -301,7 +300,7 @@ public class testMultiClassMatrixConfusion {
         // Classi binarie
         ArrayList<Object> binClasses = new ArrayList<>(Arrays.asList("P", "N"));
         TestMetadata binMeta = new TestMetadata(binClasses);
-        MulticlassConfusionMatrix bin = new MulticlassConfusionMatrix(binMeta);
+        MulticlassConfusionMatrix bin = new MulticlassConfusionMatrix(0,binMeta);
 
         // Matrice:
         // P: [7,3] => 10
@@ -350,7 +349,7 @@ public class testMultiClassMatrixConfusion {
             for (int i = 0; i < n; i++) lbls.add("C" + i);
 
             TestMetadata nMeta = new TestMetadata(lbls);
-            MulticlassConfusionMatrix m = new MulticlassConfusionMatrix(nMeta);
+            MulticlassConfusionMatrix m = new MulticlassConfusionMatrix(0,nMeta);
 
             // Costruiamo una matrice deterministica con:
             // per riga i: TP_i = i+1 sulla diagonale

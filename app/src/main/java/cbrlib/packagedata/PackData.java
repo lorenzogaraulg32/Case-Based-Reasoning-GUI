@@ -13,9 +13,9 @@ import cbrlib.packagedata.Regression.validation.RegressionValidator;
 import cbrlib.packagedata.classificazione.Classification;
 import cbrlib.packagedata.Regression.Regression;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.classificazione.validation.ValidationMatrixResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
-import cbrlib.plugin_components.strategyretrival.knn;
 import cbrlib.utils.Pair;
 
 public class PackData {
@@ -303,15 +303,11 @@ public class PackData {
     }
 
 
-    public RegressionValidator ValidationForRegression(String nomeFeature, ValidationStrategy strategy, int kNeighbors, Regression algo_clf)
+    public RegressionValidator ValidationForRegression(String nomeFeature,RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
     {
         //istanzio il gestore dello scarto
         RegressionValidator Validator = new RegressionValidator();
 
-        //predispongo la classe per la k-nn e setto i parametri
-        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
-        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(kNeighbors));
-        RtvlStrtg.setParameter(param);
 
         int totalIterations = strategy.getTotalIterations(this.dataset.size());
         //per ogni caso nel dataset
@@ -376,21 +372,28 @@ public class PackData {
         return algo_clf.calcolate();
     }
 
-    public MulticlassConfusionMatrix ValidationForClassification(String nomeFeature, ValidationStrategy strategy, int kNeighbors, Classification algo_clf)
+    public MulticlassConfusionMatrix ValidationForClassification(String nomeFeature,RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
     {
-        //istanzio la matrice temporanea
-        MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(this.metaData.get(nomeFeature));
-
-        //predispongo la classe per la k-nn e setto i parametri
-        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
-        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(kNeighbors));
-        RtvlStrtg.setParameter(param);
-
+        //istanzio il risultato e inizializzo la variabile MatrixTemp
+        ValidationMatrixResults results = new ValidationMatrixResults();
+        MulticlassConfusionMatrix MatrixTemp = null;
 
         int totalIterations = strategy.getTotalIterations(this.dataset.size());
         //per ogni caso nel dataset
         for (int i = 0; i < totalIterations; i++)
         {
+            if ((i == 0) || strategy.isNExperimentEnd())
+            {
+                if (i !=0 )
+                {
+                    assert(MatrixTemp != null);
+                    results.addMulticlassConfusionMatrix(MatrixTemp);
+                }
+                MatrixTemp = new MulticlassConfusionMatrix(i,this.metaData.get(nomeFeature));
+
+            }
+
+
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
             HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
@@ -416,6 +419,7 @@ public class PackData {
         }
 
         //ottenere una classe risultato
+        assert(MatrixTemp != null);
         MatrixTemp.endInsertValue();
 
         return MatrixTemp;

@@ -414,21 +414,6 @@ public class PackData {
         return results;
     }
 
-    private void MergeDatasetAndTestDataset(HashMap<Integer, Case> testCaseSet)
-    {
-        ArrayList<Integer> TestCaseSetIndex = new ArrayList<>(testCaseSet.keySet());
-        Collections.sort(TestCaseSetIndex);
-
-        for (int j = 0; j < testCaseSet.size(); j++)
-        {
-            int index = TestCaseSetIndex.get(j);
-            Case testCase = testCaseSet.get(index);
-
-            assert(testCase !=null);
-            this.dataset.add(index, testCase);
-        }
-    }
-
 
     /* ************** Custom Composit Result Zone ****************/
 

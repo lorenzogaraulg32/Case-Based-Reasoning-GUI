@@ -10,7 +10,7 @@ import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class DoubleParser {
+public class DoubleParserTest {
 
     /*--------TEST parser Double---------------*/
     @Test

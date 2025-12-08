@@ -10,8 +10,6 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
 
     ArrayList<MulticlassConfusionMatrix> matrixArray;
 
-    //operation between matrix?
-
 
     public ValidationMatrixResults()
     {
@@ -19,18 +17,25 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
     }
 
 
-    public void addMulticlassConfusionMatrix(MulticlassConfusionMatrix m)
+    public void addMulticlassConfusionMatrix( MulticlassConfusionMatrix m)
     {
+        if (m == null)
+        {   throw new IllegalArgumentException("Multiclass confusion matrix must be not null"); }
+
         this.matrixArray.add(m);
     }
 
     public MulticlassConfusionMatrix getMulticlassConfusionMatrix(int index)
     {
+        if(index < 0 || index >= this.matrixArray.size())
+        {   return null;   }
+
         return this.matrixArray.get(index);
     }
 
     public ArrayList<String> getAllClassLabel()
     {
+        ensureNotEmpty();
         return this.matrixArray.get(0).getArrayListOfClassLabel();
     }
 
@@ -43,9 +48,7 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
     }
 
 
-
-
-    /* ***************************** */
+    /* ************ iterator ***************** */
 
     @Override
     public @NotNull Iterator<MulticlassConfusionMatrix> iterator()
@@ -56,128 +59,122 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
 
     /* ************ Mapped Method ***************** */
 
+    /* ************ General Method ***************** */
     public double getAverageAccuracy()
     {
-        return averageScalarMetric(MulticlassConfusionMatrix::getAccuracy);
+        return averageGeneralMatrixMetrics(MulticlassConfusionMatrix::getAccuracy);
     }
 
     public double getAverageWeightedAccuracy()
     {
-        return averageScalarMetric(MulticlassConfusionMatrix::getWeightedAccuracy);
+        return averageGeneralMatrixMetrics(MulticlassConfusionMatrix::getWeightedAccuracy);
     }
 
     public double getAverageBalancedAccuracy()
     {
-        return averageScalarMetric(MulticlassConfusionMatrix::getBalancedAccuracy);
+        return averageGeneralMatrixMetrics(MulticlassConfusionMatrix::getBalancedAccuracy);
     }
 
+    public double getDeviationAccuracy()
+    {
+        return deviationGeneralMatrixMetrics(MulticlassConfusionMatrix::getAccuracy);
+    }
+
+    public double getDeviationWeightedAccuracy()
+    {
+        return deviationGeneralMatrixMetrics(MulticlassConfusionMatrix::getWeightedAccuracy);
+    }
+
+    public double getDeviationBalancedAccuracy()
+    {
+        return deviationGeneralMatrixMetrics(MulticlassConfusionMatrix::getBalancedAccuracy);
+    }
+
+
+    /* **************** All Class Method **************** */
+    public HashMap<String, Double> getAverageAllFNR()
+    {
+        return averageClassMatrixMetrics(MulticlassConfusionMatrix::getAllFNR);
+    }
+
+    public HashMap<String, Double> getAverageAllPrevalence()
+    {
+        return averageClassMatrixMetrics(MulticlassConfusionMatrix::getAllPrevalence);
+    }
+
+    public HashMap<String, Double> getAverageAllPrecision()
+    {
+        return averageClassMatrixMetrics(MulticlassConfusionMatrix::getAllPrecision);
+    }
+
+    public HashMap<String, Double> getAverageAllRecall()
+    {
+        return averageClassMatrixMetrics(MulticlassConfusionMatrix::getAllRecall);
+    }
+
+    public HashMap<String, Double> getDeviationAllFNR()
+    {
+        return deviationClassMatrixMetrics(MulticlassConfusionMatrix::getAllFNR);
+    }
+
+    public HashMap<String, Double> getDeviationAllPrevalence()
+    {
+        return deviationClassMatrixMetrics(MulticlassConfusionMatrix::getAllPrevalence);
+    }
+
+    public HashMap<String, Double> getDeviationAllPrecision()
+    {
+        return deviationClassMatrixMetrics(MulticlassConfusionMatrix::getAllPrecision);
+    }
+
+    public HashMap<String, Double> getDeviationAllRecall()
+    {
+        return deviationClassMatrixMetrics(MulticlassConfusionMatrix::getAllRecall);
+    }
+
+
+    /* ******************* Class Method ****************** */
     public double getAverageClassPrevalence(String className)
     {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            return matrixArray.get(0).getClassPrevalence(className);
-        }
-
-        double sum = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            sum += matrix.getClassPrevalence(className);
-        }
-        return sum / matrixArray.size();
+        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
     }
 
-    public Map<String, Double> getAverageAllPrevalence()
-    {
-        return averageMapMetric(MulticlassConfusionMatrix::getAllPrevalence);
-    }
 
     public double getAverageClassPrecision(String className)
     {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            return matrixArray.get(0).getClassPrecision(className);
-        }
-
-
-        double sum = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            sum += matrix.getClassPrecision(className);
-        }
-        return sum / matrixArray.size();
+        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
     }
 
-    public Map<String, Double> getAverageAllPrecision()
-    {
-        return averageMapMetric(MulticlassConfusionMatrix::getAllPrecision);
-    }
 
     public double getAverageClassRecall(String className)
     {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            return matrixArray.get(0).getClassRecall(className);
-        }
-        double sum = 0.0;
-
-
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            sum += matrix.getClassRecall(className);
-        }
-        return sum / matrixArray.size();
+        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
     }
 
-    public Map<String, Double> getAverageAllRecall()
-    {
-        return averageMapMetric(MulticlassConfusionMatrix::getAllRecall);
-    }
 
     public double getAverageClassFNR(String className)
     {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            return matrixArray.get(0).getClassFNR(className);
-        }
-        double sum = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            sum += matrix.getClassFNR(className);
-        }
-        return sum / matrixArray.size();
+        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
     }
 
-    public Map<String, Double> getAverageAllFNR()
-    {
-        return averageMapMetric(matrix -> matrix.getAllFNR(null));
-    }
 
     public double getAverageClassF1Score(String className)
     {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            return matrixArray.get(0).getClassF1Score(className);
-        }
-        double sum = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            sum += matrix.getClassF1Score(className);
-        }
-        return sum / matrixArray.size();
+        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
     }
 
-    private double averageScalarMetric(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
+    /* ************************************
+     *  general elaboration metrics
+     * ************************************/
+
+    private double getAverageClassScore(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
     {
         ensureNotEmpty();
         if (matrixArray.size() == 1)
         {
-            return extractor.applyAsDouble(matrixArray.get(0));
+            extractor.applyAsDouble(matrixArray.get(0));
         }
+
         double sum = 0.0;
         for (MulticlassConfusionMatrix matrix : matrixArray)
         {
@@ -186,13 +183,61 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
         return sum / matrixArray.size();
     }
 
-    private HashMap<String, Double> averageMapMetric(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor) {
+
+    private double averageGeneralMatrixMetrics(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
+    {
         ensureNotEmpty();
+
+        //solo 1 elemento
+        if (matrixArray.size() == 1)
+        {
+            return extractor.applyAsDouble(matrixArray.get(0));
+        }
+
+        //n elementi
+        double sum = 0.0;
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            sum += extractor.applyAsDouble(matrix);
+        }
+        return sum / matrixArray.size();
+    }
+
+    private double deviationGeneralMatrixMetrics(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
+    {
+        ensureNotEmpty();
+
+        //solo 1 elemento
+        if (matrixArray.size() == 1)
+        {
+            return 0.0;
+        }
+
+        //n elementi
+        double average = averageGeneralMatrixMetrics(extractor);
+        double sumSquaredDiff = 0.0;
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            double value = extractor.applyAsDouble(matrix);
+            double diff = value - average;
+            sumSquaredDiff += diff * diff;
+        }
+
+        return Math.sqrt(sumSquaredDiff / matrixArray.size());
+    }
+
+
+    private HashMap<String, Double> averageClassMatrixMetrics(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor)
+    {
+        ensureNotEmpty();
+
+        //solo 1 elemento
         if (matrixArray.size() == 1)
         {
             return new HashMap<>(extractor.apply(matrixArray.get(0)));
         }
 
+        //n elementi
         HashMap<String, Double> sums = new HashMap<>();
         for (MulticlassConfusionMatrix matrix : matrixArray)
         {
@@ -204,7 +249,6 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
             }
         }
 
-
         HashMap<String, Double> averages = new HashMap<>();
         for (Map.Entry<String, Double> entry : sums.entrySet())
         {
@@ -213,8 +257,41 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
         return averages;
     }
 
+    private HashMap<String, Double> deviationClassMatrixMetrics(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor)
+    {
+        ensureNotEmpty();
+        if (matrixArray.size() == 1)
+        {
+            HashMap<String, Double> zeros = new HashMap<>();
+            Map<String, Double> singleValues = extractor.apply(matrixArray.get(0));
+            for (String key : singleValues.keySet())
+            {
+                zeros.put(key, 0.0);
+            }
+            return zeros;
+        }
 
+        HashMap<String, Double> averages = averageClassMatrixMetrics(extractor);
+        HashMap<String, Double> sumSquaredDiff = new HashMap<>();
 
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            Map<String, Double> values = extractor.apply(matrix);
+            for (String key : averages.keySet())
+            {
+                double value = values.getOrDefault(key, 0.0);
+                double diff = value - averages.get(key);
+                sumSquaredDiff.merge(key, diff * diff, Double::sum);
+            }
+        }
+
+        HashMap<String, Double> deviations = new HashMap<>();
+        for (Map.Entry<String, Double> entry : sumSquaredDiff.entrySet())
+        {
+            deviations.put(entry.getKey(), Math.sqrt(entry.getValue() / matrixArray.size()));
+        }
+        return deviations;
+    }
 
 
 

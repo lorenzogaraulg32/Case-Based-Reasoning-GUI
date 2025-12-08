@@ -1,13 +1,11 @@
 package testprogettazione;
 
-import cbrlib.metadata.MetadataProprieta;
-import com.google.gson.Gson;
 import org.apache.commons.lang3.math.Fraction;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class testFraction {
+public class FractionTest {
 
     @Test
     public void testMetadataWithHashMap()

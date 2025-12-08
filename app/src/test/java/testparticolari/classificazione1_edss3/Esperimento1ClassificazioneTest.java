@@ -100,8 +100,11 @@ public class Esperimento1ClassificazioneTest {
 
         //risultati generici
         System.out.println("Accuracy General: "+ Matrixs.getAverageAccuracy());
+        System.out.println("Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationAccuracy());
         System.out.println("Weighted Accuracy: "+Matrixs.getAverageWeightedAccuracy());
+        System.out.println("Weighted Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationWeightedAccuracy());
         System.out.println("Balanced Accuracy" + ": "+Matrixs.getAverageBalancedAccuracy());
+        System.out.println("Balanced Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationBalancedAccuracy());
 
         //risultati per classi
         for (String tmplabel : Matrixs.getAllClassLabel())
@@ -200,9 +203,13 @@ public class Esperimento1ClassificazioneTest {
         System.out.println("using MajorityVotingPesata" + ": ");
 
         //risultati generici
-        System.out.println("Accuracy General: "+ ConfusionMatt.getAccuracy());
-        System.out.println("Weighted Accuracy: "+ConfusionMatt.getWeightedAccuracy());
-        System.out.println("Balanced Accuracy" + ": "+ConfusionMatt.getBalancedAccuracy());
+        //risultati generici
+        System.out.println("Accuracy General: "+ Matrixs.getAverageAccuracy());
+        System.out.println("Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationAccuracy());
+        System.out.println("Weighted Accuracy: "+Matrixs.getAverageWeightedAccuracy());
+        System.out.println("Weighted Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationWeightedAccuracy());
+        System.out.println("Balanced Accuracy" + ": "+Matrixs.getAverageBalancedAccuracy());
+        System.out.println("Balanced Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationBalancedAccuracy());
 
         //risultati per classi
         for (String tmplabel : ConfusionMatt.getArrayListOfClassLabel())
@@ -302,9 +309,13 @@ public class Esperimento1ClassificazioneTest {
         System.out.println("using MajorityVoting" + ": ");
 
         //risultati generici
+        //risultati generici
         System.out.println("Accuracy General: "+ Matrixs.getAverageAccuracy());
+        System.out.println("Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationAccuracy());
         System.out.println("Weighted Accuracy: "+Matrixs.getAverageWeightedAccuracy());
+        System.out.println("Weighted Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationWeightedAccuracy());
         System.out.println("Balanced Accuracy" + ": "+Matrixs.getAverageBalancedAccuracy());
+        System.out.println("Balanced Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationBalancedAccuracy());
 
         //risultati per classi
         for (String tmplabel : Matrixs.getAllClassLabel())

@@ -228,7 +228,7 @@ public class MulticlassConfusionMatrix {
      * </ul>
      *
      * @param className is the name of the feature
-     * @return Fraction type rappresentative of Recall for a Feature
+     * @return Double value rappresentative of Recall for a Feature
      */
     public Double getClassRecall(String className)
     {
@@ -285,7 +285,7 @@ public class MulticlassConfusionMatrix {
      * @implNote this value is Calculated from recall result not directly from the Confusion Matrix
      * @return HashMap(String,Fraction) type rappresentative of Recall for all Feature
      */
-    public HashMap<String,Double> getAllFNR(String className)
+    public HashMap<String,Double> getAllFNR()
     {
         HashMap<String,Double> tmpAllResult = this.getAllRecall();
 
@@ -301,7 +301,44 @@ public class MulticlassConfusionMatrix {
         return tmpAllResult;
     }
 
+    /**
+     * this function calculate the <Strong>F1 Score(F1)</Strong> value for a single class
+     *
+     * @param className is the name of the feature
+     * @return Double value rappresentative of F1 Score for a Feature
+     */
+    public double getClassF1Score(String className)
+    {
+        Double precision = this.getClassPrecision(className);
+        Double recall = this.getClassRecall(className);
 
+        double numerator = 2 * precision * recall;
+        double denominator = precision + recall;
+
+        return numerator / denominator;
+    }
+
+    /**
+     * this function calculate the <Strong>F1 Score(F1)</Strong> value for a single class
+     *
+     * @return HashMap(String,Fraction) type rappresentative of F1 Score for all Feature
+     */
+    public HashMap<String,Double> getAllF1Score()
+    {
+        HashMap<String,Double> result = new HashMap<>();
+        for (String key : this.labelIndex.keySet())
+        {
+            Double tmpResult = this.getClassF1Score(key);
+            result.put(key,tmpResult);
+        }
+
+        return result;
+    }
+
+
+    /* ************************************
+     *  general metrics
+     * ************************************/
     public Double getAccuracy()
     {
         int numerator = 0;
@@ -365,19 +402,6 @@ public class MulticlassConfusionMatrix {
 
         // Restituisce la media delle recall
         return sumRecalls / numClasses;
-    }
-
-
-    //generali
-    public double getClassF1Score(String className)
-    {
-        Double precision = this.getClassPrecision(className);
-        Double recall = this.getClassRecall(className);
-
-        double numerator = 2 * precision * recall;
-        double denominator = precision + recall;
-
-        return numerator / denominator;
     }
 
 

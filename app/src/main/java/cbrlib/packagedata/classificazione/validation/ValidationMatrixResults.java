@@ -56,10 +56,140 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
         return matrixArray.iterator();
     }
 
+    /* ********* elaboration metrics *********** */
+
+    private double averageGeneralMatrixMetrics(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
+    {
+        ensureNotEmpty();
+
+        //solo 1 elemento
+        if (matrixArray.size() == 1)
+        {
+            return extractor.applyAsDouble(matrixArray.get(0));
+        }
+
+        //n elementi
+        double sum = 0.0;
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            sum += extractor.applyAsDouble(matrix);
+        }
+        return sum / matrixArray.size();
+    }
+
+    private double deviationGeneralMatrixMetrics(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
+    {
+        ensureNotEmpty();
+
+        //solo 1 elemento
+        if (matrixArray.size() == 1)
+        {
+            return 0.0;
+        }
+
+        //n elementi
+        double average = averageGeneralMatrixMetrics(extractor);
+        double sumSquaredDiff = 0.0;
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            double value = extractor.applyAsDouble(matrix);
+            double diff = value - average;
+            sumSquaredDiff += diff * diff;
+        }
+
+        return Math.sqrt(sumSquaredDiff / matrixArray.size());
+    }
+
+
+    private double getAverageClassScore(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
+    {
+        ensureNotEmpty();
+        if (matrixArray.size() == 1)
+        {
+            extractor.applyAsDouble(matrixArray.get(0));
+        }
+
+        double sum = 0.0;
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            sum += extractor.applyAsDouble(matrix);
+        }
+        return sum / matrixArray.size();
+    }
+
+
+    private HashMap<String, Double> averageClassMatrixMetrics(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor)
+    {
+        ensureNotEmpty();
+
+        //solo 1 elemento
+        if (matrixArray.size() == 1)
+        {
+            return new HashMap<>(extractor.apply(matrixArray.get(0)));
+        }
+
+        //n elementi
+        HashMap<String, Double> sums = new HashMap<>();
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            Map<String, Double> values = extractor.apply(matrix);
+
+            for (Map.Entry<String, Double> entry : values.entrySet())
+            {
+                sums.merge(entry.getKey(), entry.getValue(), Double::sum);
+            }
+        }
+
+        HashMap<String, Double> averages = new HashMap<>();
+        for (Map.Entry<String, Double> entry : sums.entrySet())
+        {
+            averages.put(entry.getKey(), entry.getValue() / matrixArray.size());
+        }
+        return averages;
+    }
+
+    private HashMap<String, Double> deviationClassMatrixMetrics(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor)
+    {
+        ensureNotEmpty();
+        if (matrixArray.size() == 1)
+        {
+            HashMap<String, Double> zeros = new HashMap<>();
+            Map<String, Double> singleValues = extractor.apply(matrixArray.get(0));
+            for (String key : singleValues.keySet())
+            {
+                zeros.put(key, 0.0);
+            }
+            return zeros;
+        }
+
+        HashMap<String, Double> averages = averageClassMatrixMetrics(extractor);
+        HashMap<String, Double> sumSquaredDiff = new HashMap<>();
+
+        for (MulticlassConfusionMatrix matrix : matrixArray)
+        {
+            Map<String, Double> values = extractor.apply(matrix);
+            for (String key : averages.keySet())
+            {
+                double value = values.getOrDefault(key, 0.0);
+                double diff = value - averages.get(key);
+                sumSquaredDiff.merge(key, diff * diff, Double::sum);
+            }
+        }
+
+        HashMap<String, Double> deviations = new HashMap<>();
+        for (Map.Entry<String, Double> entry : sumSquaredDiff.entrySet())
+        {
+            deviations.put(entry.getKey(), Math.sqrt(entry.getValue() / matrixArray.size()));
+        }
+        return deviations;
+    }
+
+
 
     /* ************ Mapped Method ***************** */
 
-    /* ************ General Method ***************** */
+
+    /* **************** Matrix General Method **************** */
     public double getAverageAccuracy()
     {
         return averageGeneralMatrixMetrics(MulticlassConfusionMatrix::getAccuracy);
@@ -162,137 +292,4 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
     {
         return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
     }
-
-    /* ************************************
-     *  general elaboration metrics
-     * ************************************/
-
-    private double getAverageClassScore(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
-    {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            extractor.applyAsDouble(matrixArray.get(0));
-        }
-
-        double sum = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            sum += extractor.applyAsDouble(matrix);
-        }
-        return sum / matrixArray.size();
-    }
-
-
-    private double averageGeneralMatrixMetrics(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
-    {
-        ensureNotEmpty();
-
-        //solo 1 elemento
-        if (matrixArray.size() == 1)
-        {
-            return extractor.applyAsDouble(matrixArray.get(0));
-        }
-
-        //n elementi
-        double sum = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            sum += extractor.applyAsDouble(matrix);
-        }
-        return sum / matrixArray.size();
-    }
-
-    private double deviationGeneralMatrixMetrics(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
-    {
-        ensureNotEmpty();
-
-        //solo 1 elemento
-        if (matrixArray.size() == 1)
-        {
-            return 0.0;
-        }
-
-        //n elementi
-        double average = averageGeneralMatrixMetrics(extractor);
-        double sumSquaredDiff = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            double value = extractor.applyAsDouble(matrix);
-            double diff = value - average;
-            sumSquaredDiff += diff * diff;
-        }
-
-        return Math.sqrt(sumSquaredDiff / matrixArray.size());
-    }
-
-
-    private HashMap<String, Double> averageClassMatrixMetrics(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor)
-    {
-        ensureNotEmpty();
-
-        //solo 1 elemento
-        if (matrixArray.size() == 1)
-        {
-            return new HashMap<>(extractor.apply(matrixArray.get(0)));
-        }
-
-        //n elementi
-        HashMap<String, Double> sums = new HashMap<>();
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            Map<String, Double> values = extractor.apply(matrix);
-
-            for (Map.Entry<String, Double> entry : values.entrySet())
-            {
-                sums.merge(entry.getKey(), entry.getValue(), Double::sum);
-            }
-        }
-
-        HashMap<String, Double> averages = new HashMap<>();
-        for (Map.Entry<String, Double> entry : sums.entrySet())
-        {
-            averages.put(entry.getKey(), entry.getValue() / matrixArray.size());
-        }
-        return averages;
-    }
-
-    private HashMap<String, Double> deviationClassMatrixMetrics(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor)
-    {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            HashMap<String, Double> zeros = new HashMap<>();
-            Map<String, Double> singleValues = extractor.apply(matrixArray.get(0));
-            for (String key : singleValues.keySet())
-            {
-                zeros.put(key, 0.0);
-            }
-            return zeros;
-        }
-
-        HashMap<String, Double> averages = averageClassMatrixMetrics(extractor);
-        HashMap<String, Double> sumSquaredDiff = new HashMap<>();
-
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            Map<String, Double> values = extractor.apply(matrix);
-            for (String key : averages.keySet())
-            {
-                double value = values.getOrDefault(key, 0.0);
-                double diff = value - averages.get(key);
-                sumSquaredDiff.merge(key, diff * diff, Double::sum);
-            }
-        }
-
-        HashMap<String, Double> deviations = new HashMap<>();
-        for (Map.Entry<String, Double> entry : sumSquaredDiff.entrySet())
-        {
-            deviations.put(entry.getKey(), Math.sqrt(entry.getValue() / matrixArray.size()));
-        }
-        return deviations;
-    }
-
-
-
 }

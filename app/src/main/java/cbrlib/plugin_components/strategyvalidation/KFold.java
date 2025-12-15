@@ -62,7 +62,7 @@ public class KFold extends ValidationStrategy {
     }
 
     @Override
-    public boolean isNExperimentEnd()
+    public boolean isFoldEnd()
     {
         //each experiment need to use a new matrix
         return true;

@@ -53,7 +53,7 @@ public class RandomizeCrossValidation extends ValidationStrategy {
     }
 
     @Override
-    public boolean isNExperimentEnd()
+    public boolean isFoldEnd()
     {
         //each experiment need to use the same matrix
         if ( (this.totalIteration != null) && (this.actualIteration != null) )

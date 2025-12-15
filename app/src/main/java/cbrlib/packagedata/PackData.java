@@ -400,7 +400,7 @@ public class PackData {
             }
 
 
-            if (strategy.isNExperimentEnd())
+            if (strategy.isFoldEnd())
             {
                 MatrixTemp.endInsertValue();
                 results.addMulticlassConfusionMatrix(MatrixTemp);

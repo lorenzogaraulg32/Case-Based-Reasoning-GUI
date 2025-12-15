@@ -42,7 +42,7 @@ public abstract class ValidationStrategy extends Strategy {
      *
      * @return {@code true} se l'esperimento è terminato, {@code false} altrimenti.
      */
-    public abstract boolean isNExperimentEnd();
+    public abstract boolean isFoldEnd();
 
 
 

@@ -25,7 +25,7 @@ public class MetadataString extends MetadataBase {
     public MetadataString(MetadataProprieta conf)
     {
         super(conf, MetadataString.class);
-        this.range = new ArrayList<String>(); //instanzio il range 
+        this.range = new ArrayList<>(); //instanzio il range
 
         String rang = conf.range;
         if( (rang != null) && !(conf.range.isBlank()) ) //quando il range non è ne null ne vuoto
@@ -96,7 +96,7 @@ public class MetadataString extends MetadataBase {
     public ArrayList<Object> getRange() 
     {
         //         ArrayList<String>
-        return new ArrayList<Object>(this.range);
+        return new ArrayList<>(this.range);
     }
 
     @Override

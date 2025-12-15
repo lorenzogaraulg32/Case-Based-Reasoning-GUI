@@ -71,7 +71,7 @@ public class CaseLoaderCSV implements CaseLoader {
         try {
             while( ( (lineCSV = csvReader.readNext()) != null ) && (cnt <= 2))
             {
-                this.first2Line.add( new ArrayList<String>( Arrays.asList(lineCSV) ) );
+                this.first2Line.add( new ArrayList<>( Arrays.asList(lineCSV) ) );
                 cnt++;
             }
 

@@ -45,12 +45,12 @@ public class MetadataLoaderJson implements MetadataLoader {
     {
         this.ConfigFile = ConfigFile;
 
-        this.configElm = new Hashtable<String, Metadata>();
+        this.configElm = new Hashtable<>();
 
         //System.out.println(this.ConfigFile.getCanonicalPath());
         if ( (this.ConfigFile != null) && (this.ConfigFile.exists() )&& (this.ConfigFile.length() > 0))
         {
-            if (ConfigFile.isDirectory())   //( (ConfigFolder instanceof File) || (!ConfigFolder.isDirectory()))
+            if (ConfigFile.isDirectory())   //( (ConfigFolder instanceof File) || (!ConfigFolder.isDirectory()) )
             {
                     Logger.writeLogsWarn("CBRChargeConfig", "il configfile è una cartella");
                     throw new IllegalArgumentException(ErrorMsg.ERRORE_FILE_NOT_FOUND+": directory");

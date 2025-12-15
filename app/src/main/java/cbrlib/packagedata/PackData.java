@@ -104,7 +104,7 @@ public class PackData {
      ***************************************************/
     public ArrayList<String> getNomiFeature()
     {
-        return new ArrayList<String>(this.nomiFeature);
+        return new ArrayList<>(this.nomiFeature);
     }
 
     /**
@@ -116,7 +116,7 @@ public class PackData {
      */
     public Hashtable<String, Integer> getAllFeaturesUsage()
     {
-        return new Hashtable<String,Integer>(this.featureUsage);
+        return new Hashtable<>(this.featureUsage);
     }
 
     public Metadata getMetadataByNome(String nome)
@@ -158,10 +158,9 @@ public class PackData {
      * <p>From array of string convert to CBRRecordDB</p>
      * @param FeatureValue linea del file CSV
      * @return CBRRecordDB
-     * @throws Exception t
      * @apiNote is better use newFeature
      */
-    public Case newCase(String[] FeatureValue) throws Exception
+    public Case newCase(String[] FeatureValue)
     {
         //System.out.println(Arrays.asList(lineCSV).toString());
         //System.out.println(Arrays.asList(lineCSV).get(1).isBlank()+" "+Arrays.asList(lineCSV).get(1).isEmpty());
@@ -184,21 +183,21 @@ public class PackData {
 
     /**
      *
-     * @param nomeFetaure nome della feature
+     * @param nomeFeature nome della feature
      * @param value valore della feature
      * @return CBRfeature, wrappato da un tipo accettato
      */
-    public Feature newFeature(String nomeFetaure, String value)
+    public Feature newFeature(String nomeFeature, String value)
     {
         Feature elm;
         Metadata config = null;
 
         try{
-            config = this.metaData.get(nomeFetaure);
+            config = this.metaData.get(nomeFeature);
 
         } catch (NullPointerException e)
         {
-            System.err.println("ATTENZIONE!!! l'elemento: "+nomeFetaure+" non ha un config");
+            System.err.println("ATTENZIONE!!! l'elemento: "+nomeFeature+" non ha un config");
         }
 
         //String selector = "nulla";
@@ -208,10 +207,10 @@ public class PackData {
         }
         else
         {
-            Logger.writeLogsWarn("CBRValidator", "ATTENZIONE!!! l'elemento: "+nomeFetaure+" non ha un config, non verra' contato nel calcolo delle distanze");
+            Logger.writeLogsWarn("CBRValidator", "ATTENZIONE!!! l'elemento: "+nomeFeature+" non ha un config, non verra' contato nel calcolo delle distanze");
 
-            System.err.println("ATTENZIONE!!! l'elemento: "+nomeFetaure+" non ha un config, non verra' contato nel calcolo delle distanze");
-            elm = new FeatureString(nomeFetaure, value);
+            System.err.println("ATTENZIONE!!! l'elemento: "+nomeFeature+" non ha un config, non verra' contato nel calcolo delle distanze");
+            elm = new FeatureString(nomeFeature, value);
 
             //this.featureUsage.put(nomeFetaure,0);
         }
@@ -272,7 +271,7 @@ public class PackData {
     public Double RegressionValue(ArrayList<CaseResult> CaseResult, String nomeFeature, Regression regCalc)
     {
 
-        ArrayList<Double> numElm = new ArrayList<Double>();
+        ArrayList<Double> numElm = new ArrayList<>();
 
         //per ogni caso risultato
         for (CaseResult casoR : CaseResult)
@@ -295,9 +294,7 @@ public class PackData {
 
         }
 
-        Double result = regCalc.Calcolate(numElm);
-
-        return result;
+        return regCalc.Calcolate(numElm);
     }
 
 

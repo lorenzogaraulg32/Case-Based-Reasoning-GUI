@@ -1,7 +1,5 @@
 package cbrlib.logging;
 
-import java.util.ArrayList;
-
 public class Logger {
     
     //private final static ArrayList<String> generalLogs = new ArrayList<String>();

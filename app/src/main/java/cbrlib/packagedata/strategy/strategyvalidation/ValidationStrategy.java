@@ -69,4 +69,5 @@ public abstract class ValidationStrategy extends Strategy {
         return typeAccepted.contains(typeName);
     }
 
+
 }

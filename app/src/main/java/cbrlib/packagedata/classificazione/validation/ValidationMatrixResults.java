@@ -112,7 +112,8 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
         double sum = 0.0;
         for (MulticlassConfusionMatrix matrix : matrixArray)
         {
-            sum += extractor.applyAsDouble(matrix);
+            double tmp_extraction = extractor.applyAsDouble(matrix);
+            sum += tmp_extraction;
         }
         return sum / matrixArray.size();
     }
@@ -266,25 +267,25 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
     /* ******************* Class Method ****************** */
     public double getAverageClassPrevalence(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
+        return getAverageClassScore(matrix -> matrix.getClassPrevalence(className));
     }
 
 
     public double getAverageClassPrecision(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
+        return getAverageClassScore(matrix -> matrix.getClassPrecision(className));
     }
 
 
     public double getAverageClassRecall(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
+        return getAverageClassScore(matrix -> matrix.getClassRecall(className));
     }
 
 
     public double getAverageClassFNR(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
+        return getAverageClassScore(matrix -> matrix.getClassFNR(className));
     }
 
 

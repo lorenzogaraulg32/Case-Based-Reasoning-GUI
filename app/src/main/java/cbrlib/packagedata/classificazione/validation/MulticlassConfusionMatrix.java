@@ -134,7 +134,7 @@ public class MulticlassConfusionMatrix {
      * calcoli valori
      * ****************************/
 
-    //verticali
+    //verticali - singoli
     public Double getClassPrevalence(String className)
     {
         int indexClass = this.labelIndex.get(className);
@@ -148,23 +148,8 @@ public class MulticlassConfusionMatrix {
             P += this.GenericConfusionMatrix[indexClass][i];
         }
 
-        return (double) P / this.population; //P / (P+N)
+        return normalizedDiv(P,this.population); //P / (P+N)
     }
-
-    public HashMap<String,Double> getAllPrevalence()
-    {
-        HashMap<String,Double> result = new HashMap<>();
-
-        for (String key : this.labelIndex.keySet())
-        {
-            Double tmpResult = this.getClassPrevalence(key);
-
-            result.put(key,tmpResult);
-        }
-
-        return result;
-    }
-
 
 
     /**
@@ -190,7 +175,24 @@ public class MulticlassConfusionMatrix {
         }
 
 
-        return (double) tp / sum;
+        return normalizedDiv(tp, sum);
+    }
+
+
+    //verticali - all
+
+    public HashMap<String,Double> getAllPrevalence()
+    {
+        HashMap<String,Double> result = new HashMap<>();
+
+        for (String key : this.labelIndex.keySet())
+        {
+            Double tmpResult = this.getClassPrevalence(key);
+
+            result.put(key,tmpResult);
+        }
+
+        return result;
     }
 
     /**
@@ -216,9 +218,7 @@ public class MulticlassConfusionMatrix {
     }
 
 
-
-
-    //orizontali
+    //orizontali - singoli
 
     /**
      * this function calculate the <Strong>Recall</Strong> value for a single class <br>also named:
@@ -241,9 +241,42 @@ public class MulticlassConfusionMatrix {
             sum = this.GenericConfusionMatrix[indexClass][i] + sum;
         }
 
-        return (double) tp / sum;
+        return normalizedDiv(tp, sum);
     }
 
+
+    /**
+     * this function calculate the <Strong>False Negative Rate(FNR)</Strong> value for a single class
+     *
+     * @implNote this value is Calculated from recall result not directly from the Confusion Matrix
+     * @return HashMap(String,Fraction) type rappresentative of False Negative Rate (FNR) for a Feature
+     */
+    public Double getClassFNR(String className)
+    {
+        //execute 1 - recall result
+
+        return 1 - this.getClassRecall(className);
+    }
+
+
+    /**
+     * this function calculate the <Strong>F1 Score(F1)</Strong> value for a single class
+     *
+     * @return HashMap(String,Fraction) type rappresentative of F1 Score for all Feature
+     */
+    public HashMap<String,Double> getAllF1Score()
+    {
+        HashMap<String,Double> result = new HashMap<>();
+        for (String key : this.labelIndex.keySet())
+        {
+            Double tmpResult = this.getClassF1Score(key);
+            result.put(key,tmpResult);
+        }
+
+        return result;
+    }
+
+    //orizontali - all
 
     /**
      * this function calculate the <Strong>Recall</Strong> value for a single class <br>also named:
@@ -266,18 +299,6 @@ public class MulticlassConfusionMatrix {
         return result;
     }
 
-    /**
-     * this function calculate the <Strong>False Negative Rate(FNR)</Strong> value for a single class
-     *
-     * @implNote this value is Calculated from recall result not directly from the Confusion Matrix
-     * @return HashMap(String,Fraction) type rappresentative of False Negative Rate (FNR) for a Feature
-     */
-    public Double getClassFNR(String className)
-    {
-        //execute 1 - recall result
-
-        return 1 - this.getClassRecall(className);
-    }
 
     /**
      * this function calculate the <Strong>False Negative Rate(FNR)</Strong> value for a single class
@@ -301,6 +322,7 @@ public class MulticlassConfusionMatrix {
         return tmpAllResult;
     }
 
+
     /**
      * this function calculate the <Strong>F1 Score(F1)</Strong> value for a single class
      *
@@ -315,24 +337,7 @@ public class MulticlassConfusionMatrix {
         double numerator = 2 * precision * recall;
         double denominator = precision + recall;
 
-        return numerator / denominator;
-    }
-
-    /**
-     * this function calculate the <Strong>F1 Score(F1)</Strong> value for a single class
-     *
-     * @return HashMap(String,Fraction) type rappresentative of F1 Score for all Feature
-     */
-    public HashMap<String,Double> getAllF1Score()
-    {
-        HashMap<String,Double> result = new HashMap<>();
-        for (String key : this.labelIndex.keySet())
-        {
-            Double tmpResult = this.getClassF1Score(key);
-            result.put(key,tmpResult);
-        }
-
-        return result;
+        return normalizedDiv(numerator, denominator);
     }
 
 
@@ -403,6 +408,19 @@ public class MulticlassConfusionMatrix {
         // Restituisce la media delle recall
         return sumRecalls / numClasses;
     }
+
+    public double normalizedDiv(double numerator, double denominator)
+    {
+        if (numerator == 0)
+        {
+            return 0;
+        }
+        else
+        {
+            return numerator / denominator;
+        }
+    }
+
 
 
 }

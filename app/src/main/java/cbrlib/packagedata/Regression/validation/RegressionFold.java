@@ -7,12 +7,13 @@ import java.util.ArrayList;
 
 /**
  * ATTENZIONE: solo per valori numerici
- *
  *  questa classe permette di validare
  *  il dataset dal punto di vista delle componenti della regressione
  *
  */
-public class RegressionValidator {
+public class RegressionFold {
+
+    public final int idFold;
 
     private final ArrayList<Double> RealValue;
     private final ArrayList<Double> InferencedValue;
@@ -57,8 +58,10 @@ public class RegressionValidator {
 
     /* **********************************************************************************/
 
-    public RegressionValidator()
+    public RegressionFold(int idFold)
     {
+        this.idFold = idFold;
+
         this.RealValue = new ArrayList<>();
         this.InferencedValue = new ArrayList<>();
     }
@@ -113,7 +116,7 @@ public class RegressionValidator {
 
 
     /**
-     * questa funzione calcola lo scarto medio
+     * Questa funzione calcola lo scarto medio
      * @return scarto quadratico medio(SME)
      */
     public Double getResultSME()
@@ -135,7 +138,7 @@ public class RegressionValidator {
 
 
     /**
-     * questa funzione calcola lo scarto quadratico medio
+     * Questa funzione calcola lo scarto quadratico medio (deviazione standard)
      * @return scarto quadratico medio(RSME)
      */
     public Double getResultRSME()

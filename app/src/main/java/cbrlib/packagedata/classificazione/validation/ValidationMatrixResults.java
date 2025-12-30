@@ -101,24 +101,6 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
     }
 
 
-    private double getAverageClassScore(ToDoubleFunction<MulticlassConfusionMatrix> extractor)
-    {
-        ensureNotEmpty();
-        if (matrixArray.size() == 1)
-        {
-            extractor.applyAsDouble(matrixArray.get(0));
-        }
-
-        double sum = 0.0;
-        for (MulticlassConfusionMatrix matrix : matrixArray)
-        {
-            double tmp_extraction = extractor.applyAsDouble(matrix);
-            sum += tmp_extraction;
-        }
-        return sum / matrixArray.size();
-    }
-
-
     private HashMap<String, Double> averageClassMatrixMetrics(Function<MulticlassConfusionMatrix, Map<String, Double>> extractor)
     {
         ensureNotEmpty();
@@ -267,30 +249,30 @@ public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatr
     /* ******************* Class Method ****************** */
     public double getAverageClassPrevalence(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassPrevalence(className));
+        return averageGeneralMatrixMetrics(matrix -> matrix.getClassPrevalence(className));
     }
 
 
     public double getAverageClassPrecision(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassPrecision(className));
+        return averageGeneralMatrixMetrics(matrix -> matrix.getClassPrecision(className));
     }
 
 
     public double getAverageClassRecall(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassRecall(className));
+        return averageGeneralMatrixMetrics(matrix -> matrix.getClassRecall(className));
     }
 
 
     public double getAverageClassFNR(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassFNR(className));
+        return averageGeneralMatrixMetrics(matrix -> matrix.getClassFNR(className));
     }
 
 
     public double getAverageClassF1Score(String className)
     {
-        return getAverageClassScore(matrix -> matrix.getClassF1Score(className));
+        return averageGeneralMatrixMetrics(matrix -> matrix.getClassF1Score(className));
     }
 }

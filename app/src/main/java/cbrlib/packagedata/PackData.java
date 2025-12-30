@@ -9,7 +9,8 @@ import cbrlib.feature.default_type.FeatureString;
 import cbrlib.feature.Feature;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
-import cbrlib.packagedata.Regression.validation.RegressionValidator;
+import cbrlib.packagedata.Regression.validation.RegressionFold;
+import cbrlib.packagedata.Regression.validation.ValidationArrayRegResult;
 import cbrlib.packagedata.classificazione.Classification;
 import cbrlib.packagedata.Regression.Regression;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
@@ -298,10 +299,12 @@ public class PackData {
     }
 
 
-    public RegressionValidator ValidationForRegression(String nomeFeature,RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
+    public ValidationArrayRegResult ValidationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
     {
         //istanzio il gestore dello scarto
-        RegressionValidator Validator = new RegressionValidator();
+        //istanzio il risultato e inizializzo la variabile MatrixTemp
+        ValidationArrayRegResult results = new ValidationArrayRegResult();
+        RegressionFold RegressionTemp = new RegressionFold(0);
 
 
         int totalIterations = strategy.getTotalIterations(this.dataset.size());
@@ -311,7 +314,7 @@ public class PackData {
             //estrarre un caso dal dataset
             //togliere il caso temporaneamente
             HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
-
+            RtvlStrtg.setIgnoredCase(new ArrayList<>(TestCaseSet.keySet()));
 
             for (Case TestCase : TestCaseSet.values())
             {
@@ -329,20 +332,24 @@ public class PackData {
                 Double RealValue = (Double) TestCase.getFeature(nomeFeature).getValore();
 
                 //aggiungi il valore delle previsioni
-                Validator.addPrevision(RealValue,InferenceResult);
-
+                RegressionTemp.addPrevision(RealValue,InferenceResult);
 
 
             }
 
-            //ri-inserire i casi rimossi
-            //MergeDatasetAndTestDataset(TestCaseSet);
+            if (strategy.isFoldEnd())
+            {
+                RegressionTemp.endInsertValue();
+                results.addRegressionValidatorFold(RegressionTemp);
+
+                RegressionTemp = new RegressionFold(i);
+            }
         }
 
 
         //ottenere una classe risultato
-        Validator.endInsertValue();
-        return Validator;
+        assert(RegressionTemp != null) : "ERROR MatrixTemp Must be Not Null";
+        return results;
 
     }
 

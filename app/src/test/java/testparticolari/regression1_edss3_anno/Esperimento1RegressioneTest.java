@@ -6,11 +6,10 @@ import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
-import cbrlib.packagedata.Regression.validation.RegressionValidator;
+import cbrlib.packagedata.Regression.validation.ValidationArrayRegResult;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.regression.MediaCampionaria;
-import cbrlib.plugin_components.analyze_result.regression.VarianzaCampionaria;
 import cbrlib.plugin_components.strategyretrival.knn;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import org.junit.jupiter.api.Test;
@@ -83,14 +82,14 @@ public class Esperimento1RegressioneTest {
         //VldtnStrtg.setParameter(paramValidation);
 
 
-        RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
+        ValidationArrayRegResult regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
 
         System.out.println("\n\n ================= Result ===============\n\n");
 
-        System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
-        System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
-        System.out.println("scarto quadratico medio del risultato(RSME): "+regressionValidator.getResultRSME());
-        System.out.println("Coefficente di correlazione: "+regressionValidator.getCoefficientOfCorrelation());
+        System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getAverageMAE());
+        System.out.println("scarto medio del risultato(SME): "+regressionValidator.getAverageSME());
+        System.out.println("scarto quadratico medio del risultato(RSME): "+regressionValidator.getAverageRSME());
+        System.out.println("Coefficente di correlazione: "+regressionValidator.getAverageCOC());
 
     }
 
@@ -149,14 +148,14 @@ public class Esperimento1RegressioneTest {
         //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
         //VldtnStrtg.setParameter(paramValidation);
 
-        RegressionValidator regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new VarianzaCampionaria());
+        ValidationArrayRegResult regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
 
         System.out.println("\n\n ================= Result ===============\n\n");
 
-        System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getResultMAE());
-        System.out.println("scarto medio del risultato(SME): "+regressionValidator.getResultSME());
-        System.out.println("scarto quadratico medio del risultato(RSME): "+regressionValidator.getResultRSME());
-        System.out.println("Coefficente di correlazione: "+regressionValidator.getCoefficientOfCorrelation());
+        System.out.println("Mean Absolute Error(MAE): "+regressionValidator.getAverageMAE());
+        System.out.println("scarto medio del risultato(SME): "+regressionValidator.getAverageSME());
+        System.out.println("scarto quadratico medio del risultato(RSME): "+regressionValidator.getAverageRSME());
+        System.out.println("Coefficente di correlazione: "+regressionValidator.getAverageCOC());
 
     }
 

@@ -47,6 +47,7 @@ import java.util.HashMap;
  */
 public class MulticlassConfusionMatrix {
 
+    public final int idFold;
     private final Metadata mtD;
 
     private final HashMap<String, Integer> labelIndex;
@@ -55,8 +56,9 @@ public class MulticlassConfusionMatrix {
 
     private int population = 0;
 
-    public MulticlassConfusionMatrix(int idExperiment,Metadata meta)
+    public MulticlassConfusionMatrix(int idFold,Metadata meta)
     {
+        this.idFold = idFold;
         this.mtD = meta;
 
         //only support array of string

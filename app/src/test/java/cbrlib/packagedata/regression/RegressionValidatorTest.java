@@ -1,6 +1,6 @@
 package cbrlib.packagedata.regression;
 
-import cbrlib.packagedata.Regression.validation.RegressionValidator;
+import cbrlib.packagedata.Regression.validation.RegressionFold;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,7 +11,7 @@ public class RegressionValidatorTest {
 
     @Test
     void testSMEandRSME() {
-        RegressionValidator validator = new RegressionValidator();
+        RegressionFold validator = new RegressionFold(0);
         validator.addPrevision(1.0, 2.0);
         validator.addPrevision(2.0, 2.0);
         validator.addPrevision(3.0, 4.0);
@@ -25,7 +25,7 @@ public class RegressionValidatorTest {
 
     @Test
     void testMAE() {
-        RegressionValidator validator = new RegressionValidator();
+        RegressionFold validator = new RegressionFold(0);
         validator.addPrevision(1.0, 2.0);
         validator.addPrevision(2.0, 2.0);
         validator.addPrevision(3.0, 4.0);
@@ -36,7 +36,7 @@ public class RegressionValidatorTest {
 
     @Test
     void testSampleVarianceAndStdDev() {
-        RegressionValidator validator = new RegressionValidator();
+        RegressionFold validator = new RegressionFold(0);
         validator.addPrevision(1.0, 2.0);
         validator.addPrevision(2.0, 4.0);
         validator.addPrevision(3.0, 6.0);
@@ -52,7 +52,7 @@ public class RegressionValidatorTest {
 
     @Test
     void testCovarianceAndCorrelation() {
-        RegressionValidator validator = new RegressionValidator();
+        RegressionFold validator = new RegressionFold(0);
         validator.addPrevision(1.0, 2.0);
         validator.addPrevision(2.0, 4.0);
         validator.addPrevision(3.0, 6.0);
@@ -64,7 +64,7 @@ public class RegressionValidatorTest {
 
     @Test
     void testSingleElementVariance() {
-        RegressionValidator validator = new RegressionValidator();
+        RegressionFold validator = new RegressionFold(0);
         validator.addPrevision(1.0, 2.0);
 
         // Varianza campionaria con un solo elemento: divisione per zero

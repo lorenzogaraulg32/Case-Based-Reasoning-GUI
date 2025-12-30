@@ -1,12 +1,15 @@
 package cbrlib.packagedata.strategy.strategyvalidation;
 
 import cbrlib.caso.Case;
+import cbrlib.logging.Logger;
 import cbrlib.packagedata.strategy.Strategy;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
 public abstract class ValidationStrategy extends Strategy {
 
@@ -48,6 +51,30 @@ public abstract class ValidationStrategy extends Strategy {
 
 
     /* ------------------------- java Reflection ------------------------*/
+
+    /* ********************************************
+     *
+     *  UTILITY STATIC FUNCTION
+     *
+     ***************************************/
+
+
+    public static ValidationStrategy newValidationStrategy(String tipo) throws Exception
+    {
+        //LoaderPluginable.LoadPluginable(); //just in case
+
+        Map<String, Class<?>> ValidationStrgs = LoaderPluginable.getComponents(PluginableType.ValidationStrategy.label);
+        Class<?> ValidationStrg = ValidationStrgs.get(tipo);
+        if (ValidationStrg == null)
+        {
+            Logger.writeLogsErr("CBRChargeConfig", "qui non mi devo mai trovare");
+            throw new IllegalAccessException("errore strano");
+        }
+
+        Constructor<?> cons = ValidationStrg.getConstructor();
+        return (ValidationStrategy) cons.newInstance();
+    }
+
 
     /**
      * this function return the name of all Supported Type of ValidationStrategy

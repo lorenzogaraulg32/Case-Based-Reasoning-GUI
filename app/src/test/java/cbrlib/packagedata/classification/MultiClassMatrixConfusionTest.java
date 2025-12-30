@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.*;
@@ -73,6 +74,16 @@ public class MultiClassMatrixConfusionTest {
         @Override
         public JsonObject toJsonObject() {
             return null;
+        }
+
+        @Override
+        public ArrayList<String> getCustomProprieta() {
+            return null;
+        }
+
+        @Override
+        public int setCustomProperty(HashMap<String, String> parameters) {
+            return 0;
         }
 
         // Implementa altri metodi richiesti dall'interfaccia Metadata

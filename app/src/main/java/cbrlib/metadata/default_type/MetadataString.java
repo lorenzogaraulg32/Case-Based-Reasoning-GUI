@@ -2,11 +2,13 @@ package cbrlib.metadata.default_type;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
+import cbrlib.plugincomponentssystem.annotation.SupportedInference;
 import com.google.gson.JsonObject;
 
 import cbrlib.metadata.MetadataProprieta;
@@ -17,6 +19,7 @@ import cbrlib.logging.Logger;
 
 @PluginableItem(typeAddon = PluginableType.MetadataType)
 @CommonName(name = "stringa")
+@SupportedInference(value = {"Classification"})
 public class MetadataString extends MetadataBase {
 
     //metadati opzionali
@@ -173,20 +176,32 @@ public class MetadataString extends MetadataBase {
         
     }
 
+    public ArrayList<String> getCustomProprieta()
+    {
+        return null;
+    }
+
+    public int setCustomProperty(HashMap<String,String>parameters)
+    {
+        return 0;
+    }
+
+
+    @Override
+    public JsonObject toJsonObject()
+    {
+        JsonObject elm = this.conf.toJsonObject();
+        elm.addProperty("range", this.getRangeToString());
+
+        return elm;
+    }
+
+
 
     /* ********************************************
      * 
      *  UTILITY PUBLIC FUNCTION
      * 
      ***************************************/
-    @Override
-    public JsonObject toJsonObject()
-    {
-       JsonObject elm = this.conf.toJsonObject();
-       elm.addProperty("range", this.getRangeToString());
-
-       return elm;
-    }
-
 
 }

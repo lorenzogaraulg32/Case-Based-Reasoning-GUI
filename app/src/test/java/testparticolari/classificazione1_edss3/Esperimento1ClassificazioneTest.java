@@ -190,7 +190,7 @@ public class Esperimento1ClassificazioneTest {
 
         //Validation Strategy
         ValidationStrategy VldtnStrtg = new RandomizeCrossValidation();
-        HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
+        HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
         VldtnStrtg.setParameter(paramValidation);
 
 
@@ -289,15 +289,15 @@ public class Esperimento1ClassificazioneTest {
         String FeatureValidation = "TARGET_EDSS3";
 
         //retrival Strategy
-        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
+        RetrivalStrategy RtvlStrtg = RetrivalStrategy.newRetrivalStrategy("knn"); //new knn();                         //fare la k-nn con limite kNeighbors
         //predispongo la classe per la k-nn e setto i parametri
         HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
         RtvlStrtg.setParameter(paramRetrival);
 
 
         //Validation Strategy
-        ValidationStrategy VldtnStrtg = new KFold();
-        HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("Kiteration",String.valueOf(76));
+        ValidationStrategy VldtnStrtg = ValidationStrategy.newValidationStrategy("KFold"); // new KFold();
+        HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("Kiteration",String.valueOf(76));
         VldtnStrtg.setParameter(paramValidation);
 
         ValidationMatrixResults  Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());

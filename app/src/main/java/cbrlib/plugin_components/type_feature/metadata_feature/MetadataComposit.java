@@ -1,15 +1,13 @@
 package cbrlib.plugin_components.type_feature.metadata_feature;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Hashtable;
-import java.util.Set;
+import java.util.*;
 
 import cbrlib.metadata.default_type.MetadataBase;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
+import cbrlib.plugincomponentssystem.annotation.SupportedInference;
 import com.google.gson.JsonObject;
 
 import cbrlib.metadata.MetadataProprieta;
@@ -20,6 +18,7 @@ import cbrlib.logging.Logger;
 
 @PluginableItem(typeAddon = PluginableType.MetadataType)
 @CommonName(name = "composito")
+@SupportedInference(value = {"Classification"})
 public class MetadataComposit extends MetadataBase {
 
     private final ArrayList<String> range;
@@ -192,7 +191,28 @@ public class MetadataComposit extends MetadataBase {
 
         return elm;
     }
-    
+
+
+    public ArrayList<String> getCustomProprieta()
+    {
+        return null;
+    }
+
+    public int setCustomProperty(HashMap<String,String> parameters)
+    {
+        return 0;
+    }
+
+
+    @Override
+    public JsonObject toJsonObject()
+    {
+        JsonObject elm = this.conf.toJsonObject();
+        elm.addProperty("range", this.getRangeToString());
+
+        return elm;
+    }
+
 
     /* ********************************************
      * 
@@ -238,14 +258,7 @@ public class MetadataComposit extends MetadataBase {
      *  UTILITY PUBLIC FUNCTION
      * 
      ***************************************/
-    @Override
-    public JsonObject toJsonObject()
-    {
-       JsonObject elm = this.conf.toJsonObject();
-       elm.addProperty("range", this.getRangeToString());
 
-       return elm;
-    }
 
 
 

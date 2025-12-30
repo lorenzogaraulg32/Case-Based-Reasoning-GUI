@@ -17,6 +17,7 @@ import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
 import cbrlib.packagedata.classificazione.validation.ValidationMatrixResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
+import cbrlib.plugincomponentssystem.annotation.SupportedInference;
 import cbrlib.utils.Pair;
 
 public class PackData {
@@ -127,11 +128,14 @@ public class PackData {
 
 
     //print item
+    @Deprecated
     public void printElementDataSet(int index, PrintStream out)
     {
         Case elm = this.dataset.get(index);
         elm.printAllFeature(out);
     }
+
+    @Deprecated
     public void printAllDB(PrintStream out)
     {
         out.print("-------------------All db-----------------------------------\n");
@@ -264,16 +268,30 @@ public class PackData {
 
     /**
      *
-     * @param CaseResult array of near case
+     * @param CaseResult array of RetrivalSet
      * @param nomeFeature is a String this name is the name of the feature to analyze (must be Double type)
-     * @param regCalc which method this function need to use to calcolate the resutl
+     * @param regCalc which method this function needs to use to calcolate the resutl
      * @return the result from regression
      */
     public Double RegressionValue(ArrayList<CaseResult> CaseResult, String nomeFeature, Regression regCalc)
     {
+        //check compatibility with SupportedInference annotation
+        Metadata config = this.metaData.get(nomeFeature);
+        if (config == null)
+        {
+            Logger.writeLogsErr("PackData", "this Feature has no metadata");
+            throw new IllegalArgumentException("");
+        }
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedInference.class).value() ).contains("Regression")) )
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not supported for Regression");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Feature is not supported for Regression");
+        }
+
 
         ArrayList<Double> numElm = new ArrayList<>();
-
         //per ogni caso risultato
         for (CaseResult casoR : CaseResult)
         {
@@ -368,6 +386,21 @@ public class PackData {
      */
     public String ClassificationValue(ArrayList<CaseResult> caseResults, String nomeFeature , Classification algo_clf )
     {
+        //check compatibility with SupportedInference annotation
+        Metadata config = this.metaData.get(nomeFeature);
+        if (config == null)
+        {
+            Logger.writeLogsErr("PackData", "this Feature has no metadata");
+            throw new IllegalArgumentException("this Feature has no metadata");
+        }
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedInference.class).value() ).contains("Classification")) )
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not supported for Regression");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Feature is not supported for Classification");
+        }
+
         algo_clf.load(caseResults,nomeFeature);
         return algo_clf.calcolate();
     }

@@ -6,17 +6,12 @@ import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.caso.CaseResult;
 import cbrlib.feature.Feature;
-import cbrlib.plugin_components.type_feature.feature.FeatureComposit;
-import cbrlib.plugin_components.type_feature.feature.FeatureDouble;
-import cbrlib.feature.default_type.FeatureString;
-import cbrlib.plugincomponentssystem.annotation.SupportedType;
 
 import java.util.ArrayList;
 import java.util.Hashtable;
 
 @PluginableItem(typeAddon = PluginableType.ClassificationComponent)
 @CommonName(name = "Majority Voting pesato sulla distanza")
-@SupportedType(value = {"stringa","numero","composito"})
 public class MajorityVotingPesata extends ClassificationBase {
 
     public MajorityVotingPesata()
@@ -31,20 +26,6 @@ public class MajorityVotingPesata extends ClassificationBase {
         //set data
         this.retrivalset = analizeResult;
         this.nomeFeatrureAnalize = nameFeature;
-
-        //check can handle this type of feature
-        CaseResult caso = analizeResult.get(0);
-        Feature ftr = caso.getFeature(this.nomeFeatrureAnalize);
-
-                //ONLY ACCEPTED TYPE
-        if (    !(ftr instanceof FeatureString) &&
-                !(ftr instanceof FeatureDouble) &&
-                !(ftr instanceof FeatureComposit)
-            )
-        {
-            throw new IllegalArgumentException("no accepted type");
-        }
-
     }
 
 

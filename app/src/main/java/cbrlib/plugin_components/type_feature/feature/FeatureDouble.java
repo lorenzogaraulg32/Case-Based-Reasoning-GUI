@@ -8,6 +8,7 @@ import cbrlib.metadata.Metadata;
 import java.util.ArrayList;
 import java.util.Objects;
 
+
 public class FeatureDouble extends FeatureBase {
 
 

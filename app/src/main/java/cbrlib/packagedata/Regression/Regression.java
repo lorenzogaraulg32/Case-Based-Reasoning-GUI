@@ -1,13 +1,38 @@
 package cbrlib.packagedata.Regression;
 
+import cbrlib.logging.Logger;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.Map;
 
 public interface Regression {
 
     public Double Calcolate(ArrayList<Double> numbers);
+
+
+    /* ********************************************
+     *
+     *  UTILITY STATIC FUNCTION
+     *
+     ***************************************/
+    public static Regression newRegressionStrategy(String tipo) throws Exception
+    {
+        //LoaderPluginable.LoadPluginable(); //just in case
+
+        Map<String, Class<?>> RegressionStrgs = LoaderPluginable.getComponents(PluginableType.RegressionComponent.label);
+        Class<?> RegressionStrg = RegressionStrgs.get(tipo);
+        if (RegressionStrg == null)
+        {
+            Logger.writeLogsErr("CBRChargeConfig", "qui non mi devo mai trovare");
+            throw new IllegalAccessException("errore strano");
+        }
+
+        Constructor<?> cons = RegressionStrg.getConstructor();
+        return (Regression) cons.newInstance();
+    }
 
 
     /**

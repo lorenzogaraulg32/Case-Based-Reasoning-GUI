@@ -5,7 +5,7 @@ import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
-import cbrlib.plugincomponentssystem.annotation.SupportedType;
+import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.DefaultLabel;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
@@ -61,7 +61,7 @@ public interface FeatureDistanceFunction {
         else if (DistanceFunction != null)
         {
             //check if this distance function is valid for this type of data
-            String[] supportedFeature = DistanceFunction.getAnnotation(SupportedType.class).value();
+            String[] supportedFeature = DistanceFunction.getAnnotation(SupportedFeature.class).value();
             String commonName = MetaDFeature.getClass().getAnnotation(CommonName.class).name();
 
             //se la funzione di distanza supporta questo metadato

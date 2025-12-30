@@ -1,14 +1,17 @@
 package cbrlib.packagedata.strategy.strategyretrival;
 
 import cbrlib.caso.Case;
+import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.Strategy;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import cbrlib.utils.Pair;
 
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.Hashtable;
+import java.util.Map;
 
 public abstract class RetrivalStrategy extends Strategy {
 
@@ -27,6 +30,29 @@ public abstract class RetrivalStrategy extends Strategy {
 
 
     /* ------------------------- java Reflection ------------------------*/
+
+    /* ********************************************
+     *
+     *  UTILITY STATIC FUNCTION
+     *
+     ***************************************/
+    public static RetrivalStrategy newRetrivalStrategy(String tipo) throws Exception
+    {
+        //LoaderPluginable.LoadPluginable(); //just in case
+
+        Map<String, Class<?>> RetrivalStrgs = LoaderPluginable.getComponents(PluginableType.RetrivalStrategy.label);
+        Class<?> RetrivalStrg = RetrivalStrgs.get(tipo);
+        if (RetrivalStrg == null)
+        {
+            Logger.writeLogsErr("CBRChargeConfig", "qui non mi devo mai trovare");
+            throw new IllegalAccessException("errore strano");
+        }
+
+        Constructor<?> cons = RetrivalStrg.getConstructor();
+        return (RetrivalStrategy) cons.newInstance();
+    }
+
+
 
     /**
      * this function return the name of all Supported Type of RetrivalStrategy

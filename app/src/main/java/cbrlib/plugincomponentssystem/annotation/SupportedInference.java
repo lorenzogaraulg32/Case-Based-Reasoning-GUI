@@ -7,19 +7,8 @@ import java.lang.annotation.Target;
 
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface SupportedType {
+public @interface SupportedInference {
+
     String[] value();
 
 }
-
-
-/*
-* example:
-*
-* @MyAnnotation(value = {"stringa1", "stringa2", "stringa3"})
-* public class MyClass {
-*   //code
-* }
-*
-*
-* */

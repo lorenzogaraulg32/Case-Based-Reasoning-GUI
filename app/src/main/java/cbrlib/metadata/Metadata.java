@@ -2,6 +2,7 @@ package cbrlib.metadata;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
@@ -60,6 +61,7 @@ public interface Metadata {
     public FeatureDistanceFunction getDistanceFnc();
     public String getDistanceFncToString();
 
+
     /**
      * Questa funzione genera una nuova Feature il tipo è nel metadata
      * @param value della feature
@@ -72,6 +74,22 @@ public interface Metadata {
      * @return JsonObject
      */
     public JsonObject toJsonObject();
+
+
+    /**
+     * Questa funzione ritorna le proprietà custom del metadato o null se non esistono
+     * @return ArrayList String o null
+     */
+    public ArrayList<String> getCustomProprieta();
+
+
+    /**
+     * Questa funzione setta le proprietà custom del metadato che ristutuisce
+     * @param parameters parametri da settare
+     * @return 0 se non ci sono stati errori
+     */
+    public int setCustomProperty(HashMap<String, String> parameters);
+
 
 
     /* ********************************************

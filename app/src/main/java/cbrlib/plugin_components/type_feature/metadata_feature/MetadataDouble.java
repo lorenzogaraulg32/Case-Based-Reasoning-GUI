@@ -2,15 +2,15 @@ package cbrlib.plugin_components.type_feature.metadata_feature;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Locale;
+import java.util.*;
 
 import cbrlib.metadata.default_type.MetadataBase;
+
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
+import cbrlib.plugincomponentssystem.annotation.SupportedInference;
 import com.google.gson.JsonObject;
 
 import cbrlib.metadata.MetadataProprieta;
@@ -21,7 +21,13 @@ import cbrlib.logging.Logger;
 
 @PluginableItem(typeAddon = PluginableType.MetadataType)
 @CommonName(name = "numero")
+@SupportedInference(value = {"Regression"})
 public class MetadataDouble extends MetadataBase {
+
+    public static final Set<String> ACCEPTED_PARAMETERS = Collections.unmodifiableSet(
+            Set.of("FormatNumber")
+    );
+
 
     private final ArrayList<Double> range;
     private final Locale NumberLocalization;
@@ -43,7 +49,7 @@ public class MetadataDouble extends MetadataBase {
             this.NumberLocalization = null;
         }
 
-        this.range = new ArrayList<Double>();
+        this.range = new ArrayList<>();
  
         if( (rang != null) && !(conf.range.isBlank()) )
         {
@@ -89,7 +95,7 @@ public class MetadataDouble extends MetadataBase {
         }
 
 
-        Double value = parsingStringToDouble(elm);;
+        Double value = parsingStringToDouble(elm);
         if (this.range.isEmpty())
         {
             this.range.add(value);
@@ -130,7 +136,7 @@ public class MetadataDouble extends MetadataBase {
     public ArrayList<Object> getRange() 
     {
         //         ArrayList<Double>
-        return new ArrayList<Object>(this.range);
+        return new ArrayList<>(this.range);
     }
 
     @Override
@@ -208,6 +214,33 @@ public class MetadataDouble extends MetadataBase {
 
     }
 
+    public ArrayList<String> getCustomProprieta()
+    {
+        return new ArrayList<> (ACCEPTED_PARAMETERS);
+    }
+
+    public int setCustomProperty(HashMap<String,String> parameters)
+    {
+        if ( parameters.containsKey("FormatNumber") )
+        {
+            Logger.writeLogsErr("MetadataDouble", "FormatNumber non è un parametro modifiable a dataset caricato");
+        }
+
+
+        return 0;
+    }
+
+
+    @Override
+    public JsonObject toJsonObject()
+    {
+        JsonObject elm = this.conf.toJsonObject();
+        elm.addProperty("range", this.getRangeToString());
+
+        return elm;
+    }
+
+
 
     /* ********************************************
      *
@@ -217,8 +250,8 @@ public class MetadataDouble extends MetadataBase {
      ***************************************/
 
     /**
-     * <p>restituisce true se il range è valido false se non è valido</p>
-     * verifica che value è contenuto in range
+     * <p>Restituisce true se il range è valido false se non è valido</p>
+     * Verifica che value è contenuto in range
      * @param value valori che puo assumere range
      * @return boolean true / false
      */
@@ -238,17 +271,10 @@ public class MetadataDouble extends MetadataBase {
      *  UTILITY PUBLIC FUNCTION
      * 
      ***************************************/
-    @Override
-    public JsonObject toJsonObject()
-    {
-       JsonObject elm = this.conf.toJsonObject();
-       elm.addProperty("range", this.getRangeToString());
 
-       return elm;
-    }
 
     public Double parsingStringToDouble(String number) {
-        Double returnValue = 0.0;
+        double returnValue = 0.0;
 
 
 
@@ -372,7 +398,7 @@ public class MetadataDouble extends MetadataBase {
         }
 
 
-        //if i have the position of 2 different separator
+        //if I have the position of 2 different separators
         if (positionsForComma.get(0) > positionsForPoint.get(0))
         {
             //debug

@@ -1,15 +1,10 @@
 package cbrlib;
 
 import cbrlib.caso.loader.CaseLoader;
-import cbrlib.logging.Logger;
 import cbrlib.metadata.loader.MetadataLoader;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
-import cbrlib.caso.loader.CaseLoaderCSV;
-import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 
-import java.io.File;
 import java.util.ArrayList;
 
 public class Loader {

@@ -7,12 +7,11 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
-import cbrlib.packagedata.classificazione.validation.ValidationMatrixResults;
+import cbrlib.packagedata.classificazione.validation.ValidationFoldsResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
 import cbrlib.plugin_components.strategyretrival.knn;
-import cbrlib.plugin_components.strategyvalidation.KFold;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import cbrlib.plugin_components.strategyvalidation.RandomizeCrossValidation;
 import org.junit.jupiter.api.Test;
@@ -90,7 +89,7 @@ public class Esperimento1ClassificazioneTest {
         HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
         VldtnStrtg.setParameter(paramValidation);
 
-        ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");
@@ -194,7 +193,7 @@ public class Esperimento1ClassificazioneTest {
         VldtnStrtg.setParameter(paramValidation);
 
 
-        ValidationMatrixResults  Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");
@@ -300,7 +299,7 @@ public class Esperimento1ClassificazioneTest {
         HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("Kiteration",String.valueOf(76));
         VldtnStrtg.setParameter(paramValidation);
 
-        ValidationMatrixResults  Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         //MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");

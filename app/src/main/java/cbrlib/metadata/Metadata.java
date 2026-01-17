@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
 import com.google.gson.JsonObject;

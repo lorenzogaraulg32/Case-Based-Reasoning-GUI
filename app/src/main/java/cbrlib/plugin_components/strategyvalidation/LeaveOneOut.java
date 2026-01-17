@@ -4,7 +4,7 @@ import cbrlib.caso.Case;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
 import java.util.ArrayList;
 import java.util.HashMap;

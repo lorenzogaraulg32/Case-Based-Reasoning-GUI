@@ -2,7 +2,7 @@ package cbrlib.plugin_components.analyze_result.regression;
 
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.packagedata.Regression.Regression;
 
 import java.util.ArrayList;

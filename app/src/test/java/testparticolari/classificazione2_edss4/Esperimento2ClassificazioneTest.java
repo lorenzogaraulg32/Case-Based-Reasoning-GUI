@@ -7,7 +7,7 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
-import cbrlib.packagedata.classificazione.validation.ValidationMatrixResults;
+import cbrlib.packagedata.classificazione.validation.ValidationFoldsResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
@@ -87,7 +87,7 @@ public class Esperimento2ClassificazioneTest {
         //HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
         //VldtnStrtg.setParameter(paramValidation);
 
-        ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");
@@ -190,7 +190,7 @@ public class Esperimento2ClassificazioneTest {
         //HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
         //VldtnStrtg.setParameter(paramValidation);
 
-        ValidationMatrixResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");

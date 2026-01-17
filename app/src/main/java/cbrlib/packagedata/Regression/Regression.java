@@ -1,7 +1,7 @@
 package cbrlib.packagedata.Regression;
 
 import cbrlib.logging.Logger;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
 import java.lang.reflect.Constructor;

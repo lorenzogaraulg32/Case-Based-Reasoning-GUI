@@ -6,11 +6,10 @@ import java.util.*;
 
 import cbrlib.metadata.default_type.MetadataBase;
 
-import cbrlib.plugincomponentssystem.annotation.CommonName;
-import cbrlib.plugincomponentssystem.annotation.PluginableItem;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.*;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
-import cbrlib.plugincomponentssystem.annotation.SupportedInference;
+import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import com.google.gson.JsonObject;
 
 import cbrlib.metadata.MetadataProprieta;
@@ -21,7 +20,7 @@ import cbrlib.logging.Logger;
 
 @PluginableItem(typeAddon = PluginableType.MetadataType)
 @CommonName(name = "numero")
-@SupportedInference(value = {"Regression"})
+@SupportedOperation(SupportedType = {OperationType.InferenceRegression, OperationType.ValidationRegression})
 public class MetadataDouble extends MetadataBase {
 
     public static final Set<String> ACCEPTED_PARAMETERS = Collections.unmodifiableSet(

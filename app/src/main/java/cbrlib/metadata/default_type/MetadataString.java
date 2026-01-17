@@ -4,11 +4,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 
-import cbrlib.plugincomponentssystem.annotation.CommonName;
-import cbrlib.plugincomponentssystem.annotation.PluginableItem;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.*;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
-import cbrlib.plugincomponentssystem.annotation.SupportedInference;
+import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import com.google.gson.JsonObject;
 
 import cbrlib.metadata.MetadataProprieta;
@@ -19,7 +18,7 @@ import cbrlib.logging.Logger;
 
 @PluginableItem(typeAddon = PluginableType.MetadataType)
 @CommonName(name = "stringa")
-@SupportedInference(value = {"Classification"})
+@SupportedOperation(SupportedType = {OperationType.InferenceClassification, OperationType.ValidationClassification})
 public class MetadataString extends MetadataBase {
 
     //metadati opzionali

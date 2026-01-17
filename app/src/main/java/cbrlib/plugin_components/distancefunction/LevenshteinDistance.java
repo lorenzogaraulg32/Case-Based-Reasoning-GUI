@@ -4,7 +4,7 @@ import cbrlib.feature.Feature;
 import cbrlib.metadata.Metadata;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
 import org.apache.commons.lang3.StringUtils;

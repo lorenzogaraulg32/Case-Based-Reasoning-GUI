@@ -1,7 +1,7 @@
 package cbrlib.annotation.loaderplugin;
 
 import cbrlib.plugincomponentssystem.annotation.CommonName;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.default_type.MetadataBase;

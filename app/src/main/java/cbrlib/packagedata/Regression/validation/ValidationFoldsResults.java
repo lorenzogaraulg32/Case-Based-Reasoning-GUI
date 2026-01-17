@@ -15,11 +15,11 @@ import java.util.function.ToDoubleFunction;
  * Instances of this class are iterable, allowing traversal over the contained
  * {@code RegressionValidatorFold} objects.
  */
-public class ValidationArrayRegResult implements Iterable<RegressionFold> {
+public class ValidationFoldsResults implements Iterable<RegressionFold> {
 
     ArrayList<RegressionFold> matrixArray;
 
-    public ValidationArrayRegResult()
+    public ValidationFoldsResults()
     {
         this.matrixArray = new ArrayList<>();
     }

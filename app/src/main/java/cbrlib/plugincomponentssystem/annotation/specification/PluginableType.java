@@ -1,4 +1,4 @@
-package cbrlib.plugincomponentssystem.annotation;
+package cbrlib.plugincomponentssystem.annotation.specification;
 
 public enum PluginableType {
 

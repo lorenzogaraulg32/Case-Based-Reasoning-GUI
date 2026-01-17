@@ -6,12 +6,12 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
-public class ValidationMatrixResults implements Iterable<MulticlassConfusionMatrix> {
+public class ValidationFoldsResults implements Iterable<MulticlassConfusionMatrix> {
 
     ArrayList<MulticlassConfusionMatrix> matrixArray;
 
 
-    public ValidationMatrixResults()
+    public ValidationFoldsResults()
     {
         this.matrixArray = new ArrayList<>();
     }

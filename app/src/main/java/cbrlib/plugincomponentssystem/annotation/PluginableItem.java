@@ -1,6 +1,8 @@
 package cbrlib.plugincomponentssystem.annotation;
 
 
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

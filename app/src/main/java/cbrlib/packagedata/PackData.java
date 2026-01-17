@@ -10,14 +10,14 @@ import cbrlib.feature.Feature;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.Regression.validation.RegressionFold;
-import cbrlib.packagedata.Regression.validation.ValidationArrayRegResult;
 import cbrlib.packagedata.classificazione.Classification;
 import cbrlib.packagedata.Regression.Regression;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
-import cbrlib.packagedata.classificazione.validation.ValidationMatrixResults;
+import cbrlib.packagedata.classificazione.validation.ValidationFoldsResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
-import cbrlib.plugincomponentssystem.annotation.SupportedInference;
+import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
+import cbrlib.plugincomponentssystem.annotation.SupportedOperation;
 import cbrlib.utils.Pair;
 
 public class PackData {
@@ -282,7 +282,7 @@ public class PackData {
             Logger.writeLogsErr("PackData", "this Feature has no metadata");
             throw new IllegalArgumentException("");
         }
-        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedInference.class).value() ).contains("Regression")) )
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.InferenceRegression)) )
         {
             Logger.writeLogsErr("PackData", "this Feature is not supported for Regression");
 
@@ -317,11 +317,27 @@ public class PackData {
     }
 
 
-    public ValidationArrayRegResult ValidationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
+    public cbrlib.packagedata.Regression.validation.ValidationFoldsResults ValidationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
     {
+        //check compatibility with SupportedInference annotation
+        Metadata config = this.metaData.get(nomeFeature);
+        if (config == null)
+        {
+            Logger.writeLogsErr("PackData", "this Feature has no metadata");
+            throw new IllegalArgumentException("");
+        }
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.ValidationRegression)) )
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not supported for ValidationForRegression");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Feature is not supported for ValidationForRegression");
+        }
+
+
         //istanzio il gestore dello scarto
         //istanzio il risultato e inizializzo la variabile MatrixTemp
-        ValidationArrayRegResult results = new ValidationArrayRegResult();
+        cbrlib.packagedata.Regression.validation.ValidationFoldsResults results = new cbrlib.packagedata.Regression.validation.ValidationFoldsResults();
         RegressionFold RegressionTemp = new RegressionFold(0);
 
 
@@ -393,9 +409,9 @@ public class PackData {
             Logger.writeLogsErr("PackData", "this Feature has no metadata");
             throw new IllegalArgumentException("this Feature has no metadata");
         }
-        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedInference.class).value() ).contains("Classification")) )
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.InferenceClassification)) )
         {
-            Logger.writeLogsErr("PackData", "this Feature is not supported for Regression");
+            Logger.writeLogsErr("PackData", "this Feature is not supported for Classification");
 
             //comment this line for bypass
             throw new IllegalArgumentException("this Feature is not supported for Classification");
@@ -405,10 +421,25 @@ public class PackData {
         return algo_clf.calcolate();
     }
 
-    public ValidationMatrixResults ValidationForClassification(String nomeFeature,RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
+    public ValidationFoldsResults ValidationForClassification(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
     {
+        //check compatibility with SupportedInference annotation
+        Metadata config = this.metaData.get(nomeFeature);
+        if (config == null)
+        {
+            Logger.writeLogsErr("PackData", "this Feature has no metadata");
+            throw new IllegalArgumentException("this Feature has no metadata");
+        }
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.ValidationClassification)) )
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not supported for ValidationForClassification");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Feature is not supported for ValidationForClassification");
+        }
+
         //istanzio il risultato e inizializzo la variabile MatrixTemp
-        ValidationMatrixResults results = new ValidationMatrixResults();
+        ValidationFoldsResults results = new ValidationFoldsResults();
         MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(0,this.metaData.get(nomeFeature));
 
         int totalIterations = strategy.getTotalIterations(this.dataset.size());

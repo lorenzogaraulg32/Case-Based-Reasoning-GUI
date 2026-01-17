@@ -1,24 +1,5 @@
 package cbr_multi.commandline;
 
-import cbr_multi.gui.Gui;
-import cbrlib.caso.CaseResult;
-import cbrlib.caso.loader.CaseLoader;
-import cbrlib.caso.loader.CaseLoaderCSV;
-import cbrlib.logging.Logger;
-import cbrlib.caso.Case;
-import cbrlib.Loader;
-import cbrlib.metadata.Metadata;
-import cbrlib.metadata.loader.MetadataLoader;
-import cbrlib.metadata.loader.MetadataLoaderJson;
-import cbrlib.packagedata.PackData;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
-import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
-import com.google.gson.JsonObject;
-
-import java.io.*;
-import java.util.ArrayList;
-import java.util.Hashtable;
-
 /*
 public class StartUp {
 

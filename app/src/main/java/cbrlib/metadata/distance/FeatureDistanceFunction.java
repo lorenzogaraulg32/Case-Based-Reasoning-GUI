@@ -4,7 +4,7 @@ import cbrlib.feature.Feature;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.DefaultLabel;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;

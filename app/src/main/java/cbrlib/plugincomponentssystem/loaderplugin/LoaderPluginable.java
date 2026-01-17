@@ -3,7 +3,7 @@ package cbrlib.plugincomponentssystem.loaderplugin;
 import cbrlib.logging.Logger;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.reflect.ClassPath;
 

@@ -3,7 +3,7 @@ package cbrlib.packagedata.strategy.strategyvalidation;
 import cbrlib.caso.Case;
 import cbrlib.logging.Logger;
 import cbrlib.packagedata.strategy.Strategy;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
 import java.lang.reflect.Constructor;

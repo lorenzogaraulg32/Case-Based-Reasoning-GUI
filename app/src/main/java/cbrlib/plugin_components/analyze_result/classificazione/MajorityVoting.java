@@ -3,7 +3,7 @@ package cbrlib.plugin_components.analyze_result.classificazione;
 import cbrlib.packagedata.classificazione.ClassificationBase;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
-import cbrlib.plugincomponentssystem.annotation.PluginableType;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.caso.CaseResult;
 import cbrlib.feature.Feature;
 

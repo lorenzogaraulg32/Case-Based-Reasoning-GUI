@@ -122,6 +122,11 @@ public class PackData {
         return new Hashtable<>(this.featureUsage);
     }
 
+    public void resetAllFeaturesUsage()
+    {
+        this.featureUsage.replaceAll((key, value) -> 1);
+    }
+
     public Metadata getMetadataByNome(String nome)
     {
         return this.metaData.get(nome);
@@ -292,7 +297,7 @@ public class PackData {
         }
 
         //check if feature is a result feature
-        if (this.featureUsage.get(nomeFeature) ==null || this.featureUsage.get(nomeFeature) != 2)
+        if (this.featureUsage.get(nomeFeature) == null || this.featureUsage.get(nomeFeature) != 2)
         {
             Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
             throw new IllegalArgumentException("this Feature is not a Result Feature");
@@ -362,8 +367,10 @@ public class PackData {
                 //fare la k-nn con limite 10, usando il caso estratto
                 ArrayList<Pair<Double, Case>> knnResult = this.getRetrivalResult(TestCase,RtvlStrtg);
 
+                //setFeature usage
+                //this.setUsageFeature(nomeFeature, 2);
+
                 //trasformare i casi-Vicini in caseResult
-                this.setUsageFeature(nomeFeature, 2);
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la Regressione con l'algoritmo specificato
@@ -425,7 +432,8 @@ public class PackData {
         }
 
         //check if feature is a result feature
-        if (this.featureUsage.get(nomeFeature) ==null || this.featureUsage.get(nomeFeature) != 2)
+        Boolean ciao = this.featureUsage.get(nomeFeature) == 2;
+        if (this.featureUsage.get(nomeFeature) != 2)
         {
             Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
             throw new IllegalArgumentException("this Feature is not a Result Feature");
@@ -470,8 +478,10 @@ public class PackData {
                 //fare la k-nn con limite 10, usando il caso estratto
                 ArrayList<Pair<Double, Case>> knnResult = this.getRetrivalResult(TestCase,RtvlStrtg);
 
+                //setFeature usage
+                //this.setUsageFeature(nomeFeature, 2);
+
                 //trasformare i casi-Vicini in caseResult
-                this.setUsageFeature(nomeFeature, 2);
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la classificazione con l'algoritmo specificato

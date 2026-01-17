@@ -43,10 +43,17 @@ public class Esperimento1RegressioneTest {
 
         PackData pack = controllerLoad.getPackData();
 
-        /* --------------- set fature usage ------------------- */
+        /* ------------------ Esperimento --------------------- */
+        System.out.println("\n\n ================= Inference ===============\n\n");
+        String FeatureValidation = "anni_a_edss3";
+
         try
         {
+            //set result feature
+            System.out.println("settaggio uso "+FeatureValidation);
+            pack.setUsageFeature(FeatureValidation, 2);
 
+            //**OPTIONAL: set fature usage**
             System.out.println("settaggio uso anni_a_edss4");
             pack.setUsageFeature("anni_a_edss4", 0);
 
@@ -68,7 +75,6 @@ public class Esperimento1RegressioneTest {
 
 
         /* ------------------ Esperimento --------------------- */
-        String FeatureValidation = "anni_a_edss3";
 
 
         //retrival Strategy
@@ -111,9 +117,17 @@ public class Esperimento1RegressioneTest {
 
         PackData pack = controllerLoad.getPackData();
 
-        /* --------------- set fature usage ------------------- */
+        /* ------------------ Esperimento --------------------- */
+        System.out.println("\n\n ================= Inference ===============\n\n");
+        String FeatureValidation = "anni_a_edss3";
+
         try
         {
+            //set result feature
+            System.out.println("settaggio uso "+FeatureValidation);
+            pack.setUsageFeature(FeatureValidation, 2);
+
+            //**OPTIONAL: set fature usage**
             System.out.println("settaggio uso Data edss3");
             pack.setUsageFeature("anni_a_edss4", 0);
 
@@ -132,10 +146,6 @@ public class Esperimento1RegressioneTest {
         {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
-
-
-        /* ------------------ Esperimento --------------------- */
-        String FeatureValidation = "anni_a_edss3";
 
 
         //retrival Strategy

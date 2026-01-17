@@ -48,10 +48,22 @@ public class Esperimento1ClassificazioneTest {
 
         PackData pack = controllerLoad.getPackData();
 
-        /* --------------- set fature usage ------------------- */
-            //**OPTIONAL: set fature usage**
+
+        /* ------------------ Esperimento --------------------- */
+        System.out.println("\n\n ================= Inference ===============\n\n");
+        //TARGET_EDSS3 , edss3 (agg. 2015)
+        //Feature Target
+        String FeatureValidation = "TARGET_EDSS3";
+
+
+
         try
         {
+            //set result feature
+            System.out.println("settaggio uso "+FeatureValidation);
+            pack.setUsageFeature(FeatureValidation, 2);
+
+            //**OPTIONAL: set fature usage**
             System.out.println("settaggio uso Ultedss");
             pack.setUsageFeature("ULTEDSS", 0);
 
@@ -71,12 +83,6 @@ public class Esperimento1ClassificazioneTest {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
-        System.out.println("\n\n ================= Inference ===============\n\n");
-        /* ------------------ Esperimento --------------------- */
-                                //TARGET_EDSS3 , edss3 (agg. 2015)
-
-        //Feature Target
-        String FeatureValidation = "TARGET_EDSS3";
 
         //retrival Strategy
         RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
@@ -153,10 +159,18 @@ public class Esperimento1ClassificazioneTest {
 
         PackData pack = controllerLoad.getPackData();
 
-        /* --------------- set fature usage ------------------- */
-        //**OPTIONAL: set fature usage**
+        /* ------------------ Esperimento --------------------- */
+        System.out.println("\n\n ================= Inference ===============\n\n");
+        //TARGET_EDSS3 , edss3 (agg. 2015)
+        String FeatureValidation = "TARGET_EDSS3";
+
         try
         {
+            //set result feature
+            System.out.println("settaggio uso "+FeatureValidation);
+            pack.setUsageFeature(FeatureValidation, 2);
+
+            //**OPTIONAL: set fature usage**
             System.out.println("settaggio uso Ultedss");
             pack.setUsageFeature("ULTEDSS", 0);
 
@@ -176,10 +190,6 @@ public class Esperimento1ClassificazioneTest {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
-        System.out.println("\n\n ================= Inference ===============\n\n");
-        /* ------------------ Esperimento --------------------- */
-                                    //TARGET_EDSS3 , edss3 (agg. 2015)
-        String FeatureValidation = "TARGET_EDSS3";
 
         //retrival Strategy
         RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
@@ -260,10 +270,18 @@ public class Esperimento1ClassificazioneTest {
 
         PackData pack = controllerLoad.getPackData();
 
-        /* --------------- set fature usage ------------------- */
-        //**OPTIONAL: set fature usage**
+        /* ------------------ Esperimento --------------------- */
+        System.out.println("\n\n ================= Inference ===============\n\n");
+                    //TARGET_EDSS3 , edss3 (agg. 2015)
+        String FeatureValidation = "TARGET_EDSS3";
+
         try
         {
+            //set result feature
+            System.out.println("settaggio uso "+FeatureValidation);
+            pack.setUsageFeature(FeatureValidation, 2);
+
+            //**OPTIONAL: set fature usage**
             System.out.println("settaggio uso Ultedss");
             pack.setUsageFeature("ULTEDSS", 0);
 
@@ -283,10 +301,6 @@ public class Esperimento1ClassificazioneTest {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
 
-        System.out.println("\n\n ================= Inference ===============\n\n");
-        /* ------------------ Esperimento --------------------- */
-        //TARGET_EDSS3 , edss3 (agg. 2015)
-        String FeatureValidation = "TARGET_EDSS3";
 
         //retrival Strategy
         RetrivalStrategy RtvlStrtg = RetrivalStrategy.newRetrivalStrategy("knn"); //new knn();                         //fare la k-nn con limite kNeighbors

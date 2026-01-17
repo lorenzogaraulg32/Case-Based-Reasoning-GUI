@@ -46,10 +46,17 @@ public class Esperimento2RegressioneTest {
 
         PackData pack = controllerLoad.getPackData();
 
-        /* --------------- set fature usage ------------------- */
+        /* ------------------ Esperimento --------------------- */
+        System.out.println("\n\n ================= Inference ===============\n\n");
+        String FeatureValidation = "anni_a_edss4";
+
         try
         {
+            //set result UsageFeature
+            System.out.println("settaggio uso "+FeatureValidation);
+            pack.setUsageFeature(FeatureValidation, 2);
 
+            //**OPTIONAL: set fature usage**
             System.out.println("settaggio uso edss3");
             pack.setUsageFeature("anni_a_edss3", 0);
 
@@ -68,11 +75,6 @@ public class Esperimento2RegressioneTest {
         {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
-
-        System.out.println("\n\n ================= Inference ===============\n\n");
-
-        /* ------------------ Esperimento --------------------- */
-        String FeatureValidation = "anni_a_edss4";
 
 
         //retrival Strategy
@@ -115,9 +117,17 @@ public class Esperimento2RegressioneTest {
 
         PackData pack = controllerLoad.getPackData();
 
-        /* --------------- set fature usage ------------------- */
+        /* ------------------ Esperimento --------------------- */
+        System.out.println("\n\n ================= Inference ===============\n\n");
+        String FeatureValidation = "anni_a_edss4";
+
         try
         {
+            //set result UsageFeature
+            System.out.println("settaggio uso "+FeatureValidation);
+            pack.setUsageFeature(FeatureValidation, 2);
+
+            //**OPTIONAL: set fature usage**
             System.out.println("settaggio uso Data edss3");
             pack.setUsageFeature("anni_a_edss3", 0);
 
@@ -136,11 +146,6 @@ public class Esperimento2RegressioneTest {
         {
             System.out.println("ATTENZIONE!! settaggio feature usage non andato a buon fine");
         }
-
-        System.out.println("\n\n ================= Inference ===============\n\n");
-
-        /* ------------------ Esperimento --------------------- */
-        String FeatureValidation = "anni_a_edss4";
 
 
         //retrival Strategy

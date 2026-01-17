@@ -6,7 +6,7 @@ import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
-import cbrlib.packagedata.Regression.validation.ValidationFoldsResults;
+import cbrlib.packagedata.Regression.validation.ValidationRegressionFoldsResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugin_components.analyze_result.regression.MediaCampionaria;
@@ -82,7 +82,7 @@ public class Esperimento1RegressioneTest {
         //VldtnStrtg.setParameter(paramValidation);
 
 
-        ValidationFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
+        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
 
         System.out.println("\n\n ================= Result ===============\n\n");
 
@@ -148,7 +148,7 @@ public class Esperimento1RegressioneTest {
         //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
         //VldtnStrtg.setParameter(paramValidation);
 
-        ValidationFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
+        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
 
         System.out.println("\n\n ================= Result ===============\n\n");
 

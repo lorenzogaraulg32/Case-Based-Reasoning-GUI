@@ -10,10 +10,11 @@ import cbrlib.feature.Feature;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.Regression.validation.RegressionFold;
+import cbrlib.packagedata.Regression.validation.ValidationRegressionFoldsResults;
 import cbrlib.packagedata.classificazione.Classification;
 import cbrlib.packagedata.Regression.Regression;
 import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
-import cbrlib.packagedata.classificazione.validation.ValidationFoldsResults;
+import cbrlib.packagedata.classificazione.validation.ValidationClassificationFoldsResults;
 import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
 import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
@@ -290,6 +291,12 @@ public class PackData {
             throw new IllegalArgumentException("this Feature is not supported for Regression");
         }
 
+        //check if feature is a result feature
+        if (this.featureUsage.get(nomeFeature) ==null || this.featureUsage.get(nomeFeature) != 2)
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
+            throw new IllegalArgumentException("this Feature is not a Result Feature");
+        }
 
         ArrayList<Double> numElm = new ArrayList<>();
         //per ogni caso risultato
@@ -317,7 +324,7 @@ public class PackData {
     }
 
 
-    public cbrlib.packagedata.Regression.validation.ValidationFoldsResults ValidationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
+    public ValidationRegressionFoldsResults ValidationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(nomeFeature);
@@ -337,7 +344,7 @@ public class PackData {
 
         //istanzio il gestore dello scarto
         //istanzio il risultato e inizializzo la variabile MatrixTemp
-        cbrlib.packagedata.Regression.validation.ValidationFoldsResults results = new cbrlib.packagedata.Regression.validation.ValidationFoldsResults();
+        ValidationRegressionFoldsResults results = new ValidationRegressionFoldsResults();
         RegressionFold RegressionTemp = new RegressionFold(0);
 
 
@@ -417,11 +424,18 @@ public class PackData {
             throw new IllegalArgumentException("this Feature is not supported for Classification");
         }
 
+        //check if feature is a result feature
+        if (this.featureUsage.get(nomeFeature) ==null || this.featureUsage.get(nomeFeature) != 2)
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
+            throw new IllegalArgumentException("this Feature is not a Result Feature");
+        }
+
         algo_clf.load(caseResults,nomeFeature);
         return algo_clf.calcolate();
     }
 
-    public ValidationFoldsResults ValidationForClassification(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
+    public ValidationClassificationFoldsResults ValidationForClassification(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(nomeFeature);
@@ -439,7 +453,7 @@ public class PackData {
         }
 
         //istanzio il risultato e inizializzo la variabile MatrixTemp
-        ValidationFoldsResults results = new ValidationFoldsResults();
+        ValidationClassificationFoldsResults results = new ValidationClassificationFoldsResults();
         MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(0,this.metaData.get(nomeFeature));
 
         int totalIterations = strategy.getTotalIterations(this.dataset.size());

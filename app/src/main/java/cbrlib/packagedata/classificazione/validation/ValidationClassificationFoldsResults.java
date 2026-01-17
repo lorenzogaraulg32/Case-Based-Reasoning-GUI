@@ -6,12 +6,12 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
-public class ValidationFoldsResults implements Iterable<MulticlassConfusionMatrix> {
+public class ValidationClassificationFoldsResults implements Iterable<MulticlassConfusionMatrix> {
 
     ArrayList<MulticlassConfusionMatrix> matrixArray;
 
 
-    public ValidationFoldsResults()
+    public ValidationClassificationFoldsResults()
     {
         this.matrixArray = new ArrayList<>();
     }
@@ -275,4 +275,6 @@ public class ValidationFoldsResults implements Iterable<MulticlassConfusionMatri
     {
         return averageGeneralMatrixMetrics(matrix -> matrix.getClassF1Score(className));
     }
+
+
 }

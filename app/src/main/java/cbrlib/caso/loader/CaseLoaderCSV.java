@@ -39,7 +39,6 @@ public class CaseLoaderCSV implements CaseLoader {
         }
         
         this.first2Line = new ArrayList<>();
-
     }
 
 

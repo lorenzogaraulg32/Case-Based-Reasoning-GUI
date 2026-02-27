@@ -3,34 +3,22 @@
  */
 package cbr_multi;
 
-import cbr_multi.gui.Gui;
 
-import java.awt.*;
-import java.io.File;
+import cbr_multi.gui.cambio_scene.Navigator;
+import javafx.application.Application;
+import javafx.stage.Stage;
 
-public class App extends Component {
+public class App extends Application {
 
 
-    public static void main(String[] args) throws Exception
-    {
-        //gui2 pp = new gui2();
-
-        /*StartUp instance = new StartUp(); instance.menuinit();*/
-
-    }
-
-    public static void startProgram()
-    {
-        Gui UserInterfaceGUI = new Gui();
-
-        System.out.println("scegliere il CSV file");
-        File CSVFile = UserInterfaceGUI.opendialogfile();
-
-        System.out.println("scegliere il config file");
-        File confFileJson = UserInterfaceGUI.opendialogfile();
+    public static void main(String[] args) {
+        launch();
     }
 
 
-
-
+    @Override
+    public void start(Stage stage) throws Exception {
+        Navigator nav = new Navigator(stage);
+        nav.init();
+    }
 }

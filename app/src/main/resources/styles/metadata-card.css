@@ -1,0 +1,14 @@
+.label {
+    -fx-font-size: 16px;
+    -fx-pref-width: 250px;
+    -fx-alignment: center;
+}
+
+.choice-box{
+    -fx-font-size: 14px;
+    -fx-pref-width: 150px;
+    -fx-pref-height: 30px;
+    -fx-min-height: 30px;
+    -fx-max-height: 30px;
+    -fx-alignment: center;
+}

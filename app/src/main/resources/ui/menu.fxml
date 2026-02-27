@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+
+<HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="35.0" style="-fx-background-color: #2c2c2c;" stylesheets="@../styles/menu.css, @../styles/common.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.cambio_scene.MenuController">
+    <Button fx:id="files_upload_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onFilesBTNClicked" styleClass="button1" text="Caricamento files">
+    </Button>
+    <Separator orientation="VERTICAL" prefHeight="200.0" />
+    <Button fx:id="metadata_settings_button" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onMetadataSettingsClicked" styleClass="button1" text="Gestione metadata" />
+    <Separator orientation="VERTICAL" prefHeight="200.0" />
+    <Button fx:id="features_roles_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onFeaturesRolesClicked" styleClass="button1" text="Ruoli" />
+    <Separator orientation="VERTICAL" prefHeight="200.0" />
+    <Button fx:id="experiment_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onExperimentClicked" styleClass="button1" text="Esperimento" />
+    <Separator orientation="VERTICAL" prefHeight="200.0" />
+    <Button fx:id="validation_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onValidationClicked" styleClass="button1" text="Validazione" />
+   <Separator orientation="VERTICAL" prefHeight="200.0" />
+</HBox>

@@ -92,7 +92,6 @@ public class FeatureComposit extends FeatureBase {
     }
 
 
-
     public Integer getIntegerValore(String key) 
     {
         if (this.value == null)

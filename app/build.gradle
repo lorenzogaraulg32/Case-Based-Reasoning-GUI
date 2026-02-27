@@ -10,7 +10,14 @@ plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     id 'application'
     id 'java-library'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
 }
+
+javafx {
+    version = '21.0.2'
+    modules = ['javafx.controls', 'javafx.fxml']
+}
+
 
 repositories {
     // Use Maven Central for resolving dependencies.
@@ -66,7 +73,7 @@ tasks.named('test') {
 
     /*commentare in caso */
     exclude '**/Esperimento*.class'
-    exclude '**/RetriveAvailablePluginTest.class'
+    //exclude '**/RetriveAvailablePluginTest.class'
 }
 
 

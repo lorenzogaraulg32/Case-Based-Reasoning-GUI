@@ -1,0 +1,65 @@
+.title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: black;
+}
+
+.warning{
+    -fx-font-size: 18px;
+    -fx-text-fill: red;
+}
+
+/* Bottoni */
+.button2 {
+    -fx-background-color: #0b0b64;
+    -fx-font-size: 15px;
+    -fx-text-fill: white;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+.button2:hover {
+    -fx-background-color: #77a3cb;
+}
+
+.button1 {
+    -fx-background-color: #2c2c2c;
+    -fx-font-size: 15px;
+    -fx-text-fill: white;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+.button1.active {
+    -fx-background-color: #949494;
+}
+.button1:hover {
+    -fx-background-color: #949494;
+}
+
+
+
+.button3 {
+    -fx-background-color: red;
+    -fx-font-size: 15px;
+    -fx-text-fill: white;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+
+.button3:hover {
+    -fx-background-color: #FF5B61;
+}

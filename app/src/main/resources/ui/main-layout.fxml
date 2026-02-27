@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<BorderPane maxHeight="800.0" maxWidth="1100.0" minHeight="800.0" minWidth="1100.0" prefHeight="800.0" prefWidth="1100"
+            xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.MainLayoutController">
+    <top>
+        <fx:include fx:id="menu" source="menu.fxml"/>
+    </top>
+
+    <center>
+        <StackPane fx:id="content"/>
+    </center>
+</BorderPane>

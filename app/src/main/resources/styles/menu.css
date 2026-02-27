@@ -1,0 +1,11 @@
+.separator {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.separator .line {
+    -fx-border-color: white;
+    -fx-border-width: 0 1 0 0;
+}
+
+

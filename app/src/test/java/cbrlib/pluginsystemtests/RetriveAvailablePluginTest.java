@@ -31,6 +31,8 @@ public class RetriveAvailablePluginTest {
     {
         ArrayList<String> metadataTypes =Metadata.getAllSupportedTypes();
 
+        System.out.println(metadataTypes);
+
         assertTrue(metadataTypes.contains("stringa"));
         assertTrue(metadataTypes.contains("numero"));
         assertTrue(metadataTypes.contains("composito"));

@@ -35,7 +35,6 @@ public interface MetadataLoader {
      */
     Hashtable<String, Metadata> getConfig();
 
-
     /* *****************************
     *
     *   UTILITY FUNCTION

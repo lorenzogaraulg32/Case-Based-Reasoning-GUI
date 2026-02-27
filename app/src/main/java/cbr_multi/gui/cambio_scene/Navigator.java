@@ -1,0 +1,130 @@
+package cbr_multi.gui.cambio_scene;
+
+import cbr_multi.gui.ControllerGUI;
+import cbr_multi.gui.MainLayoutController;
+import cbr_multi.gui.appState.AppState;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+
+/**
+ * Classe che si occupa della navigazione fra diverse scene e di gestire lo stage
+ */
+public class Navigator {
+
+    //orchestratore
+    private final AppState appState;
+
+    private final Stage stage;
+    private MainLayoutController mainLayoutController;
+
+
+    // Cache delle view
+    private final Map<String, CachedView> cache = new HashMap<>();
+
+    final int WIDTH = 1100;
+    final int HEIGHT = 800;
+
+
+    public Navigator(Stage stage) {
+        this.stage = stage;
+        this.appState = new AppState();
+    }
+
+    /**
+     * Gestisce il salvataggio delle scene in memoria, per caricarle una sola volta e mantenere la configurazione attiva al cambio.
+     */
+    private static class CachedView {
+        final Node view;
+        final ControllerGUI controller;
+
+        CachedView(Node view, ControllerGUI controller) {
+            this.view = view;
+            this.controller = controller;
+        }
+    }
+
+    public void init() {
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/ui/main-layout.fxml")
+            );
+
+            Scene scene = new Scene(loader.load());
+            mainLayoutController = loader.getController();
+            mainLayoutController.setNav(this);
+            mainLayoutController.setAppState(this.appState);
+
+            stage.setScene(scene);
+            stage.setMinHeight(HEIGHT);
+            stage.setMinWidth(WIDTH);
+            stage.show();
+
+            mainLayoutController.getMenuController().onFilesBTNClicked();
+
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Se la scena è già stata caricata la recupera, se no la carica
+     */
+    private void show(String fxmlPath) {
+        try {
+
+            CachedView cached = cache.get(fxmlPath);
+            if (cached == null) {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+
+                Node node = loader.load();
+                ControllerGUI controller = loader.getController();
+                controller.setNav(this);
+                controller.setAppState(this.appState);
+                controller.init();
+                cached = new CachedView(node, controller);
+                cache.put(fxmlPath, cached);
+            }
+
+            mainLayoutController.setContent(cached.view);
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    public void showFiles() {
+        show("/ui/files-upload/files-upload.fxml");
+    }
+
+    public void showMetadataSettings() {
+        show("/ui/metadata-settings/metadata-settings.fxml");
+    }
+
+    public void showFeaturesRoles() {
+        show("/ui/features-roles/features-role.fxml");
+    }
+
+    public void showExperiment() {
+        show("/ui/experiment/experiment.fxml");
+    }
+
+    public void showValidation() {
+        show("/ui/validation/validation.fxml");
+    }
+
+
+    public Stage getStage() {
+        return stage;
+    }
+
+}

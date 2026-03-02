@@ -43,12 +43,10 @@ public class FilesUploadController extends ControllerGUI {
      * Caricamento del CSV
      */
     public void onNewCSVClick(MouseEvent mouseEvent) {
-        //1 - Finestra di dialogo per caricamento CSV
         File file = fileSelector("csv");
-        if (file == null) return;
+        if (file == null || !file.exists() || file.length() == 0) return;
         try {
-
-            //2 - Verifico se c'è gia un CSV caricato
+            //1 - Verifico se c'è gia un CSV caricato
             if (getAppState().getConfigManager().getFileCSV() != null) {
                 // Controllo se sono uguali
                 if (Files.mismatch(Path.of(getAppState().getConfigManager().getFileCSV().getAbsolutePath()), Path.of(file.getAbsolutePath())) == -1) {
@@ -95,6 +93,10 @@ public class FilesUploadController extends ControllerGUI {
      * Caricamento file di configurazione
      */
     public void onNewConfigClick(MouseEvent mouseEvent) throws IOException {
+        //1 - Se il csv non è caricato allora lo notifico ed esco
+        if (getAppState().getConfigManager().getFileCSV() == null) {
+
+        }
 
         //1 - Verifico se c'è già un file caricato o quello di default
         File uploadedFile = getAppState().getConfigManager().getUploadedFileConfig();
@@ -106,7 +108,7 @@ public class FilesUploadController extends ControllerGUI {
 
         //2 - Recupero il file
         File file = fileSelector("json");
-        if (file == null) return;
+        if (file == null || !file.exists() || file.length() == 0) return;
 
         //3 - Se c'è gia un altro workingFile lo elimino
         File wf = getAppState().getConfigManager().getWorkingFileConfig();
@@ -115,6 +117,7 @@ public class FilesUploadController extends ControllerGUI {
         try {
             //4 - Tentativo di caricamento metadati, se il file è malformato Eccezzione
             MetadataLoaderJson metaLoader = new MetadataLoaderJson(file);
+            metaLoader.loadConfig();
 
             //5 - Imposto il file appena caricato come file caricato per il manager
             getAppState().getConfigManager().setUploadedFileConfig(file);
@@ -192,13 +195,17 @@ public class FilesUploadController extends ControllerGUI {
      */
     public void updateLabelsAndBtn() {
         File csvFile = getAppState().getConfigManager().getFileCSV();
-        File confiogFile = getAppState().getConfigManager().getUploadedFileConfig();
+        File configFile = getAppState().getConfigManager().getUploadedFileConfig();
         if (csvFile == null) {
             csv_label.setText("Selezionare CSV da caricare");
             default_conf_btn.setDisable(true);
             default_conf_label.setText("Carica prima il CSV");
+            config_btn.setDisable(true);
+            config_label.setText("Carica prima il CSV");
         } else {
             csv_label.setText(csvFile.getAbsolutePath());
+            config_btn.setDisable(false);
+            config_label.setText("Selezionare config da caricare");
             if (isDefaultCreated) {
                 default_conf_btn.setDisable(true);
                 default_conf_label.setText("File gia' creato");
@@ -207,14 +214,16 @@ public class FilesUploadController extends ControllerGUI {
                 default_conf_label.setText("E' possibile generare una configurazione di default. Attenzione, questa azione rimuovera' il file di configurazione se presente");
             }
         }
-        if (confiogFile == null) {
-            if (isDefaultCreated) {
-                config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");
-            } else {
-                config_label.setText("Selezionare file di configurazione da caricare");
+        if (configFile == null) {
+            if (csvFile != null) {
+                if (isDefaultCreated) {
+                    config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");
+                } else {
+                    config_label.setText("Selezionare file di configurazione da caricare");
+                }
             }
         } else {
-            config_label.setText(confiogFile.getAbsolutePath());
+            config_label.setText(configFile.getAbsolutePath());
         }
 
         if (getAppState().getConfigManager().isDataPackEnabled()) {

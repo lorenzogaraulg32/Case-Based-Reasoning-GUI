@@ -5,6 +5,8 @@ import cbrlib.metadata.MetadataProprieta;
 import com.google.gson.Gson;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
@@ -13,17 +15,33 @@ import java.util.List;
 public class MetadataSettingsController extends ControllerGUI {
 
     public VBox metadata_table;
+    public Label warn_label;
+    public HBox mod_box;
 
 
     @Override
     public void init() {
-        if (getAppState().getConfigManager().getUploadedFileConfig() == null) {
-            //mostrare scena con richiesta del file di configurazione
+        System.out.println("in init");
+        if (getAppState().getConfigManager().getWorkingFileConfig() == null) {
+            noConfig();
         } else {
+            siConfig();
             if (metadata_table.getChildren().isEmpty()) {
                 loadMetadataIntoCards(getAppState().getConfigManager().getWorkingFileConfig());
             }
         }
+    }
+
+    private void noConfig() {
+        System.out.println("in no config");
+        mod_box.setDisable(true);
+        warn_label.setVisible(true);
+    }
+
+    private void siConfig() {
+        System.out.println("in si config");
+        mod_box.setDisable(false);
+        warn_label.setVisible(false);
     }
 
 

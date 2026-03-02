@@ -93,12 +93,13 @@ public class Navigator {
                 ControllerGUI controller = loader.getController();
                 controller.setNav(this);
                 controller.setAppState(this.appState);
-                controller.init();
+
                 cached = new CachedView(node, controller);
                 cache.put(fxmlPath, cached);
             }
 
             mainLayoutController.setContent(cached.view);
+            cached.getController().init();
 
         } catch (IOException e) {
             throw new RuntimeException(e);

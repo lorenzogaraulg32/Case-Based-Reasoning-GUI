@@ -158,10 +158,7 @@ public class MetadataLoaderJson implements MetadataLoader {
 
     public void printElmConf(String name, PrintStream out) {
         Metadata elm = this.configElm.get(name);
-
         out.println(this.configElm.get(elm.toJsonObject().toString()));
-
-
     }
 
     public void printAllConf(PrintStream out) {
@@ -172,7 +169,6 @@ public class MetadataLoaderJson implements MetadataLoader {
         }
 
     }
-
 
     /* ********************************************
      *
@@ -272,4 +268,7 @@ public class MetadataLoaderJson implements MetadataLoader {
         return configElm;
     }
 
+    public File getConfigFile() {
+        return ConfigFile;
+    }
 }

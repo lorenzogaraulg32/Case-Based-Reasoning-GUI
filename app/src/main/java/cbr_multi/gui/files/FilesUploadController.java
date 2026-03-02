@@ -1,11 +1,11 @@
 package cbr_multi.gui.files;
 
 import cbr_multi.gui.ControllerGUI;
+import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.metadata_settings.MetadataSettingsController;
 import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoaderJson;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -13,6 +13,7 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 
@@ -42,32 +43,49 @@ public class FilesUploadController extends ControllerGUI {
      * Caricamento del CSV
      */
     public void onNewCSVClick(MouseEvent mouseEvent) {
+        //1 - Finestra di dialogo per caricamento CSV
         File file = fileSelector("csv");
-        //caso base non è caricato il file, non cambio la label, return e basta, lo stato non cambia
         if (file == null) return;
         try {
-            //mini validazione del csv
+
+            //2 - Verifico se c'è gia un CSV caricato
+            if (getAppState().getConfigManager().getFileCSV() != null) {
+                // Controllo se sono uguali
+                if (Files.mismatch(Path.of(getAppState().getConfigManager().getFileCSV().getAbsolutePath()), Path.of(file.getAbsolutePath())) == -1) {
+                    //I files sono identici
+                    return;
+                } else {
+                    //I files sono diversi, richiedo come proseguire
+                    if (!warningOverride()) {
+                        return;
+                    }
+                }
+            }
+
+            //2 - Mini validazione del csv, se CSV non valido: Eccezzione
             CaseLoaderCSV loader = new CaseLoaderCSV(file);
             loader.readHeaderANDFirstLineData();
-            //se la validazione passa allora aggiorno le variabili
+
+
+            //3 - Se la validazione passa allora aggiorno la variabile che contiene il file
             getAppState().getConfigManager().setFileCSV(file);
 
-
-            //se cambio CSV, invalido la config corrente
+            //4 - Se carico un nuovo CSV elimino il config precedente
             getAppState().getConfigManager().setUploadedFileConfig(null);
 
-            //se avevo un default working, lo elimino
+            //5 - Elimino anche il working file (come notificato le modifiche vanno perse)
             File wf = getAppState().getConfigManager().getWorkingFileConfig();
             if (wf != null) Files.deleteIfExists(wf.toPath());
             getAppState().getConfigManager().setWorkingFileConfig(null);
 
+            //6 - Aggiorno variabili e gui
             isDefaultCreated = false;
 
             getAppState().getConfigManager().setDataPackEnabled(false);
 
             updateLabelsAndBtn();
         } catch (Exception e) {
-            //eccezione nel csv, cambio gui e resetto i files
+            // Eccezzione = File non leggibile/CSV non valido
             getAppState().getConfigManager().setFileCSV(null);
             updateLabelsAndBtn();
         }
@@ -77,25 +95,41 @@ public class FilesUploadController extends ControllerGUI {
      * Caricamento file di configurazione
      */
     public void onNewConfigClick(MouseEvent mouseEvent) throws IOException {
+
+        //1 - Verifico se c'è già un file caricato o quello di default
+        File uploadedFile = getAppState().getConfigManager().getUploadedFileConfig();
+        if (uploadedFile != null || isDefaultCreated) {
+            if (!warningOverride()) {
+                return;
+            }
+        }
+
+        //2 - Recupero il file
         File file = fileSelector("json");
         if (file == null) return;
+
+        //3 - Se c'è gia un altro workingFile lo elimino
         File wf = getAppState().getConfigManager().getWorkingFileConfig();
         if (isDefaultCreated && wf != null) Files.deleteIfExists(wf.toPath());
+
         try {
+            //4 - Tentativo di caricamento metadati, se il file è malformato Eccezzione
             MetadataLoaderJson metaLoader = new MetadataLoaderJson(file);
-            metaLoader.loadConfig();
+
+            //5 - Imposto il file appena caricato come file caricato per il manager
             getAppState().getConfigManager().setUploadedFileConfig(file);
 
-            //creo una copia del file per permettere la modifica
+            //6 - Creo una copia del file per permettere la modifica
             File workingFile = new File(file.getParent(), "config_working.json");
             Files.copy(file.toPath(), workingFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
             getAppState().getConfigManager().setWorkingFileConfig(workingFile);
 
-            getAppState().getConfigManager().checkConfigFile();
+            //7 - Aggiornamento variabili e grafica
             isDefaultCreated = false;
+            tryToUpdateMetadataView();
             updateLabelsAndBtn();
         } catch (Exception e) {
-            //JSON non valido / non leggibile
+            //Eccezzione: JSON non valido / non leggibile
             getAppState().getConfigManager().setUploadedFileConfig(null);
             updateLabelsAndBtn();
         }
@@ -103,19 +137,36 @@ public class FilesUploadController extends ControllerGUI {
 
     /**
      * Generazione File di configurazione di default
+     * Se era presente un file precedente viene tolto dalla memoria.
      */
     public void onDefaultClicked(MouseEvent mouseEvent) throws IOException {
-        try {
-            getAppState().getConfigManager().setUploadedFileConfig(null);
 
+        //1 - Verifico che ci sia il CSV
+        if (getAppState().getConfigManager().getFileCSV() == null) {
+            // alert: carica prima un CSV
+            return;
+        }
+
+
+        //2 - Verifico se c'è già un file caricato o quello di default
+        File uploadedFile = getAppState().getConfigManager().getUploadedFileConfig();
+        if (uploadedFile != null || isDefaultCreated) {
+            if (!warningOverride()) {
+                return;
+            }
+        }
+        try {
+            //3 - Resetto variabili file caricati ed elimino il working file precedente
+            getAppState().getConfigManager().setUploadedFileConfig(null);
             File wf = getAppState().getConfigManager().getWorkingFileConfig();
             if (wf != null) Files.deleteIfExists(wf.toPath());
             getAppState().getConfigManager().setWorkingFileConfig(null);
 
-
+            //4 - recupero le prime due linee del CSV per permettere la creazione del file di default
             CaseLoaderCSV csvLoader = new CaseLoaderCSV(getAppState().getConfigManager().getFileCSV());
             ArrayList<ArrayList<String>> first2Line = csvLoader.readHeaderANDFirstLineData();
 
+            //5 - Trigger eccezione per generare file di default
             MetadataLoaderJson metaLoader = new MetadataLoaderJson(null);
             try {
                 metaLoader.checkHeader(first2Line);
@@ -123,14 +174,13 @@ public class FilesUploadController extends ControllerGUI {
                 // è normale viene lanciata dopo la generazione del default
             }
 
+            //6 - Recupero il file di default creato da MetadataLoaderJson
             File defaultFile = new File("default.json");
-            System.out.println("default.json atteso in: " + defaultFile.getAbsolutePath());
-            System.out.println("Esiste? " + defaultFile.exists());
 
+            // 6- Imposto variabili e aggiorno la GUI
             getAppState().getConfigManager().setWorkingFileConfig(defaultFile);
-
             isDefaultCreated = true;
-
+            tryToUpdateMetadataView();
             updateLabelsAndBtn();
         } catch (Exception e) {
             e.printStackTrace();
@@ -138,7 +188,7 @@ public class FilesUploadController extends ControllerGUI {
     }
 
     /**
-     * Aggionra la gui in base allo stato dei files caricati
+     * Aggiorna la gui in base allo stato dei files caricati
      */
     public void updateLabelsAndBtn() {
         File csvFile = getAppState().getConfigManager().getFileCSV();
@@ -159,7 +209,7 @@ public class FilesUploadController extends ControllerGUI {
         }
         if (confiogFile == null) {
             if (isDefaultCreated) {
-                config_label.setText("Selezionare file di configurazione da caricare (Questo eliminerà il file di default!!)");
+                config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");
             } else {
                 config_label.setText("Selezionare file di configurazione da caricare");
             }
@@ -221,5 +271,25 @@ public class FilesUploadController extends ControllerGUI {
         return file;
     }
 
+    private void tryToUpdateMetadataView() {
+        //questo metodo serve per aggiornare la view "Impostazione dei metadati" se è stato caricato un nuovo file di config o se la scena è già stata visualizzata
+        Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (!(cachedView == null)) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            metadataSettingsController.loadMetadataIntoCards(getAppState().getConfigManager().getWorkingFileConfig());
+        }
+    }
+
+    private boolean warningOverride() {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Nuovo file");
+        alert.setHeaderText("Stai perdendo le modifiche");
+        alert.setContentText("Il nuovo file resettera' le modifiche alla configurazione attuale, vuoi continuare?");
+        ButtonType continua = new ButtonType("Continua");
+        ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+        alert.getButtonTypes().setAll(continua, annulla);
+        alert.getDialogPane().lookupButton(annulla).requestFocus();
+        return alert.showAndWait().orElse(annulla) == continua;
+    }
 
 }

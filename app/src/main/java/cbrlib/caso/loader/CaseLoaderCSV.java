@@ -84,8 +84,6 @@ public class CaseLoaderCSV implements CaseLoader {
     }
 
 
-
-
     /* ************************************************
      *
      *  READ FILE
@@ -123,6 +121,7 @@ public class CaseLoaderCSV implements CaseLoader {
         System.out.println("--------------------------");
         System.out.println("analisi file: "+f.getName());
 
+        //! LEGGE IL FILE E CREA I CASI!
         try {
             while( (lineCSV = csvReader.readNext()) != null)
             {

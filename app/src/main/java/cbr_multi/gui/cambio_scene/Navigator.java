@@ -40,13 +40,17 @@ public class Navigator {
     /**
      * Gestisce il salvataggio delle scene in memoria, per caricarle una sola volta e mantenere la configurazione attiva al cambio.
      */
-    private static class CachedView {
+    public static class CachedView {
         final Node view;
         final ControllerGUI controller;
 
         CachedView(Node view, ControllerGUI controller) {
             this.view = view;
             this.controller = controller;
+        }
+
+        public ControllerGUI getController() {
+            return controller;
         }
     }
 
@@ -122,9 +126,11 @@ public class Navigator {
         show("/ui/validation/validation.fxml");
     }
 
-
     public Stage getStage() {
         return stage;
     }
 
+    public Map<String, CachedView> getCache() {
+        return cache;
+    }
 }

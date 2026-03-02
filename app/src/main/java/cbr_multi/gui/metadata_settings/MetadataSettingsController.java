@@ -1,16 +1,10 @@
 package cbr_multi.gui.metadata_settings;
 
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.appState.AppState;
-import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.MetadataProprieta;
-import cbrlib.metadata.loader.MetadataLoaderJson;
 import com.google.gson.Gson;
-import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
@@ -23,32 +17,38 @@ public class MetadataSettingsController extends ControllerGUI {
 
     @Override
     public void init() {
-        if(getAppState().getConfigManager().getUploadedFileConfig() == null) {
+        if (getAppState().getConfigManager().getUploadedFileConfig() == null) {
             //mostrare scena con richiesta del file di configurazione
+        } else {
+            if (metadata_table.getChildren().isEmpty()) {
+                loadMetadataIntoCards(getAppState().getConfigManager().getWorkingFileConfig());
+            }
         }
     }
 
 
-    private void loadMetadataIntoCards(File jsonFile) throws Exception {
+    public void loadMetadataIntoCards(File jsonFile) {
         metadata_table.getChildren().clear();
 
-        List<String> lines = java.nio.file.Files.readAllLines(jsonFile.toPath());
-        Gson gson = new Gson();
+        try {
+            List<String> lines = java.nio.file.Files.readAllLines(jsonFile.toPath());
+            Gson gson = new Gson();
 
-        for (String line : lines) {
-            if (line == null || line.isBlank()) continue;
+            for (String line : lines) {
+                //estraggo i metadati dal file tramite gson
+                MetadataProprieta m = gson.fromJson(line, MetadataProprieta.class);
 
-            //estraggo i metadati dal file tramite gson
-            MetadataProprieta m = gson.fromJson(line, MetadataProprieta.class);
+                //creo la riga della tabella
+                FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/metadata-settings/metadata-settings-card.fxml"));
+                Node card = fxmlLoader.load();
+                MetadataSettingsCardController cardController = fxmlLoader.getController();
+                cardController.setFields(m);
 
-            //creo la riga della tabella
-            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/metadata-settings-card.fxml"));
-            Node card = fxmlLoader.load();
-            MetadataSettingsCardController cardController = fxmlLoader.getController();
-            cardController.setFields(m);
-
-            //aggiungo la riga alla tabella
-            metadata_table.getChildren().add(card);
+                //aggiungo la riga alla tabella
+                metadata_table.getChildren().add(card);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

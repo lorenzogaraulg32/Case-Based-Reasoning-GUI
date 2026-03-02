@@ -12,6 +12,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 public class ConfigManager {
+
     private File fileCSV;
     private File uploadedFileConfig;
     private File workingFileConfig;
@@ -23,13 +24,20 @@ public class ConfigManager {
     private boolean dataPackEnabled = false;
 
     public ConfigManager() {
+
     }
 
+    /**
+     * Verifica se può essere creato il dataPack
+     * @throws IOException
+     */
+    public void checkWorkingConfigFile() throws IOException {
 
-    public void checkConfigFile() throws IOException {
         // Recupero la config nonostante eventuali errori/warning
         MetadataLoaderJson metaLoader = new MetadataLoaderJson(this.workingFileConfig);
         Hashtable<String, Metadata> config = metaLoader.getConfigUnsafe();
+
+
         CaseLoaderCSV csvLoader = new CaseLoaderCSV(getFileCSV());
         ArrayList<ArrayList<String>> data = csvLoader.readHeaderANDFirstLineData();
         ArrayList<String> header = data.get(0); // prima riga = header
@@ -51,7 +59,6 @@ public class ConfigManager {
         if (!missing.isEmpty() || !extra.isEmpty()) {
             dataPackEnabled = false;
             return;
-            //todo: riempimento della tabella nell'altra scena
         }
 
         dataPackEnabled = true;

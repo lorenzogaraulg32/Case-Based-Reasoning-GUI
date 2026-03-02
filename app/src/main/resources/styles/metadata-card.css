@@ -12,3 +12,15 @@
     -fx-max-height: 30px;
     -fx-alignment: center;
 }
+
+.meta.ok {
+    -fx-background-color: #ADEBB3;
+}
+
+.meta.no-config {
+    -fx-background-color: #FFDBBB;
+}
+
+.meta.no-csv{
+ -fx-background-color: #FF7074 ;
+}

@@ -285,7 +285,7 @@ public class FilesUploadController extends ControllerGUI {
         Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
         if (!(cachedView == null)) {
             MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            metadataSettingsController.loadMetadataIntoCards(getAppState().getConfigManager().getWorkingFileConfig());
+            metadataSettingsController.loadMetadataIntoCards();
         }
     }
 

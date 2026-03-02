@@ -2,3 +2,4 @@
 {"nome":"numes","tipo":"numero","opzionale":true,"strongRange":false,"funzionedistanza":"default","range":"23;145"}
 {"nome":"stringes","tipo":"stringa","opzionale":true,"strongRange":false,"funzionedistanza":"Levenshtein","range":"pp;ff"}
 {"nome":"t4","tipo":"stringa","opzionale":true,"strongRange":false,"funzionedistanza":"default","range":"pippo4;ciao4"}
+{"nome":"soloconfig","tipo":"stringa","opzionale":true,"strongRange":false,"funzionedistanza":"default","range":"conf;conf"}

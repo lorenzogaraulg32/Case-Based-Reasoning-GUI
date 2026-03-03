@@ -3,12 +3,15 @@ package cbr_multi.gui.cambio_scene;
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.MainLayoutController;
 import cbr_multi.gui.appState.AppState;
+import cbr_multi.gui.appState.ConfigManager;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,7 +37,23 @@ public class Navigator {
 
     public Navigator(Stage stage) {
         this.stage = stage;
+        stage.setOnCloseRequest(event -> {
+            cleanupConfigFilesOnExit();
+        });
         this.appState = new AppState();
+    }
+
+    public void cleanupConfigFilesOnExit() {
+        try {
+            ConfigManager configManager = appState.getConfigManager();
+            File working = configManager.getWorkingFileConfig();
+            if (working != null && working.exists()) {
+                Files.deleteIfExists(working.toPath());
+                configManager.setWorkingFileConfig(null);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /**

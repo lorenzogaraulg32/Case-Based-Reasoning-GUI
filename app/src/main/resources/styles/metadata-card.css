@@ -4,7 +4,7 @@
     -fx-alignment: center;
 }
 
-.choice-box{
+.choice-box {
     -fx-font-size: 14px;
     -fx-pref-width: 150px;
     -fx-pref-height: 30px;
@@ -17,10 +17,11 @@
     -fx-background-color: #ADEBB3;
 }
 
-.meta.no-config {
+.meta.mod-req {
+    -fx-background-color: #FF7074;
+}
+
+.meta.no-csv {
     -fx-background-color: #FFDBBB;
 }
 
-.meta.no-csv{
- -fx-background-color: #FF7074 ;
-}

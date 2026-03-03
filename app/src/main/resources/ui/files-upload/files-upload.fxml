@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="TOP_CENTER" prefHeight="800.0" prefWidth="1100.0" stylesheets="@../../styles/file-upload.css, @../../styles/common.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.files.FilesUploadController">
+<VBox alignment="TOP_CENTER" stylesheets="@../../styles/file-upload.css, @../../styles/common.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.files.FilesUploadController">
     <children>
 
         <Label styleClass="title" text="Caricamento dei files">

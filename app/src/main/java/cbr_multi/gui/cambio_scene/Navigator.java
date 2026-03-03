@@ -29,7 +29,7 @@ public class Navigator {
     private final Map<String, CachedView> cache = new HashMap<>();
 
     final int WIDTH = 1100;
-    final int HEIGHT = 800;
+    final int HEIGHT = 900;
 
 
     public Navigator(Stage stage) {

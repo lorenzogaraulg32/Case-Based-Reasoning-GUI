@@ -32,8 +32,6 @@ public class FilesUploadController extends ControllerGUI {
     public Button default_conf_btn;
     public Label default_conf_label;
 
-    private boolean isDefaultCreated = false;
-
     @Override
     public void init() {
         updateLabelsAndBtn();
@@ -77,7 +75,7 @@ public class FilesUploadController extends ControllerGUI {
             getAppState().getConfigManager().setWorkingFileConfig(null);
 
             //6 - Aggiorno variabili e gui
-            isDefaultCreated = false;
+            getAppState().getConfigManager().setDefaultGenerated(false);
 
             getAppState().getConfigManager().setDataPackEnabled(false);
 
@@ -95,12 +93,12 @@ public class FilesUploadController extends ControllerGUI {
     public void onNewConfigClick(MouseEvent mouseEvent) throws IOException {
         //1 - Se il csv non è caricato allora lo notifico ed esco
         if (getAppState().getConfigManager().getFileCSV() == null) {
-
+            return;
         }
 
         //1 - Verifico se c'è già un file caricato o quello di default
         File uploadedFile = getAppState().getConfigManager().getUploadedFileConfig();
-        if (uploadedFile != null || isDefaultCreated) {
+        if (uploadedFile != null || getAppState().getConfigManager().isDefaultGenerated()) {
             if (!warningOverride()) {
                 return;
             }
@@ -112,7 +110,7 @@ public class FilesUploadController extends ControllerGUI {
 
         //3 - Se c'è gia un altro workingFile lo elimino
         File wf = getAppState().getConfigManager().getWorkingFileConfig();
-        if (isDefaultCreated && wf != null) Files.deleteIfExists(wf.toPath());
+        if (getAppState().getConfigManager().isDefaultGenerated() && wf != null) Files.deleteIfExists(wf.toPath());
 
         try {
             //4 - Tentativo di caricamento metadati, se il file è malformato Eccezzione
@@ -128,7 +126,7 @@ public class FilesUploadController extends ControllerGUI {
             getAppState().getConfigManager().setWorkingFileConfig(workingFile);
 
             //7 - Aggiornamento variabili e grafica
-            isDefaultCreated = false;
+            getAppState().getConfigManager().setDefaultGenerated(false);
             tryToUpdateMetadataView();
             updateLabelsAndBtn();
         } catch (Exception e) {
@@ -146,14 +144,13 @@ public class FilesUploadController extends ControllerGUI {
 
         //1 - Verifico che ci sia il CSV
         if (getAppState().getConfigManager().getFileCSV() == null) {
-            // alert: carica prima un CSV
             return;
         }
 
 
         //2 - Verifico se c'è già un file caricato o quello di default
         File uploadedFile = getAppState().getConfigManager().getUploadedFileConfig();
-        if (uploadedFile != null || isDefaultCreated) {
+        if (uploadedFile != null ||   getAppState().getConfigManager().isDefaultGenerated()) {
             if (!warningOverride()) {
                 return;
             }
@@ -182,7 +179,7 @@ public class FilesUploadController extends ControllerGUI {
 
             // 6- Imposto variabili e aggiorno la GUI
             getAppState().getConfigManager().setWorkingFileConfig(defaultFile);
-            isDefaultCreated = true;
+            getAppState().getConfigManager().setDefaultGenerated(true);
             tryToUpdateMetadataView();
             updateLabelsAndBtn();
         } catch (Exception e) {
@@ -206,7 +203,7 @@ public class FilesUploadController extends ControllerGUI {
             csv_label.setText(csvFile.getAbsolutePath());
             config_btn.setDisable(false);
             config_label.setText("Selezionare config da caricare");
-            if (isDefaultCreated) {
+            if (getAppState().getConfigManager().isDefaultGenerated()) {
                 default_conf_btn.setDisable(true);
                 default_conf_label.setText("File gia' creato");
             } else {
@@ -216,7 +213,7 @@ public class FilesUploadController extends ControllerGUI {
         }
         if (configFile == null) {
             if (csvFile != null) {
-                if (isDefaultCreated) {
+                if ( getAppState().getConfigManager().isDefaultGenerated()) {
                     config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");
                 } else {
                     config_label.setText("Selezionare file di configurazione da caricare");

@@ -6,17 +6,13 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 
-<HBox alignment="CENTER" maxHeight="45.0" prefHeight="45.0" spacing="50.0" styleClass="meta" stylesheets="@../../styles/metadata-card.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
-    <Label fx:id="nome_label" text="Nome Feature">
+<HBox alignment="CENTER" maxHeight="50.0" maxWidth="1100.0" prefHeight="50.0" prefWidth="1100.0" spacing="50.0" styleClass="meta" stylesheets="@../../styles/metadata-card.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
+    <Label fx:id="nome_label" styleClass="col-nome" text="nome" />
+    <Separator orientation="VERTICAL" />
+    <ChoiceBox fx:id="tipo_box" styleClass="col-tipo">
       <HBox.margin>
-         <Insets left="5.0" right="10.0" />
-      </HBox.margin></Label>
-    <Separator orientation="VERTICAL" prefHeight="200.0" />
-    <ChoiceBox fx:id="tipo_box">
-        <HBox.margin>
-            <Insets left="43.0" right="52.0" />
-        </HBox.margin>
-    </ChoiceBox>
-    <Separator orientation="VERTICAL" prefHeight="200.0" />
-    <Label fx:id="stato_label" text="Stato" />
+         <Insets left="50.0" right="50.0" />
+      </HBox.margin></ChoiceBox>
+    <Separator orientation="VERTICAL" />
+    <Label fx:id="stato_label" styleClass="col-stato" text="stato" />
 </HBox>

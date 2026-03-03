@@ -47,7 +47,7 @@ public class MetadataProprieta {
             return false;
         }
 
-        //validazione del campo "funzionedistanza"
+        //validazione del campo "funzione distanza"
         if (this.funzionedistanza == null) {
             Logger.writeLogsErr("MetadataConfiguration", "il DistanceFunctionType non è valido! il tipo è nullo");
             return false;

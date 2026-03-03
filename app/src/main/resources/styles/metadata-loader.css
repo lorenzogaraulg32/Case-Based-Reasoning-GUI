@@ -12,6 +12,7 @@
     -fx-pref-width: 250px;
     -fx-alignment: center;
 }
+
 .data_table_hbox {
     -fx-background-color: #0b0b64;
 }
@@ -29,4 +30,6 @@
     -fx-border-color: white;
     -fx-border-width: 0 1 0 0;
 }
+
+
 

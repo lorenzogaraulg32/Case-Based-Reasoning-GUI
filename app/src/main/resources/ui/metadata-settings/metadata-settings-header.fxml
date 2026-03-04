@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<HBox alignment="CENTER_LEFT" maxHeight="50.0" maxWidth="Infinity" minHeight="50.0"
+      prefHeight="50.0" styleClass="data_table_hbox" stylesheets="@../../styles/metadata-loader.css"
+      xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
+    <Label maxWidth="1.7976931348623157E308" styleClass="data_table" text="Nome Feature" HBox.hgrow="ALWAYS">
+    </Label>
+    <Separator orientation="VERTICAL" prefHeight="200.0"/>
+    <Label styleClass="data_table" text="Tipo" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+    <Separator orientation="VERTICAL" prefHeight="200.0"/>
+    <Label styleClass="data_table" text="Opzionale" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+    <Separator orientation="VERTICAL" prefHeight="200.0"/>
+    <Label styleClass="data_table" text="Range" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+    <Separator orientation="VERTICAL" prefHeight="200.0"/>
+    <Label styleClass="data_table" text="StrongRange" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+    <Separator orientation="VERTICAL" prefHeight="200.0"/>
+    <Label styleClass="data_table" text="Funzione di distanza" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+    <Separator orientation="VERTICAL" prefHeight="200.0"/>
+    <Label styleClass="data_table" text="Stato" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+</HBox>

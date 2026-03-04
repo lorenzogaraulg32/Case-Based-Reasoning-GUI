@@ -8,8 +8,9 @@
 }
 
 .data_table.label {
-    -fx-font-size: 18px;
-    -fx-pref-width: 250px;
+    -fx-font-size: 14px;
+    -fx-min-width: 153px;
+    -fx-max-width: infinity;
     -fx-alignment: center;
 }
 

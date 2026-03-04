@@ -1,17 +1,28 @@
 .label {
-    -fx-font-size: 16px;
-    -fx-pref-width: 250px;
+    -fx-font-size: 14px;
+    -fx-pref-width: 153px;
     -fx-alignment: center;
 }
 
 .choice-box {
-    -fx-font-size: 14px;
-    -fx-pref-width: 150px;
+    -fx-font-size: 12px;
+    -fx-pref-width: 143px;
     -fx-pref-height: 30px;
     -fx-min-height: 30px;
     -fx-max-height: 30px;
     -fx-alignment: center;
 }
+
+.separator {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.separator .line {
+    -fx-border-color: black;
+    -fx-border-width: 0 1 0 0;
+}
+
 
 .meta.ok {
     -fx-background-color: #ADEBB3;

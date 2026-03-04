@@ -7,6 +7,8 @@ import cbr_multi.gui.appState.ConfigManager;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -31,7 +33,7 @@ public class Navigator {
     // Cache delle view
     private final Map<String, CachedView> cache = new HashMap<>();
 
-    final int WIDTH = 1100;
+    final int WIDTH = 1110;
     final int HEIGHT = 900;
 
 
@@ -43,7 +45,10 @@ public class Navigator {
         this.appState = new AppState();
     }
 
-    public void cleanupConfigFilesOnExit() {
+    /**
+    * Elimina il file di lavoro temporaneo all'uscita dal programma
+     */
+    private void cleanupConfigFilesOnExit() {
         try {
             ConfigManager configManager = appState.getConfigManager();
             File working = configManager.getWorkingFileConfig();
@@ -92,7 +97,6 @@ public class Navigator {
 
             mainLayoutController.getMenuController().onFilesBTNClicked();
 
-
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -123,6 +127,16 @@ public class Navigator {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void infoAlert(String title, String header, String body) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(body);
+        alert.getButtonTypes().setAll(ButtonType.OK);
+        alert.getDialogPane().lookupButton(ButtonType.OK).requestFocus();
+        alert.showAndWait();
     }
 
 

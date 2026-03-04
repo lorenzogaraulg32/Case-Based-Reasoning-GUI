@@ -79,6 +79,7 @@ public class FilesUploadController extends ControllerGUI {
 
             getAppState().getConfigManager().setDataPackEnabled(false);
 
+            tryToUpdateMetadataView();
             updateLabelsAndBtn();
         } catch (Exception e) {
             // Eccezzione = File non leggibile/CSV non valido
@@ -93,7 +94,7 @@ public class FilesUploadController extends ControllerGUI {
     public void onNewConfigClick(MouseEvent mouseEvent) throws IOException {
         //1 - Se il csv non è caricato allora lo notifico ed esco
         if (getAppState().getConfigManager().getFileCSV() == null) {
-            return;
+
         }
 
         //1 - Verifico se c'è già un file caricato o quello di default
@@ -213,7 +214,7 @@ public class FilesUploadController extends ControllerGUI {
         }
         if (configFile == null) {
             if (csvFile != null) {
-                if ( getAppState().getConfigManager().isDefaultGenerated()) {
+                if (getAppState().getConfigManager().isDefaultGenerated()) {
                     config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");
                 } else {
                     config_label.setText("Selezionare file di configurazione da caricare");

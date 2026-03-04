@@ -8,21 +8,32 @@ import javafx.scene.control.Label;
 
 public class MetadataSettingsCardController {
 
-    public Label nome_label;
-    public ChoiceBox tipo_box;
-    public Label stato_label;
+    MetadataProprieta metadataProprieta;
     public Node card;
-
     public metadataStatus status;
 
+    public Label nome_label;
+    public ChoiceBox tipo_box;
+    public Label opzionale_label;
+    public Label range_label;
+    public Label strong_range_label;
+    public Label dist_func_label;
+    public Label stato_label;
 
-    MetadataProprieta metadataProprieta;
 
     public void setFields(MetadataProprieta metadataProprieta, Node card, metadataStatus status) {
         this.card = card;
         this.status = status;
         this.metadataProprieta = metadataProprieta;
         this.nome_label.setText(metadataProprieta.nome);
+        if (metadataProprieta.opzionale) {
+            this.opzionale_label.setText("opzionale");
+        } else {
+            this.opzionale_label.setText("non opzionale");
+        }
+        this.range_label.setText(metadataProprieta.range);
+        this.strong_range_label.setText(metadataProprieta.strongRange.toString());
+        this.dist_func_label.setText(metadataProprieta.funzionedistanza);
         selectionBoxSetUp();
         onCheckClicked();
     }

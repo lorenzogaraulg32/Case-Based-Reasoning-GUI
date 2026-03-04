@@ -6,13 +6,21 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 
-<HBox alignment="CENTER" maxHeight="50.0" maxWidth="1100.0" prefHeight="50.0" prefWidth="1100.0" spacing="50.0" styleClass="meta" stylesheets="@../../styles/metadata-card.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
-    <Label fx:id="nome_label" styleClass="col-nome" text="nome" />
+<HBox alignment="CENTER_LEFT" maxHeight="50.0" maxWidth="Infinity" minWidth="1200.0" prefHeight="50.0" prefWidth="1200.0" styleClass="meta" stylesheets="@../../styles/metadata-card.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
+    <Label fx:id="nome_label" maxWidth="Infinity" text="Nome" HBox.hgrow="ALWAYS" />
     <Separator orientation="VERTICAL" />
-    <ChoiceBox fx:id="tipo_box" styleClass="col-tipo">
+    <ChoiceBox fx:id="tipo_box" maxWidth="Infinity" HBox.hgrow="ALWAYS">
       <HBox.margin>
-         <Insets left="50.0" right="50.0" />
+         <Insets left="5.0" right="5.0" />
       </HBox.margin></ChoiceBox>
     <Separator orientation="VERTICAL" />
-    <Label fx:id="stato_label" styleClass="col-stato" text="stato" />
+    <Label fx:id="opzionale_label" maxWidth="Infinity" text="Opzionale" HBox.hgrow="ALWAYS" />
+    <Separator orientation="VERTICAL" />
+    <Label fx:id="range_label" maxWidth="Infinity" text="Range" HBox.hgrow="ALWAYS" />
+    <Separator orientation="VERTICAL" />
+    <Label fx:id="strong_range_label" maxWidth="Infinity" text="Strong range" HBox.hgrow="ALWAYS" />
+    <Separator orientation="VERTICAL" />
+    <Label fx:id="dist_func_label" maxWidth="Infinity" text="Funzione di distanza" HBox.hgrow="ALWAYS" />
+    <Separator orientation="VERTICAL" />
+    <Label fx:id="stato_label" maxWidth="Infinity" text="Stato" HBox.hgrow="ALWAYS" />
 </HBox>

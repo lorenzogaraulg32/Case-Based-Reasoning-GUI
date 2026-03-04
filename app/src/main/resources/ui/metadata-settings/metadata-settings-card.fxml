@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
@@ -14,13 +15,19 @@
          <Insets left="5.0" right="5.0" />
       </HBox.margin></ChoiceBox>
     <Separator orientation="VERTICAL" />
-    <Label fx:id="opzionale_label" maxWidth="Infinity" text="Opzionale" HBox.hgrow="ALWAYS" />
+    <CheckBox fx:id="opzionale_box" maxWidth="Infinity" minWidth="148.0" text="Opzionale" HBox.hgrow="ALWAYS">
+      <HBox.margin>
+         <Insets left="5.0" />
+      </HBox.margin></CheckBox>
     <Separator orientation="VERTICAL" />
     <Label fx:id="range_label" maxWidth="Infinity" text="Range" HBox.hgrow="ALWAYS" />
     <Separator orientation="VERTICAL" />
     <Label fx:id="strong_range_label" maxWidth="Infinity" text="Strong range" HBox.hgrow="ALWAYS" />
     <Separator orientation="VERTICAL" />
-    <Label fx:id="dist_func_label" maxWidth="Infinity" text="Funzione di distanza" HBox.hgrow="ALWAYS" />
+    <ChoiceBox fx:id="dist_func_box" maxWidth="Infinity" HBox.hgrow="ALWAYS">
+      <HBox.margin>
+         <Insets left="5.0" right="5.0" />
+      </HBox.margin></ChoiceBox>
     <Separator orientation="VERTICAL" />
     <Label fx:id="stato_label" maxWidth="Infinity" text="Stato" HBox.hgrow="ALWAYS" />
 </HBox>

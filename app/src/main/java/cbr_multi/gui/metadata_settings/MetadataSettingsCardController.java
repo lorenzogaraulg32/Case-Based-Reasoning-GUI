@@ -2,11 +2,21 @@ package cbr_multi.gui.metadata_settings;
 
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
+import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import javafx.scene.Node;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 
+import java.util.ArrayList;
+
 public class MetadataSettingsCardController {
+
+
+    ArrayList<String> tipiConsentiti = LoaderPluginable.getCommonName(PluginableType.MetadataType.label);
+    ArrayList<String> distanceConsentiti = LoaderPluginable.getCommonName(PluginableType.FeatureDistanceFunction.label);
+
 
     MetadataProprieta metadataProprieta;
     public Node card;
@@ -14,48 +24,52 @@ public class MetadataSettingsCardController {
 
     public Label nome_label;
     public ChoiceBox tipo_box;
-    public Label opzionale_label;
+    public CheckBox opzionale_box;
     public Label range_label;
     public Label strong_range_label;
-    public Label dist_func_label;
+    public ChoiceBox dist_func_box;
     public Label stato_label;
 
 
     public void setFields(MetadataProprieta metadataProprieta, Node card, metadataStatus status) {
+        distanceConsentiti.add("default");
         this.card = card;
         this.status = status;
         this.metadataProprieta = metadataProprieta;
+
         this.nome_label.setText(metadataProprieta.nome);
+
         if (metadataProprieta.opzionale) {
-            this.opzionale_label.setText("opzionale");
+            this.opzionale_box.setSelected(true);
         } else {
-            this.opzionale_label.setText("non opzionale");
+            this.opzionale_box.setSelected(false);
         }
+
         this.range_label.setText(metadataProprieta.range);
         this.strong_range_label.setText(metadataProprieta.strongRange.toString());
-        this.dist_func_label.setText(metadataProprieta.funzionedistanza);
+
+        this.tipo_box.getItems().addAll(tipiConsentiti);
+        tipo_box.getSelectionModel().select(metadataProprieta.tipo);
+
+        this.dist_func_box.getItems().addAll(distanceConsentiti);
+        this.dist_func_box.getSelectionModel().select(metadataProprieta.funzionedistanza);
         selectionBoxSetUp();
         onCheckClicked();
     }
 
     private void selectionBoxSetUp() {
-        this.tipo_box.getItems().clear();
-        this.tipo_box.getItems().addAll("Stringa", "Numero", "Composito");
-        switch (metadataProprieta.tipo) {
-            case "stringa" -> tipo_box.setValue("Stringa");
-            case "numero" -> tipo_box.setValue("Numero");
-            case "composito" -> tipo_box.setValue("Composito");
-        }
-
         tipo_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
-            if (newValue.equals("Stringa")) {
-                metadataProprieta.tipo = "stringa";
-            } else if (newValue.equals("Numero")) {
-                metadataProprieta.tipo = "numero";
-            } else if (newValue.equals("Composito")) {
-                metadataProprieta.tipo = "composito";
-            }
+            metadataProprieta.tipo = newValue.toString();
+            onCheckClicked();
+        });
+        dist_func_box.valueProperty().addListener((obs, oldValue, newValue) -> {
+            if (newValue == null) return;
+            metadataProprieta.funzionedistanza = newValue.toString();
+            onCheckClicked();
+        });
+        opzionale_box.selectedProperty().addListener((obs, oldValue, newValue) -> {
+            metadataProprieta.opzionale = newValue;
             onCheckClicked();
         });
     }

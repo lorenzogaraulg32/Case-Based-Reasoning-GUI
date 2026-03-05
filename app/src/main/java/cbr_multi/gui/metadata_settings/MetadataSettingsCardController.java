@@ -1,9 +1,8 @@
 package cbr_multi.gui.metadata_settings;
 
+import cbr_multi.gui.appState.ConfigManager;
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
-import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
-import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -12,27 +11,33 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class MetadataSettingsCardController {
 
+    //enum per lo stato di un metadata proprietà
+    public enum metadataStatus {
+        OK, NON_IN_CSV, MOD_REQ
+    }
 
-    ArrayList<String> tipiConsentiti = LoaderPluginable.getCommonName(PluginableType.MetadataType.label);
-    ArrayList<String> distanceConsentiti = LoaderPluginable.getCommonName(PluginableType.FeatureDistanceFunction.label);
 
+    //reference al config managfer
+    private ConfigManager configManager;
 
-    MetadataProprieta metadataProprieta;
-    public Node card;
-    public metadataStatus status;
+    //dati necessari
+    private MetadataProprieta metadataProprieta;
+    private Node card;
+    private metadataStatus status;
 
+    //campi grafici
     public Label nome_label;
-    public ChoiceBox tipo_box;
+    public ChoiceBox<String> tipo_box;
     public CheckBox opzionale_box;
     public HBox range_hBox;
     public Label range_label;
     public Button edit_btn;
     public CheckBox strong_range_box;
-    public ChoiceBox dist_func_box;
+    public ChoiceBox<String> dist_func_box;
     public Label stato_label;
 
 
@@ -43,18 +48,17 @@ public class MetadataSettingsCardController {
      * @param card              nodo grafico della card
      * @param status            stato iniziale del metadato (vedi enum {@link metadataStatus})
      */
-    public void setFields(MetadataProprieta metadataProprieta, Node card, metadataStatus status) {
+    public void setFields(MetadataProprieta metadataProprieta, Node card, metadataStatus status, ConfigManager configManager) {
         //imposto variabili
         this.card = card;
         this.status = status;
         this.metadataProprieta = metadataProprieta;
-        distanceConsentiti.add("default");
-
+        this.configManager = configManager;
         //nome
         this.nome_label.setText(metadataProprieta.nome);
 
         //tipo
-        this.tipo_box.getItems().setAll(tipiConsentiti);
+        this.tipo_box.getItems().setAll(configManager.getTipiConsentiti().keySet());
         tipo_box.getSelectionModel().select(metadataProprieta.tipo);
 
         //opzionale
@@ -85,38 +89,39 @@ public class MetadataSettingsCardController {
         }
 
         //distFunc
-        this.dist_func_box.getItems().setAll(distanceConsentiti);
-        this.dist_func_box.getSelectionModel().select(metadataProprieta.funzionedistanza);
+        refreshDistanceChoicesForType(metadataProprieta.tipo);
+
         listenersSetUp();
-        onCheckClicked();
+        updateStatus();
     }
 
-    /*
-     * SetUp dei listener
+    /**
+     * Si occupa di gestire i listenere dei vari choiceBox e selectionBox
      */
-
     private void listenersSetUp() {
+        //il tipo selezionabile d
         tipo_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
             metadataProprieta.tipo = newValue.toString();
-            onCheckClicked();
+            refreshDistanceChoicesForType(metadataProprieta.tipo);
         });
         dist_func_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
             metadataProprieta.funzionedistanza = newValue.toString();
-            onCheckClicked();
         });
         opzionale_box.selectedProperty().addListener((obs, oldValue, newValue) -> {
             metadataProprieta.opzionale = newValue;
-            onCheckClicked();
         });
 
         strong_range_box.selectedProperty().addListener((obs, oldValue, newValue) -> {
             metadataProprieta.strongRange = newValue;
-            onCheckClicked();
         });
     }
 
+    /**
+     * Si occupa di mostrare la finestra di dialogo per la modifica del range, dato che potrebbe in alcuni casi eccedere
+     * la lunghezza minima della colonna della tabella
+     */
     public void editRange() {
         String oldValue = metadataProprieta.range == null ? "" : metadataProprieta.range;
 
@@ -180,12 +185,29 @@ public class MetadataSettingsCardController {
         });
     }
 
-
-    /*
-     * Validazione campi metadataProprieta
+    /**
+     * Si occupa di aggiornare il choice box della funzione di distanza in base al tipo selezionato
+     * NOTA: Il contrario non accade mai!
      */
-    //todo: validazione seria
-    public void onCheckClicked() {
+    private void refreshDistanceChoicesForType(String tipo) {
+        //filtro la mappa tramite il metodo che verifica la compatibilità
+        List<String> allowed = configManager.getDistanceConsentiti().keySet().stream().filter(df -> configManager.isDistanceCompatible(tipo, df)).toList();
+
+        dist_func_box.getItems().setAll(allowed);
+        dist_func_box.getItems().add(0, "default"); // default sempre disponibile
+
+        // se la distanza corrente non è più valida default
+        String current = metadataProprieta.funzionedistanza;
+        if (current == null || !dist_func_box.getItems().contains(current)) {
+            dist_func_box.getSelectionModel().select("default");
+            metadataProprieta.funzionedistanza = "default";
+        } else {
+            dist_func_box.getSelectionModel().select(current);
+        }
+    }
+
+    //todo: aggiungere messaggi per validazione, probabilmente richiede modifiche al range, il tipo è da togliere
+    public void updateStatus() {
         this.stato_label.setStyle("-fx-font-size: 12px");
         if (!(this.status == metadataStatus.NON_IN_CSV)) {
             if (Metadata.isSupported(this.metadataProprieta.tipo)) {
@@ -203,7 +225,7 @@ public class MetadataSettingsCardController {
         statusVisualizer();
     }
 
-    //todo: modificare la label dello stato qua
+
     public void statusVisualizer() {
         if (!card.getStyleClass().contains("meta")) card.getStyleClass().add("meta");
         card.getStyleClass().removeAll("ok", "mod-req", "no-csv");
@@ -215,11 +237,9 @@ public class MetadataSettingsCardController {
     }
 
 
-    public enum metadataStatus {
-        OK, NON_IN_CSV, MOD_REQ
-    }
-
-
+    /*
+     * Getter e Setter
+     */
     public MetadataProprieta getMetadataProprieta() {
         return metadataProprieta;
     }

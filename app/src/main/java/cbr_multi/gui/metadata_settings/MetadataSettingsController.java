@@ -27,7 +27,6 @@ public class MetadataSettingsController extends ControllerGUI {
     public RadioButton new_file_radio;
     public RadioButton mod_file_radio;
 
-    private boolean hasHeader = false;
 
     @Override
     public void init() {
@@ -92,7 +91,7 @@ public class MetadataSettingsController extends ControllerGUI {
 
                 //creazione card
                 MetadataSettingsCardController cardController = fxmlLoader.getController();
-                cardController.setFields(m, card, status);
+                cardController.setFields(m, card, status, getAppState().getConfigManager());
                 card.getProperties().put("controller", cardController);
 
                 //aggiungo la riga alla tabella
@@ -107,7 +106,7 @@ public class MetadataSettingsController extends ControllerGUI {
                 HBox.setHgrow(card, Priority.ALWAYS);
                 card.setMaxWidth(Double.MAX_VALUE);
                 MetadataSettingsCardController cardController = fxmlLoader.getController();
-                cardController.setFields(m, card, MetadataSettingsCardController.metadataStatus.MOD_REQ);
+                cardController.setFields(m, card, MetadataSettingsCardController.metadataStatus.MOD_REQ, getAppState().getConfigManager());
                 card.getProperties().put("controller", cardController);
                 metadata_table.getChildren().add(card);
             }
@@ -120,7 +119,6 @@ public class MetadataSettingsController extends ControllerGUI {
     private void loadTableHeader() {
         try {
             metadata_table.getChildren().add(new FXMLLoader(getClass().getResource("/ui/metadata-settings/metadata-settings-header.fxml")).load());
-            hasHeader = true;
         } catch (Exception e) {
             e.printStackTrace();
         }

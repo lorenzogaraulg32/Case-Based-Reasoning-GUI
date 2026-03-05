@@ -5,6 +5,10 @@ import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.loader.MetadataLoaderJson;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
+import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import com.google.gson.Gson;
 
 import java.io.File;
@@ -14,6 +18,10 @@ import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 public class ConfigManager {
+
+
+    private Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
+    private Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
 
     private File fileCSV;
 
@@ -35,6 +43,7 @@ public class ConfigManager {
     /*
      *  Salvataggio Files
      */
+
     public void modCurrentFile(List<MetadataProprieta> list, Navigator nav) {
         try {
             //modifico entrambi i files
@@ -80,7 +89,6 @@ public class ConfigManager {
         }
     }
 
-
     /**
      * @return Metadati formato json
      */
@@ -94,39 +102,46 @@ public class ConfigManager {
     }
 
 
-    /**
-     * todo: MODIFICARE COMPLETAMENTE QUESTO METODO
-     *
-     * @throws IOException
+    /*
+     * Check campi della config
      */
-    public void checkWorkingConfigFile() throws IOException {
 
-        // Recupero la config nonostante eventuali errori/warning
-        MetadataLoaderJson metaLoader = new MetadataLoaderJson(this.workingFileConfig);
-        Hashtable<String, Metadata> config = metaLoader.getConfigUnsafe();
+    /**
+     * Verifica se tipo e funzione di distanza sono compatibili.
+     *
+     * @param tipo     tipo del metadato
+     * @param distFunc funzione di distanza
+     * @return {@code true} se compatibili, {@code false} altrimenti
+     */
+    public boolean isDistanceCompatible(String tipo, String distFunc) {
+        if (tipo == null || distFunc == null) return false;
+        //se default è per forza compatibile
+        if ("default".equalsIgnoreCase(distFunc)) return true;
 
-        // recupero header del csv
-        CaseLoaderCSV csvLoader = new CaseLoaderCSV(getFileCSV());
-        ArrayList<ArrayList<String>> data = csvLoader.readHeaderANDFirstLineData();
-        ArrayList<String> header = data.get(0); // prima riga = header
+        //recupero la classe che rappresenta tipo e funzione di distanza correnti
+        Class<?> tipoClass = tipiConsentiti.get(tipo);
+        Class<?> distanceClass = distanceConsentiti.get(distFunc);
+        if (tipoClass == null || distanceClass == null) return false;
 
-        //calcolo le colonne del CSV file
-        Set<String> csvCols = new LinkedHashSet<>(header);
-        Set<String> configKeys = new LinkedHashSet<>(config.keySet());
+        //recupero le annotazioni della classe
+        CommonName tipoAnnotation = tipoClass.getAnnotation(CommonName.class);
+        SupportedFeature supportedTypes = distanceClass.getAnnotation(SupportedFeature.class);
 
-        Set<String> missing = new LinkedHashSet<>(csvCols);
-        missing.removeAll(configKeys);
+        if (tipoAnnotation == null || supportedTypes == null) return false;
 
-        Set<String> extra = new LinkedHashSet<>(configKeys);
-        extra.removeAll(csvCols);
-
-        if (!missing.isEmpty() || !extra.isEmpty()) {
-            dataPackEnabled = false;
-            return;
+        //controllo se nei tipi supportati dalla funzione c'è il tipo selezionato
+        String metaName = tipoAnnotation.name();
+        for (String s : supportedTypes.value()) {
+            if (metaName.equalsIgnoreCase(s)) return true;
         }
-
-        dataPackEnabled = true;
+        return false;
     }
+
+
+
+    /*
+    * Getter e setter
+     */
 
     public File getFileCSV() {
         return fileCSV;
@@ -167,4 +182,15 @@ public class ConfigManager {
     public void setDefaultGenerated(boolean defaultGenerated) {
         isDefaultGenerated = defaultGenerated;
     }
+
+    public Map<String, Class<?>> getTipiConsentiti() {
+        return tipiConsentiti;
+    }
+
+
+    public Map<String, Class<?>> getDistanceConsentiti() {
+        return distanceConsentiti;
+    }
+
+
 }

@@ -33,7 +33,7 @@ public class Navigator {
     // Cache delle view
     private final Map<String, CachedView> cache = new HashMap<>();
 
-    final int WIDTH = 1110;
+    final int WIDTH = 1250;
     final int HEIGHT = 900;
 
 

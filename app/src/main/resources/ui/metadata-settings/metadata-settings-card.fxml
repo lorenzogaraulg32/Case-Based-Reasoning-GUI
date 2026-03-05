@@ -12,7 +12,13 @@
 
 
     <HBox alignment="CENTER" minWidth="168" prefWidth="168" HBox.hgrow="ALWAYS">
+        <Button fx:id="autoIcon" focusTraversable="false" managed="false" styleClass="icon" visible="false" />
+        <Button fx:id="missingCsvIcon" focusTraversable="false" managed="false" styleClass="icon" visible="false" />
         <Label fx:id="nome_label" alignment="CENTER" contentDisplay="CENTER" maxWidth="Infinity" text="Nome" />
+      <padding>
+         <Insets left="20.0" right="20.0" />
+      </padding>
+
     </HBox>
 
     <Separator orientation="VERTICAL" />
@@ -25,9 +31,10 @@
 
     <HBox alignment="CENTER" minWidth="168" prefWidth="168" HBox.hgrow="ALWAYS">
         <CheckBox fx:id="opzionale_box" text="Opzionale">
-         <HBox.margin>
-            <Insets left="10.0" />
-         </HBox.margin></CheckBox>
+            <HBox.margin>
+                <Insets left="10.0" />
+            </HBox.margin>
+        </CheckBox>
     </HBox>
 
     <Separator orientation="VERTICAL" />
@@ -35,18 +42,19 @@
     <HBox fx:id="range_hBox" alignment="CENTER" maxWidth="Infinity" minWidth="168" prefWidth="168" spacing="5.0" HBox.hgrow="ALWAYS">
         <Label fx:id="range_label" text="Range" />
         <Button fx:id="edit_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#editRange" styleClass="edit-button" />
-      <padding>
-         <Insets left="5.0" right="5.0" />
-      </padding>
+        <padding>
+            <Insets left="5.0" right="5.0" />
+        </padding>
     </HBox>
 
     <Separator orientation="VERTICAL" />
 
     <HBox alignment="CENTER" minWidth="168" prefWidth="168" HBox.hgrow="ALWAYS">
         <CheckBox fx:id="strong_range_box" text="StrongRange">
-         <HBox.margin>
-            <Insets left="10.0" />
-         </HBox.margin></CheckBox>
+            <HBox.margin>
+                <Insets left="10.0" />
+            </HBox.margin>
+        </CheckBox>
     </HBox>
 
     <Separator orientation="VERTICAL" />

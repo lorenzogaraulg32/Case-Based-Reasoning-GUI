@@ -1,9 +1,7 @@
 package cbr_multi.gui.metadata_settings;
 
 import cbr_multi.gui.appState.ConfigManager;
-import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
-import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -11,13 +9,16 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
 
 public class MetadataSettingsCardController {
 
     //enum per lo stato di un metadata proprietà
     public enum metadataStatus {
-        OK, NON_IN_CSV, MOD_REQ
+        MISSING, AUTO_GENERATED, MOD_REQ
     }
 
 
@@ -27,10 +28,13 @@ public class MetadataSettingsCardController {
     //dati necessari
     private MetadataProprieta metadataProprieta;
     private Node card;
-    private metadataStatus status;
+    private ArrayList<metadataStatus> status;
+    private String oldRange = null;
 
     //campi grafici
     public Label nome_label;
+    public Button autoIcon;
+    public Button missingCsvIcon;
     public ChoiceBox<String> tipo_box;
     public CheckBox opzionale_box;
     public HBox range_hBox;
@@ -48,7 +52,7 @@ public class MetadataSettingsCardController {
      * @param card              nodo grafico della card
      * @param status            stato iniziale del metadato (vedi enum {@link metadataStatus})
      */
-    public void setFields(MetadataProprieta metadataProprieta, Node card, metadataStatus status, ConfigManager configManager) {
+    public void setFields(MetadataProprieta metadataProprieta, Node card, ArrayList<metadataStatus> status, ConfigManager configManager) {
         //imposto variabili
         this.card = card;
         this.status = status;
@@ -83,6 +87,7 @@ public class MetadataSettingsCardController {
             //imposto valore di default per il range
             this.range_label.setText("unset");
             range_label.setTooltip(null);
+            status.add(MOD_REQ);
         } else {
             this.range_label.setText(metadataProprieta.range);
             range_label.setTooltip(new Tooltip(metadataProprieta.range));
@@ -92,7 +97,7 @@ public class MetadataSettingsCardController {
         refreshDistanceChoicesForType(metadataProprieta.tipo);
 
         listenersSetUp();
-        updateStatus();
+        statusVisualizer();
     }
 
     /**
@@ -104,6 +109,17 @@ public class MetadataSettingsCardController {
             if (newValue == null) return;
             metadataProprieta.tipo = newValue.toString();
             refreshDistanceChoicesForType(metadataProprieta.tipo);
+            String err = configManager.isRangeCompatible(metadataProprieta.tipo, metadataProprieta.range);
+            if (err != null) {
+                saveOldRange();
+                metadataProprieta.range = null;
+                range_label.setText("unset");
+                range_label.setTooltip(null);
+                if (!status.contains(MOD_REQ)) status.add(MOD_REQ);
+            } else {
+                status.remove(MOD_REQ);
+            }
+            statusVisualizer();
         });
         dist_func_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
@@ -139,15 +155,25 @@ public class MetadataSettingsCardController {
         Label oldLabel = new Label("Valore precedente:");
         TextArea oldValueArea;
         if (metadataProprieta.range == null || metadataProprieta.range.isBlank()) {
-            oldValueArea = new TextArea("unset");
+            if (oldRange == null) {
+                oldValueArea = new TextArea("unset");
+            } else {
+                oldValueArea = new TextArea(oldRange);
+            }
         } else {
             oldValueArea = new TextArea(oldValue);
         }
-
-
         oldValueArea.setEditable(false);
         oldValueArea.setWrapText(true);
         oldValueArea.setPrefRowCount(3);
+
+
+        //testo di warning per notifica errori range
+        Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: red;");
+        errorLabel.setWrapText(true);
+        errorLabel.setVisible(false);
+
 
         //display textfield nuvo valore
         Label newLabel = new Label("Nuovo valore:");
@@ -161,13 +187,31 @@ public class MetadataSettingsCardController {
                 oldLabel,
                 oldValueArea,
                 newLabel,
-                newField
+                newField,
+                errorLabel
         );
         dialog.getDialogPane().setContent(layout);
 
         //disabilito salva se il campo è vuoto o se composto da soli spazi
         Node saveNode = dialog.getDialogPane().lookupButton(saveBtn);
-        saveNode.disableProperty().bind(Bindings.createBooleanBinding(() -> newField.getText() == null || newField.getText().trim().isEmpty(), newField.textProperty()));
+
+        //validazione live (non chiude il dialog)
+        Runnable validate = () -> {
+            String err = configManager.isRangeCompatible(metadataProprieta.tipo, newField.getText());
+            if (err == null || err.isEmpty()) {
+                saveNode.setDisable(false);
+                errorLabel.setVisible(false);
+                errorLabel.setText("");
+            } else {
+                saveNode.setDisable(true);
+                errorLabel.setVisible(true);
+                errorLabel.setText(err);
+            }
+        };
+
+        // valida subito e ad ogni modifica
+        validate.run();
+        newField.textProperty().addListener((obs, oldV, newV) -> validate.run());
 
         //gestione bottone salva
         dialog.setResultConverter(button -> {
@@ -182,7 +226,16 @@ public class MetadataSettingsCardController {
             metadataProprieta.range = newValue;
             range_label.setText(newValue);
             range_label.setTooltip(new Tooltip(newValue));
+            status.remove(MOD_REQ);
+            oldRange = null;
+            statusVisualizer();
         });
+    }
+
+    private void saveOldRange() {
+        if (!(metadataProprieta.range == null || metadataProprieta.range.isBlank())) {
+            oldRange = metadataProprieta.range;
+        }
     }
 
     /**
@@ -206,34 +259,51 @@ public class MetadataSettingsCardController {
         }
     }
 
-    //todo: aggiungere messaggi per validazione, probabilmente richiede modifiche al range, il tipo è da togliere
-    public void updateStatus() {
-        this.stato_label.setStyle("-fx-font-size: 12px");
-        if (!(this.status == metadataStatus.NON_IN_CSV)) {
-            if (Metadata.isSupported(this.metadataProprieta.tipo)) {
-                this.status = metadataStatus.OK;
-                this.stato_label.setText("Valido");
-            } else {
-                this.status = metadataStatus.MOD_REQ;
-                this.stato_label.setText("Tipo Invalido");
-            }
-        } else {
-            this.stato_label.setText("Non presente nel CSV,\nverra' ignorato!");
-            this.stato_label.setStyle("-fx-font-size: 11px");
-
-        }
-        statusVisualizer();
-    }
-
 
     public void statusVisualizer() {
+        resetIcons();
         if (!card.getStyleClass().contains("meta")) card.getStyleClass().add("meta");
-        card.getStyleClass().removeAll("ok", "mod-req", "no-csv");
-        switch (status) {
-            case OK -> card.getStyleClass().add("ok");
-            case NON_IN_CSV -> card.getStyleClass().add("no-csv");
-            case MOD_REQ -> card.getStyleClass().add("mod-req");
+        card.getStyleClass().removeAll("ok", "mod-req");
+        if (status.contains(MISSING)) showMissingCsvIcon();
+        if (status.contains(AUTO_GENERATED)) showAutoIcon();
+        if (status.contains(MOD_REQ)) {
+            card.getStyleClass().add("mod-req");
+            stato_label.setText("Controllare la validita' del range!");
+            stato_label.setTooltip(new Tooltip("Controllare la validita' del range!"));
+        } else {
+            card.getStyleClass().add("ok");
+            stato_label.setText("Valido");
         }
+    }
+
+    private void resetIcons() {
+        autoIcon.setVisible(false);
+        autoIcon.setManaged(false);
+        autoIcon.setGraphic(null);
+        autoIcon.setTooltip(null);
+
+        missingCsvIcon.setVisible(false);
+        missingCsvIcon.setManaged(false);
+        missingCsvIcon.setGraphic(null);
+        missingCsvIcon.setTooltip(null);
+    }
+
+    private void showAutoIcon() {
+        autoIcon.setVisible(true);
+        autoIcon.setManaged(true);
+        FontIcon ico = new FontIcon("fas-plus-circle");
+        ico.setIconSize(14);
+        autoIcon.setGraphic(ico);
+        autoIcon.setTooltip(new Tooltip("Aggiunto automaticamente dal CSV (mancava nel config)."));
+    }
+
+    private void showMissingCsvIcon() {
+        missingCsvIcon.setVisible(true);
+        missingCsvIcon.setManaged(true);
+        FontIcon ico = new FontIcon("fas-exclamation-triangle");
+        ico.setIconSize(14);
+        missingCsvIcon.setGraphic(ico);
+        missingCsvIcon.setTooltip(new Tooltip("Non presente nel CSV: verrà ignorato."));
     }
 
 
@@ -242,10 +312,6 @@ public class MetadataSettingsCardController {
      */
     public MetadataProprieta getMetadataProprieta() {
         return metadataProprieta;
-    }
-
-    public metadataStatus getStatus() {
-        return status;
     }
 
 

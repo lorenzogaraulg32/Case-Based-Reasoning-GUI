@@ -31,14 +31,24 @@
     -fx-background-color: #FF7074;
 }
 
-.meta.no-csv {
-    -fx-background-color: #FFDBBB;
-}
 
 .edit-button {
     -fx-background-color: transparent;
+
     -fx-padding: 2 6 2 6;
     -fx-cursor: hand;
 }
 
+.edit-button .ikonli-font-icon {
+    -fx-icon-color: white;
+}
+
+.icon {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.icon .ikonli-font-icon {
+    -fx-icon-color: yellow;
+}
 

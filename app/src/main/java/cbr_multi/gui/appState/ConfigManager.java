@@ -1,10 +1,7 @@
 package cbr_multi.gui.appState;
 
 import cbr_multi.gui.cambio_scene.Navigator;
-import cbrlib.caso.loader.CaseLoaderCSV;
-import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
-import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -12,10 +9,12 @@ import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import com.google.gson.Gson;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 
 public class ConfigManager {
 
@@ -137,10 +136,65 @@ public class ConfigManager {
         return false;
     }
 
+    /**
+     * Validazione del range di un metadato
+     *
+     * @param tipo  tipo del metadato
+     * @param range range del metadato
+     * @return {@code null} se compatibili, messaggio di errore altirmenti
+     */
+    public String isRangeCompatible(String tipo, String range) {
+        // dovrebbe essere impossibile questo caso, messo solo per sicurezza
+        if (tipo == null) return "Tipo non selezionato";
+
+        if (range == null || range.isBlank() || range.equals("unset")) return "Range non impostato";
+
+        // recupero i valori del range
+        String[] raw = range.split(";");
+        List<String> parts = new ArrayList<>();
+        for (String p : raw) {
+            String t = p.trim();
+            if (t.isEmpty()) return "Range non valido: valori vuoti (es. 'a;;b' o ';a').";
+            parts.add(t);
+        }
+
+        String t = tipo.trim().toLowerCase();
+
+        switch (t) {
+            case "numero" -> {
+                //atteso min;max
+                if (parts.size() <= 2) return "Formato richiesto : min;max";
+                Double min = parseDouble(parts.get(0));
+                Double max = parseDouble(parts.get(1));
+                if (min == null || max == null) return "Formato richiesto : min;max, con due numeri (es. '0;100')";
+                if (min > max) return "Formato richiesto : min;max, il minimo non può superare il massimo";
+                return null;
+            }
+            case "stringa", "composito" -> {
+                //atteso val1;val2;val3;...
+                if (parts.size() < 1) return "Formato richiesto : val1;val2;val3, è necessario almeno un valore";
+                if (new HashSet<>(parts).size() != parts.size())
+                    return "Formato richiesto : val1;val2;val3, senza duplicati";
+                return null;
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    //utility per il check del range
+    private Double parseDouble(String s) {
+        try {
+            return Double.parseDouble(s.replace(",", "."));
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
 
     /*
-    * Getter e setter
+     * Getter e setter
      */
 
     public File getFileCSV() {

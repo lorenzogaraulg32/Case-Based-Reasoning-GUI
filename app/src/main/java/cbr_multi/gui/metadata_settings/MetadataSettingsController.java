@@ -18,6 +18,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus;
+import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
+
 public class MetadataSettingsController extends ControllerGUI {
 
     public VBox metadata_table;
@@ -80,13 +83,12 @@ public class MetadataSettingsController extends ControllerGUI {
                 HBox card = fxmlLoader.load();
                 HBox.setHgrow(card, Priority.ALWAYS);
                 card.setMaxWidth(Double.MAX_VALUE);
-                MetadataSettingsCardController.metadataStatus status;
+                ArrayList<metadataStatus> status = new ArrayList<>();
 
                 if (csvHeader.contains(m.nome)) {
-                    status = MetadataSettingsCardController.metadataStatus.OK;
                     csvHeader.remove(m.nome);
                 } else {
-                    status = MetadataSettingsCardController.metadataStatus.NON_IN_CSV;
+                    status.add(MISSING);
                 }
 
                 //creazione card
@@ -99,6 +101,8 @@ public class MetadataSettingsController extends ControllerGUI {
             }
             for (int i = 0; i < csvHeader.size(); i++) {
                 //devo generare la colonna di default in base all'header
+                ArrayList<metadataStatus> status = new ArrayList<>();
+                status.add(AUTO_GENERATED);
                 MetadataProprieta m = MetadataProprieta.defaults();
                 m.nome = csvHeader.get(i);
                 FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/metadata-settings/metadata-settings-card.fxml"));
@@ -106,13 +110,13 @@ public class MetadataSettingsController extends ControllerGUI {
                 HBox.setHgrow(card, Priority.ALWAYS);
                 card.setMaxWidth(Double.MAX_VALUE);
                 MetadataSettingsCardController cardController = fxmlLoader.getController();
-                cardController.setFields(m, card, MetadataSettingsCardController.metadataStatus.MOD_REQ, getAppState().getConfigManager());
+                cardController.setFields(m, card, status, getAppState().getConfigManager());
                 card.getProperties().put("controller", cardController);
                 metadata_table.getChildren().add(card);
             }
 
         } catch (Exception e) {
-            System.out.println("File di configurazione assenti!");
+            e.printStackTrace();
         }
     }
 

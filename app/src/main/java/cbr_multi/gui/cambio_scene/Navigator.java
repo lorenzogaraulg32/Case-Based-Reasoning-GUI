@@ -8,6 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 
@@ -46,7 +47,7 @@ public class Navigator {
     }
 
     /**
-    * Elimina il file di lavoro temporaneo all'uscita dal programma
+     * Elimina il file di lavoro temporaneo all'uscita dal programma
      */
     private void cleanupConfigFilesOnExit() {
         try {
@@ -129,15 +130,7 @@ public class Navigator {
         }
     }
 
-    public void infoAlert(String title, String header, String body) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(title);
-        alert.setHeaderText(header);
-        alert.setContentText(body);
-        alert.getButtonTypes().setAll(ButtonType.OK);
-        alert.getDialogPane().lookupButton(ButtonType.OK).requestFocus();
-        alert.showAndWait();
-    }
+
 
 
     public void showFiles() {

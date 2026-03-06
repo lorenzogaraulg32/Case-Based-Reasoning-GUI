@@ -1,7 +1,6 @@
 package cbr_multi.gui.appState;
 
 import cbr_multi.gui.cambio_scene.Navigator;
-import cbr_multi.gui.files.FilesUploadController;
 import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.loader.MetadataLoaderJson;
@@ -12,7 +11,6 @@ import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import com.google.gson.Gson;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -21,6 +19,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
+import static cbr_multi.gui.cambio_scene.AlertCollection.infoAlert;
+import static cbr_multi.gui.cambio_scene.AlertCollection.warningOverride;
+
+/**
+ * Si occupa di gestire la validazione ed il salvataggio dei files
+ */
 public class ConfigManager {
 
 
@@ -35,29 +39,25 @@ public class ConfigManager {
     private boolean isDefaultGenerated = false;
     private boolean dataPackEnabled = false;
 
-    /* todo: questa classe si occupa di gestire il file di configurazione e di generare il datapack.
-     *
-     *
-     */
+
     public ConfigManager() {
 
     }
 
 
-    /*
-     *  Salvataggio Files
-     */
+    /*---------------------------------/
+             SALVATAGGIO FILES
+    /---------------------------------*/
 
-    public void modCurrentFile(List<MetadataProprieta> list, Navigator nav) {
+    public void modCurrentFile(List<MetadataProprieta> list) {
         try {
-            //modifico entrambi i files
             if (uploadedFileConfig == null) return;
             if (workingFileConfig == null) return;
 
             List<String> payload = serializeToJson(list);
             Files.write(workingFileConfig.toPath(), payload);
             Files.write(uploadedFileConfig.toPath(), payload);
-            nav.infoAlert("Salvataggio Completato!", "Il file e' stato aggiornato", "Percorso:" + uploadedFileConfig.getAbsolutePath());
+            infoAlert("Salvataggio Completato!", "Il file e' stato aggiornato", "Percorso:" + uploadedFileConfig.getAbsolutePath());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -87,31 +87,21 @@ public class ConfigManager {
             workingFileConfig = new File(target.getParent(), "config_working.json");
             Files.copy(target.toPath(), workingFileConfig.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-            nav.infoAlert("Salvataggio Completato!", "Il file e' stato salvato", "Percorso:" + target.getAbsolutePath());
+            infoAlert("Salvataggio Completato!", "Il file e' stato salvato", "Percorso:" + target.getAbsolutePath());
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    /**
-     * @return Metadati formato json
-     */
-    private List<String> serializeToJson(List<MetadataProprieta> list) {
-        Gson gson = new Gson();
-        List<String> lines = new ArrayList<>(list.size());
-        for (MetadataProprieta m : list) {
-            lines.add(gson.toJson(m));
-        }
-        return lines;
-    }
 
 
-    /*
-     * Check campi della config
-     */
+
+    /*---------------------------------/
+            VALIDAZIONE METADATI
+    /---------------------------------*/
 
     /**
-     * Verifica se tipo e funzione di distanza sono compatibili.
+     * Validazione compatibilità tipo - funzione di distanza
      *
      * @param tipo     tipo del metadato
      * @param distFunc funzione di distanza
@@ -191,14 +181,7 @@ public class ConfigManager {
         }
     }
 
-    //utility per il check del range
-    private Double parseDouble(String s) {
-        try {
-            return Double.parseDouble(s.replace(",", "."));
-        } catch (Exception e) {
-            return null;
-        }
-    }
+
 
 
     /*---------------------------------/
@@ -243,21 +226,39 @@ public class ConfigManager {
         return file != null && file.exists() && file.length() > 0;
     }
 
-    public boolean canLoadNewCsv(File newFile, FilesUploadController filesUploadController) throws IOException {
+    public boolean canLoadNewCsv(File newFile) throws IOException {
 
         if (fileCSV == null) return true;
         if (Files.mismatch(fileCSV.toPath(), newFile.toPath()) == -1) {
             return false;
         }
-        return filesUploadController.warningOverride();
+        return warningOverride();
     }
 
-    public boolean canOverrideConfig(FilesUploadController filesUploadController) {
+    public boolean canOverrideConfig() {
         if (uploadedFileConfig != null || isDefaultGenerated()) {
-            return filesUploadController.warningOverride();
+            return warningOverride();
         }
         return true;
     }
+
+    private Double parseDouble(String s) {
+        try {
+            return Double.parseDouble(s.replace(",", "."));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private List<String> serializeToJson(List<MetadataProprieta> list) {
+        Gson gson = new Gson();
+        List<String> lines = new ArrayList<>(list.size());
+        for (MetadataProprieta m : list) {
+            lines.add(gson.toJson(m));
+        }
+        return lines;
+    }
+
 
     /*---------------------------------/
              Getter e setter

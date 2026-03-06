@@ -6,13 +6,17 @@ import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.metadata_settings.MetadataSettingsController;
 import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoaderJson;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
+
+import static cbr_multi.gui.cambio_scene.AlertCollection.invalidFile;
 
 public class FilesUploadController extends ControllerGUI {
 
@@ -52,7 +56,7 @@ public class FilesUploadController extends ControllerGUI {
         if (!configManager.isUsableFile(file)) return;
 
         try {
-            if (!configManager.canLoadNewCsv(file, this)) return;
+            if (!configManager.canLoadNewCsv(file)) return;
 
             //Mini validazione del csv, se CSV non valido: ECCEZIONE
             //Todo: DOMANDA:  questa validazione in realtà mi sembra inutile dati i test con i vari csv, forse si può rimuovere
@@ -78,7 +82,7 @@ public class FilesUploadController extends ControllerGUI {
         ConfigManager configManager = getAppState().getConfigManager();
 
         if (configManager.getFileCSV() == null) return;
-        if (!configManager.canOverrideConfig(this)) return;
+        if (!configManager.canOverrideConfig()) return;
 
         File file = fileSelector("json");
         if (!configManager.isUsableFile(file)) return;
@@ -103,12 +107,12 @@ public class FilesUploadController extends ControllerGUI {
      * Generazione File di configurazione di default
      * Se era presente un file precedente viene tolto dalla memoria.
      */
-    public void onDefaultClicked(MouseEvent mouseEvent) throws IOException {
+    public void onDefaultClicked() throws IOException {
 
         ConfigManager configManager = getAppState().getConfigManager();
 
         if (configManager.getFileCSV() == null) return;
-        if (!configManager.canOverrideConfig(this)) return;
+        if (!configManager.canOverrideConfig()) return;
 
         try {
             configManager.clearConfigState();
@@ -189,7 +193,6 @@ public class FilesUploadController extends ControllerGUI {
      */
     public void updateLabelsAndBtn() {
         ConfigManager configManager = getAppState().getConfigManager();
-
         updateCsvSection(configManager);
         updateConfigSection(configManager);
         updateDatapackSection(configManager);
@@ -258,33 +261,6 @@ public class FilesUploadController extends ControllerGUI {
             MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
             metadataSettingsController.loadMetadataIntoCards();
         }
-    }
-
-
-
-
-
-    /*---------------------------------/
-                   ALERT
-    /---------------------------------*/
-
-    public boolean warningOverride() {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Nuovo file");
-        alert.setHeaderText("Stai perdendo le modifiche");
-        alert.setContentText("Il nuovo file resettera' le modifiche alla configurazione attuale, vuoi continuare?");
-        ButtonType continua = new ButtonType("Continua");
-        ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
-        alert.getButtonTypes().setAll(continua, annulla);
-        alert.getDialogPane().lookupButton(annulla).requestFocus();
-        return alert.showAndWait().orElse(annulla) == continua;
-    }
-
-    private void invalidFile() {
-        Alert notification = new Alert(Alert.AlertType.INFORMATION);
-        notification.setTitle("Errore");
-        notification.setHeaderText("Il file selezionato non è compatibile, sceglierne un altro");
-        notification.showAndWait();
     }
 
 

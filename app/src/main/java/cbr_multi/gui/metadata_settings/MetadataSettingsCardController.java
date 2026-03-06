@@ -303,7 +303,7 @@ public class MetadataSettingsCardController {
         FontIcon ico = new FontIcon("fas-exclamation-triangle");
         ico.setIconSize(14);
         missingCsvIcon.setGraphic(ico);
-        missingCsvIcon.setTooltip(new Tooltip("Non presente nel CSV: verrà ignorato."));
+        missingCsvIcon.setTooltip(new Tooltip("Non presente nel CSV: verra' ignorato."));
     }
 
 

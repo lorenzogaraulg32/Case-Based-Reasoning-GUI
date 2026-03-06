@@ -1,7 +1,10 @@
 package cbr_multi.gui.appState;
 
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.files.FilesUploadController;
+import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.MetadataProprieta;
+import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -9,6 +12,8 @@ import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import com.google.gson.Gson;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -163,7 +168,7 @@ public class ConfigManager {
         switch (t) {
             case "numero" -> {
                 //atteso min;max
-                if (parts.size() <= 2) return "Formato richiesto : min;max";
+                if (parts.size() < 2) return "Formato richiesto : min;max, i valori devono essere numeri";
                 Double min = parseDouble(parts.get(0));
                 Double max = parseDouble(parts.get(1));
                 if (min == null || max == null) return "Formato richiesto : min;max, con due numeri (es. '0;100')";
@@ -172,9 +177,12 @@ public class ConfigManager {
             }
             case "stringa", "composito" -> {
                 //atteso val1;val2;val3;...
-                if (parts.size() < 1) return "Formato richiesto : val1;val2;val3, è necessario almeno un valore";
+                if (parts.size() < 2) return "Formato richiesto : val1;val2;val3, sono necessari almeno due valori";
                 if (new HashSet<>(parts).size() != parts.size())
                     return "Formato richiesto : val1;val2;val3, senza duplicati";
+                for (String p : parts) {
+                    if (p.isBlank()) return "Formato richiesto : val1;val2;val3, non sono ammessi campi vuoti";
+                }
                 return null;
             }
             default -> {
@@ -193,9 +201,67 @@ public class ConfigManager {
     }
 
 
-    /*
-     * Getter e setter
-     */
+    /*---------------------------------/
+                 UTILITY
+    /---------------------------------*/
+
+    public void clearConfigState() throws IOException {
+        setUploadedFileConfig(null);
+        deleteWorkingFile();
+        setDefaultGenerated(false);
+        setDataPackEnabled(false);
+    }
+
+    public void deleteWorkingFile() throws IOException {
+        if (getWorkingFileConfig() != null) {
+            Files.deleteIfExists(getWorkingFileConfig().toPath());
+        }
+        setWorkingFileConfig(null);
+    }
+
+    public void generateWorkingFile(File file) throws IOException {
+        File workingFile = new File(file.getParent(), "config_working.json");
+        Files.copy(file.toPath(), workingFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        setWorkingFileConfig(workingFile);
+    }
+
+    public File generateDefaultConfig() throws IOException {
+        //Generazione del file di default
+        CaseLoaderCSV csvLoader = new CaseLoaderCSV(getFileCSV());
+        ArrayList<ArrayList<String>> first2Line = csvLoader.readHeaderANDFirstLineData();
+        MetadataLoaderJson metaLoader = new MetadataLoaderJson(null);
+        try {
+            metaLoader.checkHeader(first2Line);
+        } catch (IllegalArgumentException | IOException ignored) {
+            // è normale viene lanciata dopo la generazione del default
+        }
+
+        return new File("default.json");
+    }
+
+    public boolean isUsableFile(File file) {
+        return file != null && file.exists() && file.length() > 0;
+    }
+
+    public boolean canLoadNewCsv(File newFile, FilesUploadController filesUploadController) throws IOException {
+
+        if (fileCSV == null) return true;
+        if (Files.mismatch(fileCSV.toPath(), newFile.toPath()) == -1) {
+            return false;
+        }
+        return filesUploadController.warningOverride();
+    }
+
+    public boolean canOverrideConfig(FilesUploadController filesUploadController) {
+        if (uploadedFileConfig != null || isDefaultGenerated()) {
+            return filesUploadController.warningOverride();
+        }
+        return true;
+    }
+
+    /*---------------------------------/
+             Getter e setter
+    /---------------------------------*/
 
     public File getFileCSV() {
         return fileCSV;

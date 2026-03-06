@@ -19,7 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus;
-import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
+import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.AUTO_GENERATED;
+import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.MISSING;
 
 public class MetadataSettingsController extends ControllerGUI {
 
@@ -67,6 +68,9 @@ public class MetadataSettingsController extends ControllerGUI {
     public void loadMetadataIntoCards() {
         metadata_table.getChildren().clear();
         loadTableHeader();
+        if (getAppState().getConfigManager().getWorkingFileConfig() == null) {
+            return;
+        }
         Gson gson = new Gson();
         try {
             //header del csv
@@ -150,12 +154,12 @@ public class MetadataSettingsController extends ControllerGUI {
     /*
      *  Metodi grafici per aggiornare radiobox (max 1 selezionato per volta)
      */
-    public void onNewFileSelected(MouseEvent mouseEvent) {
+    public void onNewFileSelected() {
         new_file_radio.setSelected(true);
         mod_file_radio.setSelected(false);
     }
 
-    public void onModFileSelected(MouseEvent mouseEvent) {
+    public void onModFileSelected() {
         new_file_radio.setSelected(false);
         mod_file_radio.setSelected(true);
     }

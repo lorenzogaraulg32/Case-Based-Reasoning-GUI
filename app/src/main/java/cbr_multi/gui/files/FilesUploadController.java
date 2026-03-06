@@ -16,7 +16,7 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 
-import static cbr_multi.gui.cambio_scene.AlertCollection.invalidFile;
+import static cbr_multi.gui.cambio_scene.AlertCollection.*;
 
 public class FilesUploadController extends ControllerGUI {
 
@@ -105,7 +105,6 @@ public class FilesUploadController extends ControllerGUI {
 
     /**
      * Generazione File di configurazione di default
-     * Se era presente un file precedente viene tolto dalla memoria.
      */
     public void onDefaultClicked() throws IOException {
 

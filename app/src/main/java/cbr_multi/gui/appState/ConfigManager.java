@@ -63,7 +63,7 @@ public class ConfigManager {
         }
     }
 
-    public void saveOnNewFile(List<MetadataProprieta> list, Navigator nav) {
+    public boolean saveOnNewFile(List<MetadataProprieta> list, Navigator nav) {
         try {
             javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
             fc.setTitle("Salva configurazione metadati");
@@ -73,7 +73,7 @@ public class ConfigManager {
             fc.setInitialFileName("metadata_config.json");
 
             File target = fc.showSaveDialog(nav.getStage());
-            if (target == null) return; //annullamento
+            if (target == null) return false; //annullamento
 
             Files.write(target.toPath(), serializeToJson(list));
 
@@ -87,9 +87,16 @@ public class ConfigManager {
             workingFileConfig = new File(target.getParent(), "config_working.json");
             Files.copy(target.toPath(), workingFileConfig.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
+
+            if (isDefaultGenerated()) setDefaultGenerated(false);
+
+
             infoAlert("Salvataggio Completato!", "Il file e' stato salvato", "Percorso:" + target.getAbsolutePath());
+            return true;
         } catch (Exception e) {
             e.printStackTrace();
+            return false;
+
         }
     }
 

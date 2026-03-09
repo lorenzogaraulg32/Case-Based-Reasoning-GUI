@@ -41,7 +41,7 @@
 
     <HBox fx:id="range_hBox" alignment="CENTER" maxWidth="Infinity" minWidth="168" prefWidth="168" spacing="5.0" HBox.hgrow="ALWAYS">
         <Label fx:id="range_label" text="Range" />
-        <Button fx:id="edit_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#editRange" styleClass="edit-button" />
+        <Button fx:id="edit_range_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#editRange" styleClass="edit-button" />
         <padding>
             <Insets left="5.0" right="5.0" />
         </padding>

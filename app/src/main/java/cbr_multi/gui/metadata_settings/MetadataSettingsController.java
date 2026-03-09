@@ -45,6 +45,10 @@ public class MetadataSettingsController extends ControllerGUI {
         }
     }
 
+
+
+
+
     /*---------------------------------/
              GESTIONE EVENTI
     /---------------------------------*/
@@ -60,6 +64,10 @@ public class MetadataSettingsController extends ControllerGUI {
             infoAlert("Modalita' non selezionata", "selezionare una modalita' per procedere ", "");
         }
     }
+
+
+
+
 
     /*---------------------------------/
              GESTIONE TABELLA
@@ -131,11 +139,9 @@ public class MetadataSettingsController extends ControllerGUI {
 
 
 
-
     /*---------------------------------/
               UPDATE GRAFICI
     /---------------------------------*/
-
 
     private void noConfig() {
         mod_box.setDisable(true);
@@ -162,7 +168,6 @@ public class MetadataSettingsController extends ControllerGUI {
         new_file_radio.setSelected(false);
         mod_file_radio.setSelected(true);
     }
-
 
 
 

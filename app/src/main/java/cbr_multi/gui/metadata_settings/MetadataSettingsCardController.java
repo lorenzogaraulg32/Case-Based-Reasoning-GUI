@@ -14,6 +14,9 @@ import java.util.List;
 
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
 
+//TODO: REFRACTORING PESANTE SUI DUE METODI CHILOMETRICI
+
+
 public class MetadataSettingsCardController {
 
     //enum per lo stato di un metadata proprietà
@@ -39,11 +42,15 @@ public class MetadataSettingsCardController {
     public CheckBox opzionale_box;
     public HBox range_hBox;
     public Label range_label;
-    public Button edit_btn;
+    public Button edit_range_btn;
     public CheckBox strong_range_box;
     public ChoiceBox<String> dist_func_box;
     public Label stato_label;
 
+
+    /*---------------------------------/
+                  SET UP
+   /---------------------------------*/
 
     /**
      * Impostazione iniziale della card
@@ -53,38 +60,42 @@ public class MetadataSettingsCardController {
      * @param status            stato iniziale del metadato (vedi enum {@link metadataStatus})
      */
     public void setFields(MetadataProprieta metadataProprieta, Node card, ArrayList<metadataStatus> status, ConfigManager configManager) {
-        //imposto variabili
         this.card = card;
         this.status = status;
         this.metadataProprieta = metadataProprieta;
         this.configManager = configManager;
-        //nome
         this.nome_label.setText(metadataProprieta.nome);
-
-        //tipo
         this.tipo_box.getItems().setAll(configManager.getTipiConsentiti().keySet());
         tipo_box.getSelectionModel().select(metadataProprieta.tipo);
+        initStrongRange();
+        initOpzionale();
+        initRange();
+        refreshDistanceChoicesForType(metadataProprieta.tipo);
+        listenersSetUp();
+        statusVisualizer();
+    }
 
-        //opzionale
-        if (metadataProprieta.opzionale) {
-            this.opzionale_box.setSelected(true);
-        } else {
-            this.opzionale_box.setSelected(false);
-        }
-
-        //strongRange
+    private void initStrongRange() {
         if (metadataProprieta.strongRange) {
             this.strong_range_box.setSelected(true);
         } else {
             this.strong_range_box.setSelected(false);
         }
+    }
 
-        //range
+    private void initOpzionale() {
+        if (metadataProprieta.opzionale) {
+            this.opzionale_box.setSelected(true);
+        } else {
+            this.opzionale_box.setSelected(false);
+        }
+    }
+
+    private void initRange() {
         FontIcon pencil = new FontIcon("fas-pencil-alt");
         pencil.setIconSize(14);
-        edit_btn.setGraphic(pencil);
+        edit_range_btn.setGraphic(pencil);
         if (metadataProprieta.range == null || metadataProprieta.range.isBlank()) {
-            //imposto valore di default per il range
             this.range_label.setText("unset");
             range_label.setTooltip(null);
             status.add(MOD_REQ);
@@ -92,34 +103,145 @@ public class MetadataSettingsCardController {
             this.range_label.setText(metadataProprieta.range);
             range_label.setTooltip(new Tooltip(metadataProprieta.range));
         }
+    }
 
-        //distFunc
-        refreshDistanceChoicesForType(metadataProprieta.tipo);
 
-        listenersSetUp();
+
+
+    /*---------------------------------/
+               EDITING RANGE
+   /---------------------------------*/
+
+    /**
+     * Orchestratore per la modifica del range
+     */
+    public void editRange() {
+        String oldValue = metadataProprieta.range == null ? "" : metadataProprieta.range;
+        Dialog dialog = rangeDialogInit();
+
+        ButtonType saveBtn = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancBtn = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        dialog.getDialogPane().getButtonTypes().setAll(saveBtn, cancBtn);
+
+        TextArea oldValueArea = rangeOldValueArea(oldValue);
+
+        Label errorLabel = rangeErrLabel();
+
+        TextField newField = new TextField(oldValue);
+        newField.setPromptText("Valori separati da ';' (es: a;b;c)");
+
+        VBox layout = rangeLayoutBuilder(oldValueArea, newField, errorLabel);
+        dialog.getDialogPane().setContent(layout);
+
+        Node saveNode = dialog.getDialogPane().lookupButton(saveBtn);
+
+        rangeValidation(newField, errorLabel, saveNode);
+
+        dialog.setResultConverter(button -> {
+            if (button.equals(saveBtn)) {
+                return newField.getText().trim();
+            }
+            return null;
+        });
+
+        //aggiorno variabili al click
+        dialog.showAndWait().ifPresent(newValue -> {
+            rangeApplyMod(newValue.toString());
+        });
+    }
+
+    private Dialog rangeDialogInit() {
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Modifica range");
+        dialog.setHeaderText("Aggiorna il range del metadato");
+        return dialog;
+    }
+
+    private TextArea rangeOldValueArea(String oldValue) {
+        TextArea oldValueArea;
+        if (metadataProprieta.range == null || metadataProprieta.range.isBlank()) {
+            if (oldRange == null) {
+                oldValueArea = new TextArea("unset");
+            } else {
+                oldValueArea = new TextArea(oldRange);
+            }
+        } else {
+            oldValueArea = new TextArea(oldValue);
+        }
+        oldValueArea.setEditable(false);
+        oldValueArea.setWrapText(true);
+        oldValueArea.setPrefRowCount(3);
+        return oldValueArea;
+    }
+
+    private Label rangeErrLabel() {
+        Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: red;");
+        errorLabel.setWrapText(true);
+        errorLabel.setVisible(false);
+        return errorLabel;
+    }
+
+    private void rangeValidation(TextField newField, Label errorLabel, Node saveNode) {
+        //validazione live (non chiude il dialog)
+        Runnable validate = () -> {
+            String err = configManager.isRangeCompatible(metadataProprieta.tipo, newField.getText());
+            if (err == null || err.isEmpty()) {
+                saveNode.setDisable(false);
+                errorLabel.setVisible(false);
+                errorLabel.setText("");
+            } else {
+                saveNode.setDisable(true);
+                errorLabel.setVisible(true);
+                errorLabel.setText(err);
+            }
+        };
+
+        validate.run();
+        newField.textProperty().addListener((obs, oldV, newV) -> validate.run());
+
+    }
+
+    private VBox rangeLayoutBuilder(TextArea oldValueArea, TextField newField, Label errorLabel) {
+        Label oldLabel = new Label("Valore precedente:");
+        Label newLabel = new Label("Nuovo valore:");
+
+        VBox layout = new VBox(10);
+        layout.setPadding(new Insets(10));
+        layout.getChildren().addAll(
+                oldLabel,
+                oldValueArea,
+                newLabel,
+                newField,
+                errorLabel
+        );
+        return layout;
+    }
+
+    private void rangeApplyMod(String newValue) {
+        metadataProprieta.range = newValue;
+        range_label.setText(newValue);
+        range_label.setTooltip(new Tooltip(newValue));
+        status.remove(MOD_REQ);
+        oldRange = null;
         statusVisualizer();
     }
 
+
+
+
+    /*---------------------------------/
+                LISTENERS
+   /---------------------------------*/
+
     /**
-     * Si occupa di gestire i listenere dei vari choiceBox e selectionBox
+     * Gestisce i listenere dei vari choiceBox e selectionBox
      */
     private void listenersSetUp() {
         //il tipo selezionabile d
         tipo_box.valueProperty().addListener((obs, oldValue, newValue) -> {
-            if (newValue == null) return;
-            metadataProprieta.tipo = newValue.toString();
-            refreshDistanceChoicesForType(metadataProprieta.tipo);
-            String err = configManager.isRangeCompatible(metadataProprieta.tipo, metadataProprieta.range);
-            if (err != null) {
-                saveOldRange();
-                metadataProprieta.range = null;
-                range_label.setText("unset");
-                range_label.setTooltip(null);
-                if (!status.contains(MOD_REQ)) status.add(MOD_REQ);
-            } else {
-                status.remove(MOD_REQ);
-            }
-            statusVisualizer();
+            onTypeChanged(newValue);
         });
         dist_func_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
@@ -135,147 +257,34 @@ public class MetadataSettingsCardController {
     }
 
     /**
-     * Si occupa di mostrare la finestra di dialogo per la modifica del range, dato che potrebbe in alcuni casi eccedere
-     * la lunghezza minima della colonna della tabella
+     * Modifica i parametri range e funzione di distanza al cambio del tipo
+     *
+     * @param newValue Nuovo tipo selezionato
      */
-    public void editRange() {
-        String oldValue = metadataProprieta.range == null ? "" : metadataProprieta.range;
-
-        //setup dialog box
-        Dialog<String> dialog = new Dialog<>();
-        dialog.setTitle("Modifica range");
-        dialog.setHeaderText("Aggiorna il range del metadato");
-
-        //bottoni del dialog box
-        ButtonType saveBtn = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancBtn = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
-        dialog.getDialogPane().getButtonTypes().setAll(saveBtn, cancBtn);
-
-        //display vecchio valore
-        Label oldLabel = new Label("Valore precedente:");
-        TextArea oldValueArea;
-        if (metadataProprieta.range == null || metadataProprieta.range.isBlank()) {
-            if (oldRange == null) {
-                oldValueArea = new TextArea("unset");
-            } else {
-                oldValueArea = new TextArea(oldRange);
-            }
+    private void onTypeChanged(String newValue) {
+        if (newValue == null) return;
+        metadataProprieta.tipo = newValue.toString();
+        refreshDistanceChoicesForType(metadataProprieta.tipo);
+        String err = configManager.isRangeCompatible(metadataProprieta.tipo, metadataProprieta.range);
+        if (err != null) {
+            saveOldRange();
+            metadataProprieta.range = null;
+            range_label.setText("unset");
+            range_label.setTooltip(null);
+            if (!status.contains(MOD_REQ)) status.add(MOD_REQ);
         } else {
-            oldValueArea = new TextArea(oldValue);
+            if (status.contains(MOD_REQ)) status.remove(MOD_REQ);
         }
-        oldValueArea.setEditable(false);
-        oldValueArea.setWrapText(true);
-        oldValueArea.setPrefRowCount(3);
-
-
-        //testo di warning per notifica errori range
-        Label errorLabel = new Label();
-        errorLabel.setStyle("-fx-text-fill: red;");
-        errorLabel.setWrapText(true);
-        errorLabel.setVisible(false);
-
-
-        //display textfield nuvo valore
-        Label newLabel = new Label("Nuovo valore:");
-        TextField newField = new TextField(oldValue);
-        newField.setPromptText("Valori separati da ';' (es: a;b;c)");
-
-        //creazione del layout
-        VBox layout = new VBox(10);
-        layout.setPadding(new Insets(10));
-        layout.getChildren().addAll(
-                oldLabel,
-                oldValueArea,
-                newLabel,
-                newField,
-                errorLabel
-        );
-        dialog.getDialogPane().setContent(layout);
-
-        //disabilito salva se il campo è vuoto o se composto da soli spazi
-        Node saveNode = dialog.getDialogPane().lookupButton(saveBtn);
-
-        //validazione live (non chiude il dialog)
-        Runnable validate = () -> {
-            String err = configManager.isRangeCompatible(metadataProprieta.tipo, newField.getText());
-            if (err == null || err.isEmpty()) {
-                saveNode.setDisable(false);
-                errorLabel.setVisible(false);
-                errorLabel.setText("");
-            } else {
-                saveNode.setDisable(true);
-                errorLabel.setVisible(true);
-                errorLabel.setText(err);
-            }
-        };
-
-        // valida subito e ad ogni modifica
-        validate.run();
-        newField.textProperty().addListener((obs, oldV, newV) -> validate.run());
-
-        //gestione bottone salva
-        dialog.setResultConverter(button -> {
-            if (button.equals(saveBtn)) {
-                return newField.getText().trim();
-            }
-            return null;
-        });
-
-        //aggiorno variabili al click
-        dialog.showAndWait().ifPresent(newValue -> {
-            metadataProprieta.range = newValue;
-            range_label.setText(newValue);
-            range_label.setTooltip(new Tooltip(newValue));
-            status.remove(MOD_REQ);
-            oldRange = null;
-            statusVisualizer();
-        });
-    }
-
-    private void saveOldRange() {
-        if (!(metadataProprieta.range == null || metadataProprieta.range.isBlank())) {
-            oldRange = metadataProprieta.range;
-        }
-    }
-
-    /**
-     * Si occupa di aggiornare il choice box della funzione di distanza in base al tipo selezionato
-     * NOTA: Il contrario non accade mai!
-     */
-    private void refreshDistanceChoicesForType(String tipo) {
-        //filtro la mappa tramite il metodo che verifica la compatibilità
-        List<String> allowed = configManager.getDistanceConsentiti().keySet().stream().filter(df -> configManager.isDistanceCompatible(tipo, df)).toList();
-
-        dist_func_box.getItems().setAll(allowed);
-        dist_func_box.getItems().add(0, "default"); // default sempre disponibile
-
-        // se la distanza corrente non è più valida default
-        String current = metadataProprieta.funzionedistanza;
-        if (current == null || !dist_func_box.getItems().contains(current)) {
-            dist_func_box.getSelectionModel().select("default");
-            metadataProprieta.funzionedistanza = "default";
-        } else {
-            dist_func_box.getSelectionModel().select(current);
-        }
+        statusVisualizer();
     }
 
 
-    public void statusVisualizer() {
-        resetIcons();
-        if (!card.getStyleClass().contains("meta")) card.getStyleClass().add("meta");
-        card.getStyleClass().removeAll("ok", "mod-req");
-        if (status.contains(MISSING)) showMissingCsvIcon();
-        if (status.contains(AUTO_GENERATED)) showAutoIcon();
-        if (status.contains(MOD_REQ)) {
-            card.getStyleClass().add("mod-req");
-            stato_label.setText("Controllare la validita' del range!");
-            stato_label.setTooltip(new Tooltip("Controllare la validita' del range!"));
-        } else {
-            card.getStyleClass().add("ok");
-            stato_label.setText("Valido");
-        }
-    }
 
+
+
+    /*---------------------------------/
+             GESTIONE ICONE
+    /---------------------------------*/
     private void resetIcons() {
         autoIcon.setVisible(false);
         autoIcon.setManaged(false);
@@ -307,9 +316,60 @@ public class MetadataSettingsCardController {
     }
 
 
-    /*
-     * Getter e Setter
+
+
+
+    /*---------------------------------/
+                 UTILITY
+    /---------------------------------*/
+
+    private void saveOldRange() {
+        if (!(metadataProprieta.range == null || metadataProprieta.range.isBlank())) {
+            oldRange = metadataProprieta.range;
+        }
+    }
+
+    /**
+     * Si occupa di aggiornare il choice box della funzione di distanza in base al tipo selezionato
+     * NOTA: Il contrario non accade mai!
      */
+    private void refreshDistanceChoicesForType(String tipo) {
+        //filtro la mappa tramite il metodo che verifica la compatibilità
+        List<String> allowed = configManager.getDistanceConsentiti().keySet().stream().filter(df -> configManager.isDistanceCompatible(tipo, df)).toList();
+
+        dist_func_box.getItems().setAll(allowed);
+        dist_func_box.getItems().add(0, "default"); // default sempre disponibile
+
+        // se la distanza corrente non è più valida -> default
+        String current = metadataProprieta.funzionedistanza;
+        if (current == null || !dist_func_box.getItems().contains(current)) {
+            dist_func_box.getSelectionModel().select("default");
+            metadataProprieta.funzionedistanza = "default";
+        } else {
+            dist_func_box.getSelectionModel().select(current);
+        }
+    }
+
+    public void statusVisualizer() {
+        resetIcons();
+        if (!card.getStyleClass().contains("meta")) card.getStyleClass().add("meta");
+        card.getStyleClass().removeAll("ok", "mod-req");
+        if (status.contains(MISSING)) showMissingCsvIcon();
+        if (status.contains(AUTO_GENERATED)) showAutoIcon();
+        if (status.contains(MOD_REQ)) {
+            card.getStyleClass().add("mod-req");
+            stato_label.setText("Controllare la validita' del range!");
+            stato_label.setTooltip(new Tooltip("Controllare la validita' del range!"));
+        } else {
+            card.getStyleClass().add("ok");
+            stato_label.setText("Valido");
+        }
+    }
+
+
+    /*---------------------------------/
+             Getter e setter
+    /---------------------------------*/
     public MetadataProprieta getMetadataProprieta() {
         return metadataProprieta;
     }

@@ -35,7 +35,7 @@
          </HBox>
          <Separator prefWidth="200.0" />
             <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
-                <Button fx:id="datapack_btn" mnemonicParsing="false" onMouseClicked="#onNewCSVClick" styleClass="button2" text="Crea DataPack" />
+                <Button fx:id="datapack_btn" mnemonicParsing="false" onMouseClicked="#onGenerateDataPackClick" styleClass="button2" text="Crea DataPack" />
                 <Label fx:id="datapack_label" styleClass="dataPack_label" text="Nessun file selezionato" />
             </HBox>
             <padding>

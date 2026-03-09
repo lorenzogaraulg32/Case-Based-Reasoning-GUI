@@ -1,5 +1,5 @@
-{"nome":"compes","tipo":"composito","opzionale":true,"strongRange":false,"funzionedistanza":"default","range":"s1;s2;s3;s4;s5;s6"}
-{"nome":"numes","tipo":"numero","opzionale":true,"strongRange":false,"funzionedistanza":"default","range":"23;145"}
-{"nome":"stringes","tipo":"stringa","opzionale":true,"strongRange":false,"funzionedistanza":"Levenshtein","range":"pp;ff"}
-{"nome":"t4","tipo":"stringa","opzionale":true,"strongRange":false,"funzionedistanza":"default","range":"pippo4;ciao4"}
-{"nome":"soloconfig","tipo":"stringa","opzionale":true,"strongRange":false,"funzionedistanza":"default","range":""}
+{"nome":"compes","tipo":"composito","range":"s1;s2;s3;s4;s5;s6","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
+{"nome":"numes","tipo":"numero","range":"23;145","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
+{"nome":"stringes","tipo":"stringa","range":"pp;ff","opzionale":true,"strongRange":false,"funzionedistanza":"Levenshtein"}
+{"nome":"t4","tipo":"stringa","range":"pippo4;ciao4","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
+{"nome":"pippo","tipo":"stringa","range":"aa;bb","opzionale":true,"strongRange":false,"funzionedistanza":"Levenshtein","customProprieta":{}}

@@ -2,8 +2,8 @@ package cbrlib;
 
 import cbrlib.caso.loader.CaseLoader;
 import cbrlib.metadata.loader.MetadataLoader;
-import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import cbrlib.packagedata.PackData;
+import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
 import java.util.ArrayList;
 
@@ -19,8 +19,7 @@ public class Loader {
 
     private Boolean enableLoadData = false;
 
-    public Loader(CaseLoader DataFile, MetadataLoader MetadataFile) throws Exception
-    {
+    public Loader(CaseLoader DataFile, MetadataLoader MetadataFile) throws Exception {
         LoaderPluginable.LoadPluginable();
 
 
@@ -32,8 +31,7 @@ public class Loader {
     }
 
 
-    public void checkHeader() throws Exception
-    {
+    public void checkHeader() throws Exception {
         this.loaderMetadata.loadConfig();
 
         ArrayList<ArrayList<String>> first2Line = this.loaderEntityData.readHeaderANDFirstLineData();
@@ -41,17 +39,15 @@ public class Loader {
         this.loaderMetadata.checkHeader(first2Line);
 
 
-        this.packData = new PackData(first2Line.get(0),this.loaderMetadata.getConfig());
-                      //new PackageData(new ArrayList<String>(this.loaderMetadata.getConfig().keySet()),this.loaderMetadata.getConfig());
+        this.packData = new PackData(first2Line.get(0), this.loaderMetadata.getConfig());
+        //new PackageData(new ArrayList<String>(this.loaderMetadata.getConfig().keySet()),this.loaderMetadata.getConfig());
 
         this.enableLoadData = true;
     }
 
 
-    public void loadData() throws Exception
-    {
-        if (!this.enableLoadData)
-        {
+    public void loadData() throws Exception {
+        if (!this.enableLoadData) {
             throw new IllegalArgumentException("funzione non abilitata");
         }
 
@@ -59,12 +55,16 @@ public class Loader {
 
     }
 
-    public PackData getPackData() throws Exception
-    {
+    public PackData getPackData() throws Exception {
         this.checkHeader();
         this.loadData();
 
         return this.packData;
+    }
+
+    //Aggiunto getter
+    public boolean isLoadable() {
+        return this.enableLoadData;
     }
 
 

@@ -1,6 +1,8 @@
 package cbr_multi.gui.metadata_settings;
 
+import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.appState.ConfigManager;
+import cbr_multi.gui.cambio_scene.Navigator;
 import cbrlib.metadata.MetadataProprieta;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -17,7 +19,12 @@ import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.met
 //TODO: REFRACTORING PESANTE SUI DUE METODI CHILOMETRICI
 
 
-public class MetadataSettingsCardController {
+public class MetadataSettingsCardController extends ControllerGUI {
+
+    @Override
+    public void init() {
+
+    }
 
     //enum per lo stato di un metadata proprietà
     public enum metadataStatus {
@@ -33,6 +40,7 @@ public class MetadataSettingsCardController {
     private Node card;
     private ArrayList<metadataStatus> status;
     private String oldRange = null;
+    private Navigator navigator;
 
     //campi grafici
     public Label nome_label;
@@ -117,7 +125,7 @@ public class MetadataSettingsCardController {
      */
     public void editRange() {
         String oldValue = metadataProprieta.range == null ? "" : metadataProprieta.range;
-        Dialog dialog = rangeDialogInit();
+        Dialog<String> dialog = rangeDialogInit();
 
         ButtonType saveBtn = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
         ButtonType cancBtn = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -148,10 +156,12 @@ public class MetadataSettingsCardController {
         //aggiorno variabili al click
         dialog.showAndWait().ifPresent(newValue -> {
             rangeApplyMod(newValue.toString());
+            configManager.setModified(true);
+            tryToUpdateMetadataView();
         });
     }
 
-    private Dialog rangeDialogInit() {
+    private Dialog<String> rangeDialogInit() {
         Dialog<String> dialog = new Dialog<>();
         dialog.setTitle("Modifica range");
         dialog.setHeaderText("Aggiorna il range del metadato");
@@ -242,17 +252,25 @@ public class MetadataSettingsCardController {
         //il tipo selezionabile d
         tipo_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             onTypeChanged(newValue);
+            configManager.setModified(true);
+            tryToUpdateMetadataView();
         });
         dist_func_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
             metadataProprieta.funzionedistanza = newValue.toString();
+            configManager.setModified(true);
+            tryToUpdateMetadataView();
         });
         opzionale_box.selectedProperty().addListener((obs, oldValue, newValue) -> {
             metadataProprieta.opzionale = newValue;
+            configManager.setModified(true);
+            tryToUpdateMetadataView();
         });
 
         strong_range_box.selectedProperty().addListener((obs, oldValue, newValue) -> {
             metadataProprieta.strongRange = newValue;
+            configManager.setModified(true);
+            tryToUpdateMetadataView();
         });
     }
 
@@ -277,9 +295,6 @@ public class MetadataSettingsCardController {
         }
         statusVisualizer();
     }
-
-
-
 
 
     /*---------------------------------/
@@ -366,6 +381,13 @@ public class MetadataSettingsCardController {
         }
     }
 
+    private void tryToUpdateMetadataView() {
+        Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            metadataSettingsController.init();
+        }
+    }
 
     /*---------------------------------/
              Getter e setter
@@ -374,5 +396,11 @@ public class MetadataSettingsCardController {
         return metadataProprieta;
     }
 
+    public ArrayList<metadataStatus> getStatus() {
+        return status;
+    }
 
+    public void setStatus(ArrayList<metadataStatus> status) {
+        this.status = status;
+    }
 }

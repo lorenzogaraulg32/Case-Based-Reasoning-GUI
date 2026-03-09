@@ -1,9 +1,13 @@
 package cbr_multi.gui.appState;
 
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbrlib.Loader;
+import cbrlib.caso.loader.CaseLoader;
 import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.MetadataProprieta;
+import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
+import cbrlib.packagedata.PackData;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -36,6 +40,9 @@ public class ConfigManager {
     private File uploadedFileConfig;
     private File workingFileConfig;
 
+    private PackData packData;
+
+    private boolean isModified = false;
     private boolean isDefaultGenerated = false;
     private boolean dataPackEnabled = false;
 
@@ -49,17 +56,20 @@ public class ConfigManager {
              SALVATAGGIO FILES
     /---------------------------------*/
 
-    public void modCurrentFile(List<MetadataProprieta> list) {
+    public boolean modCurrentFile(List<MetadataProprieta> list) {
         try {
-            if (uploadedFileConfig == null) return;
-            if (workingFileConfig == null) return;
+            if (uploadedFileConfig == null) return false;
+            if (workingFileConfig == null) return false;
 
             List<String> payload = serializeToJson(list);
             Files.write(workingFileConfig.toPath(), payload);
             Files.write(uploadedFileConfig.toPath(), payload);
             infoAlert("Salvataggio Completato!", "Il file e' stato aggiornato", "Percorso:" + uploadedFileConfig.getAbsolutePath());
+            checkDatapack(list);
+            return true;
         } catch (Exception e) {
             e.printStackTrace();
+            return false;
         }
     }
 
@@ -92,6 +102,7 @@ public class ConfigManager {
 
 
             infoAlert("Salvataggio Completato!", "Il file e' stato salvato", "Percorso:" + target.getAbsolutePath());
+            checkDatapack(list);
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -100,7 +111,30 @@ public class ConfigManager {
         }
     }
 
+    public void loadDataPack() {
+        try {
+            //todo: creare una copia del working file senza colonne mancanti nel csv
 
+            MetadataLoader loaderMT = new MetadataLoaderJson(workingFileConfig);
+            CaseLoader loaderCS = new CaseLoaderCSV(fileCSV);
+            Loader controllerLoad = new Loader(loaderCS, loaderMT);
+            this.packData = controllerLoad.getPackData();
+
+            infoAlert(
+                    "Datapack generato",
+                    "Il datapack è stato caricato correttamente",
+                    "Feature caricate: " + packData.getNomiFeature().size()
+            );
+
+            System.out.println("Datapack generato correttamente");
+            System.out.println("Feature: " + packData.getNomiFeature());
+            System.out.println("Usage: " + packData.getAllFeaturesUsage());
+
+            System.out.println(this.packData);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
 
     /*---------------------------------/
@@ -200,6 +234,7 @@ public class ConfigManager {
         deleteWorkingFile();
         setDefaultGenerated(false);
         setDataPackEnabled(false);
+        setModified(false);
     }
 
     public void deleteWorkingFile() throws IOException {
@@ -266,7 +301,27 @@ public class ConfigManager {
         return lines;
     }
 
+    public void checkDatapack(List<MetadataProprieta> list) {
+        dataPackEnabled = false;
+        if (!isUsableFile(this.fileCSV) || !isUsableFile(this.workingFileConfig)) {
+            return;
+        }
+        try {
+            //tolgo le colonne "missing" dal working file
+            Files.write(workingFileConfig.toPath(), serializeToJson(list));
+            MetadataLoader loaderMT = new MetadataLoaderJson(workingFileConfig);
+            CaseLoader loaderCS = new CaseLoaderCSV(fileCSV);
 
+            Loader controllerLoad = new Loader(loaderCS, loaderMT);
+            controllerLoad.checkHeader();
+            if (controllerLoad.isLoadable()) {
+                this.dataPackEnabled = true;
+            }
+        } catch (Exception e) {
+            this.dataPackEnabled = false;
+            e.printStackTrace();
+        }
+    }
 
 
     /*---------------------------------/
@@ -322,5 +377,12 @@ public class ConfigManager {
         return distanceConsentiti;
     }
 
+    public void setModified(boolean b) {
+        this.isModified = b;
+    }
+
+    public boolean isModified() {
+        return this.isModified;
+    }
 
 }

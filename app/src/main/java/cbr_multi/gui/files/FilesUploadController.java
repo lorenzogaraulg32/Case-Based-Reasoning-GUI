@@ -16,7 +16,7 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 
-import static cbr_multi.gui.cambio_scene.AlertCollection.*;
+import static cbr_multi.gui.cambio_scene.AlertCollection.invalidFile;
 
 public class FilesUploadController extends ControllerGUI {
 
@@ -59,7 +59,6 @@ public class FilesUploadController extends ControllerGUI {
             if (!configManager.canLoadNewCsv(file)) return;
 
             //Mini validazione del csv, se CSV non valido: ECCEZIONE
-            //Todo: DOMANDA:  questa validazione in realtà mi sembra inutile dati i test con i vari csv, forse si può rimuovere
             CaseLoaderCSV loader = new CaseLoaderCSV(file);
             loader.readHeaderANDFirstLineData();
             configManager.setFileCSV(file);
@@ -70,6 +69,7 @@ public class FilesUploadController extends ControllerGUI {
 
         } catch (Exception e) {
             configManager.setFileCSV(null);
+            configManager.setDataPackEnabled(false);
             refreshGui();
         }
     }
@@ -120,11 +120,19 @@ public class FilesUploadController extends ControllerGUI {
             configManager.setDefaultGenerated(true);
             refreshGui();
         } catch (Exception e) {
+            refreshGui();
             e.printStackTrace();
         }
     }
 
 
+    public void onGenerateDataPackClick(MouseEvent mouseEvent) {
+        ConfigManager configManager = getAppState().getConfigManager();
+        if (!configManager.isDataPackEnabled()) return;
+
+        configManager.loadDataPack();
+
+    }
 
 
 
@@ -209,14 +217,15 @@ public class FilesUploadController extends ControllerGUI {
 
     }
 
-    //todo: aggiungere logica per verificare se effettivamente il datapack è generabile
     private void updateDatapackSection(ConfigManager configManager) {
         if (configManager.isDataPackEnabled()) {
+            System.out.println("Is datapack enabled");
             datapack_label.getStyleClass().removeAll("good", "bad");
             datapack_label.getStyleClass().add("good");
             datapack_btn.setDisable(false);
             datapack_label.setText("E' Possibile generare il dataPack");
         } else {
+            System.out.println("Is NOT datapack enabled");
             datapack_label.getStyleClass().removeAll("good", "bad");
             datapack_label.getStyleClass().add("bad");
             datapack_btn.setDisable(true);
@@ -256,9 +265,16 @@ public class FilesUploadController extends ControllerGUI {
      */
     private void tryToUpdateMetadataView() {
         Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView == null) {
+            //switch rapido per caricare la metadataSettingsView e poter validare correttamente il checkDatapack
+            getNav().showMetadataSettings();
+            getNav().showFiles();
+        }
         if (cachedView != null) {
+
             MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
             metadataSettingsController.loadMetadataIntoCards();
+            getAppState().getConfigManager().checkDatapack(metadataSettingsController.collectValidMetadataFromCards());
         }
     }
 

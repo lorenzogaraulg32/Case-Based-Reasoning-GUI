@@ -43,29 +43,29 @@ public class MetadataSettingsController extends ControllerGUI {
                 loadMetadataIntoCards();
             }
         }
+        updateWarningText();
     }
-
-
-
 
 
     /*---------------------------------/
              GESTIONE EVENTI
     /---------------------------------*/
     public void onApplyModPressed() {
-        List<MetadataProprieta> list = collectMetadataFromCards();
+        List<MetadataProprieta> list = collectValidMetadataFromCards();
         if (new_file_radio.isSelected()) {
             if (getAppState().getConfigManager().saveOnNewFile(list, getNav())) {
-                siConfig();
+                getAppState().getConfigManager().setModified(false);
             }
         } else if (mod_file_radio.isSelected()) {
-            getAppState().getConfigManager().modCurrentFile(list);
+            if (getAppState().getConfigManager().modCurrentFile(list)) {
+                getAppState().getConfigManager().setModified(false);
+            }
         } else {
             infoAlert("Modalita' non selezionata", "selezionare una modalita' per procedere ", "");
         }
+        siConfig();
+        updateWarningText();
     }
-
-
 
 
 
@@ -132,6 +132,7 @@ public class MetadataSettingsController extends ControllerGUI {
         card.setMaxWidth(Double.MAX_VALUE);
         MetadataSettingsCardController cardController = fxmlLoader.getController();
         cardController.setFields(metadata, card, status, getAppState().getConfigManager());
+        cardController.setNav(getNav());
         card.getProperties().put("controller", cardController);
         return card;
     }
@@ -145,18 +146,24 @@ public class MetadataSettingsController extends ControllerGUI {
 
     private void noConfig() {
         mod_box.setDisable(true);
+        warn_label.setText("Caricare un file di configurazione!");
+        warn_label.setVisible(true);
         this.warn_label.setStyle("-fx-font-size: 14px");
     }
 
     private void siConfig() {
         mod_box.setDisable(false);
-        warn_label.setText("I metadati mancanti nella configurazione sono stati aggiunti automaticamente \nApplicare le modifiche per salvarli su file!");
-        this.warn_label.setStyle("-fx-font-size: 12px");
+        warn_label.setText("Applicare le modifiche prima di continuare");
         if (getAppState().getConfigManager().isDefaultGenerated()) {
             mod_file_radio.setDisable(true);
         } else {
             mod_file_radio.setDisable(false);
         }
+    }
+
+    private void updateWarningText() {
+        if (getAppState().getConfigManager().isModified()) warn_label.setVisible(true);
+        else warn_label.setVisible(false);
     }
 
     public void onNewFileSelected() {
@@ -179,13 +186,15 @@ public class MetadataSettingsController extends ControllerGUI {
     /**
      * @return lista di metadataProprietà presente nella Tabella
      */
-    private List<MetadataProprieta> collectMetadataFromCards() {
+    public List<MetadataProprieta> collectValidMetadataFromCards() {
         List<MetadataProprieta> metadataCollection = new ArrayList<>();
         for (Node n : metadata_table.getChildren()) {
             if (!(n instanceof HBox)) continue;
             Object c = n.getProperties().get("controller");
             if (c instanceof MetadataSettingsCardController controller) {
-                metadataCollection.add(controller.getMetadataProprieta());
+                if (!((MetadataSettingsCardController) c).getStatus().contains(MISSING)) {
+                    metadataCollection.add(controller.getMetadataProprieta());
+                }
             }
         }
         return metadataCollection;

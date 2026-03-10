@@ -3,7 +3,14 @@ package cbr_multi.gui.metadata_settings;
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.appState.ConfigManager;
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbrlib.caso.loader.CaseLoaderCSV;
+import cbrlib.logging.Logger;
+import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
+import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
+import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
+import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -12,14 +19,18 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
 
-//TODO: REFRACTORING PESANTE SUI DUE METODI CHILOMETRICI
-
 
 public class MetadataSettingsCardController extends ControllerGUI {
+
+
+    private Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
+    private Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
 
     @Override
     public void init() {
@@ -28,7 +39,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
     //enum per lo stato di un metadata proprietà
     public enum metadataStatus {
-        MISSING, AUTO_GENERATED, MOD_REQ
+        MISSING, AUTO_GENERATED, ERROR, WARNING
     }
 
 
@@ -57,7 +68,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
 
     /*---------------------------------/
-                  SET UP
+             INIZIALIZZAZIONE
    /---------------------------------*/
 
     /**
@@ -73,7 +84,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
         this.metadataProprieta = metadataProprieta;
         this.configManager = configManager;
         this.nome_label.setText(metadataProprieta.nome);
-        this.tipo_box.getItems().setAll(configManager.getTipiConsentiti().keySet());
+        this.tipo_box.getItems().setAll(tipiConsentiti.keySet());
         tipo_box.getSelectionModel().select(metadataProprieta.tipo);
         initStrongRange();
         initOpzionale();
@@ -106,7 +117,6 @@ public class MetadataSettingsCardController extends ControllerGUI {
         if (metadataProprieta.range == null || metadataProprieta.range.isBlank()) {
             this.range_label.setText("unset");
             range_label.setTooltip(null);
-            status.add(MOD_REQ);
         } else {
             this.range_label.setText(metadataProprieta.range);
             range_label.setTooltip(new Tooltip(metadataProprieta.range));
@@ -117,12 +127,9 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
 
     /*---------------------------------/
-               EDITING RANGE
+              EDITING RANGE
    /---------------------------------*/
 
-    /**
-     * Orchestratore per la modifica del range
-     */
     public void editRange() {
         String oldValue = metadataProprieta.range == null ? "" : metadataProprieta.range;
         Dialog<String> dialog = rangeDialogInit();
@@ -156,9 +163,16 @@ public class MetadataSettingsCardController extends ControllerGUI {
         //aggiorno variabili al click
         dialog.showAndWait().ifPresent(newValue -> {
             rangeApplyMod(newValue.toString());
-            configManager.setModified(true);
-            tryToUpdateMetadataView();
+            updateMetadataView(true);
         });
+    }
+
+    private void rangeApplyMod(String newValue) {
+        metadataProprieta.range = newValue;
+        range_label.setText(newValue);
+        range_label.setTooltip(new Tooltip(newValue));
+        oldRange = null;
+        statusVisualizer();
     }
 
     private Dialog<String> rangeDialogInit() {
@@ -196,7 +210,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
     private void rangeValidation(TextField newField, Label errorLabel, Node saveNode) {
         //validazione live (non chiude il dialog)
         Runnable validate = () -> {
-            String err = configManager.isRangeCompatible(metadataProprieta.tipo, newField.getText());
+            String err = isRangeCompatible(metadataProprieta.tipo, newField.getText());
             if (err == null || err.isEmpty()) {
                 saveNode.setDisable(false);
                 errorLabel.setVisible(false);
@@ -229,15 +243,14 @@ public class MetadataSettingsCardController extends ControllerGUI {
         return layout;
     }
 
-    private void rangeApplyMod(String newValue) {
-        metadataProprieta.range = newValue;
-        range_label.setText(newValue);
-        range_label.setTooltip(new Tooltip(newValue));
-        status.remove(MOD_REQ);
-        oldRange = null;
-        statusVisualizer();
+    private void updateMetadataView(boolean isModified) {
+        Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            metadataSettingsController.setModified(isModified);
+            metadataSettingsController.init();
+        }
     }
-
 
 
 
@@ -252,25 +265,25 @@ public class MetadataSettingsCardController extends ControllerGUI {
         //il tipo selezionabile d
         tipo_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             onTypeChanged(newValue);
-            configManager.setModified(true);
-            tryToUpdateMetadataView();
+            statusVisualizer();
+            updateMetadataView(true);
         });
         dist_func_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
             metadataProprieta.funzionedistanza = newValue.toString();
-            configManager.setModified(true);
-            tryToUpdateMetadataView();
+            statusVisualizer();
+            updateMetadataView(true);
         });
         opzionale_box.selectedProperty().addListener((obs, oldValue, newValue) -> {
             metadataProprieta.opzionale = newValue;
-            configManager.setModified(true);
-            tryToUpdateMetadataView();
+            statusVisualizer();
+            updateMetadataView(true);
         });
 
         strong_range_box.selectedProperty().addListener((obs, oldValue, newValue) -> {
             metadataProprieta.strongRange = newValue;
-            configManager.setModified(true);
-            tryToUpdateMetadataView();
+            statusVisualizer();
+            updateMetadataView(true);
         });
     }
 
@@ -283,17 +296,243 @@ public class MetadataSettingsCardController extends ControllerGUI {
         if (newValue == null) return;
         metadataProprieta.tipo = newValue.toString();
         refreshDistanceChoicesForType(metadataProprieta.tipo);
-        String err = configManager.isRangeCompatible(metadataProprieta.tipo, metadataProprieta.range);
-        if (err != null) {
-            saveOldRange();
-            metadataProprieta.range = null;
-            range_label.setText("unset");
-            range_label.setTooltip(null);
-            if (!status.contains(MOD_REQ)) status.add(MOD_REQ);
-        } else {
-            if (status.contains(MOD_REQ)) status.remove(MOD_REQ);
-        }
         statusVisualizer();
+    }
+
+
+
+
+
+   /*---------------------------------/
+            VALIDAZIONE METADATI
+    /---------------------------------*/
+
+    /**
+     * Validazione compatibilità tipo - funzione di distanza
+     *
+     * @param tipo     tipo del metadato
+     * @param distFunc funzione di distanza
+     * @return {@code true} se compatibili, {@code false} altrimenti
+     */
+    public boolean isDistanceCompatible(String tipo, String distFunc) {
+        if (tipo == null || distFunc == null) return false;
+        //se default è per forza compatibile
+        if ("default".equalsIgnoreCase(distFunc)) return true;
+
+        //recupero la classe che rappresenta tipo e funzione di distanza correnti
+        Class<?> tipoClass = tipiConsentiti.get(tipo);
+        Class<?> distanceClass = distanceConsentiti.get(distFunc);
+        if (tipoClass == null || distanceClass == null) return false;
+
+        //recupero le annotazioni della classe
+        CommonName tipoAnnotation = tipoClass.getAnnotation(CommonName.class);
+        SupportedFeature supportedTypes = distanceClass.getAnnotation(SupportedFeature.class);
+
+        if (tipoAnnotation == null || supportedTypes == null) return false;
+
+        //controllo se nei tipi supportati dalla funzione c'è il tipo selezionato
+        String metaName = tipoAnnotation.name();
+        for (String s : supportedTypes.value()) {
+            if (metaName.equalsIgnoreCase(s)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Validazione del range di un metadato
+     *
+     * @param tipo  tipo del metadato
+     * @param range range del metadato
+     * @return {@code null} se compatibili, messaggio di errore altirmenti
+     */
+    public String isRangeCompatible(String tipo, String range) {
+        // dovrebbe essere impossibile questo caso, messo solo per sicurezza
+        if (tipo == null) return "Tipo non selezionato";
+
+        if (range == null || range.isBlank() || range.equals("unset")) return "Range non impostato";
+
+        // recupero i valori del range
+        String[] raw = range.split(";");
+        List<String> parts = new ArrayList<>();
+        for (String p : raw) {
+            String t = p.trim();
+            if (t.isEmpty()) return "Range non valido: valori vuoti (es. 'a;;b' o ';a').";
+            parts.add(t);
+        }
+
+        String t = tipo.trim().toLowerCase();
+
+        switch (t) {
+            case "numero" -> {
+                //atteso min;max
+                if (parts.size() < 2) return "Formato richiesto : min;max, i valori devono essere numeri";
+                Double min = parseDouble(parts.get(0));
+                Double max = parseDouble(parts.get(1));
+                if (min == null || max == null) return "Formato richiesto : min;max, con due numeri (es. '0;100')";
+                if (min > max) return "Formato richiesto : min;max, il minimo non può superare il massimo";
+                return null;
+            }
+            case "stringa", "composito" -> {
+                //atteso val1;val2;val3;...
+                if (parts.size() < 2) return "Formato richiesto : val1;val2;val3, sono necessari almeno due valori";
+                if (new HashSet<>(parts).size() != parts.size())
+                    return "Formato richiesto : val1;val2;val3, senza duplicati";
+                for (String p : parts) {
+                    if (p.isBlank()) return "Formato richiesto : val1;val2;val3, non sono ammessi campi vuoti";
+                }
+                return null;
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Si occupa di aggiornare il choice box della funzione di distanza in base al tipo selezionato
+     * NOTA: Il contrario non accade mai!
+     */
+    private void refreshDistanceChoicesForType(String tipo) {
+        //filtro la mappa tramite il metodo che verifica la compatibilità
+        List<String> allowed = distanceConsentiti.keySet().stream().filter(df -> isDistanceCompatible(tipo, df)).toList();
+
+        dist_func_box.getItems().setAll(allowed);
+        dist_func_box.getItems().add(0, "default"); // default sempre disponibile
+
+        // se la distanza corrente non è più valida -> default
+        String current = metadataProprieta.funzionedistanza;
+        if (current == null || !dist_func_box.getItems().contains(current)) {
+            dist_func_box.getSelectionModel().select("default");
+            metadataProprieta.funzionedistanza = "default";
+        } else {
+            dist_func_box.getSelectionModel().select(current);
+        }
+    }
+
+
+
+
+    /*---------------------------------/
+           DISPLAY STATO ED ERRORI
+    /---------------------------------*/
+
+    //orchestratore di visualizzazione stato
+    public void statusVisualizer() {
+        resetStatus();
+        addIcons();
+        validateMetadata();
+        parserLoggerToStatusLabel();
+        colorCards();
+    }
+
+    //resetta lo stato del metadato
+    private void resetStatus() {
+        resetIcons();
+        if (!card.getStyleClass().contains("meta")) card.getStyleClass().add("meta");
+        card.getStyleClass().removeAll("ok", "error", "war");
+    }
+
+    //aggiunge icone missing/autogenerated
+    private void addIcons() {
+        if (status.contains(MISSING)) showMissingCsvIcon();
+        if (status.contains(AUTO_GENERATED)) showAutoIcon();
+    }
+
+    //colorazione della card in base allo stato
+    private void colorCards() {
+        if (status.contains(ERROR)) {
+            card.getStyleClass().add("error");
+        } else if (status.contains(WARNING)) {
+            card.getStyleClass().add("war");
+        } else {
+            card.getStyleClass().add("ok");
+        }
+    }
+
+    //parser del logger per recuperare il msg di errore
+    private void parserLoggerToStatusLabel() {
+        //c'è un warning relativo al metadata
+        status.remove(WARNING);
+        status.remove(ERROR);
+
+        ArrayList<String> errori = Logger.getErrLogs();
+        ArrayList<String> warning = Logger.getWarningLogs();
+
+        if (!errori.isEmpty()) {
+            String err = errori.get(0);
+            for (String classe : configManager.errorsClassNames) {
+                //c'è un errore relativo al metadato nel logger, ritorno
+                if (err.contains(classe)) {
+                    if (err.contains("ERRORE PARSING")) {
+                        stato_label.setText("Tipo incompatibile");
+                        stato_label.setTooltip(new Tooltip("Il tipo non e' compatibile con il range"));
+                    } else if (err.contains("value not in range")) {
+                        stato_label.setText("Range Incompatibile");
+                        stato_label.setTooltip(new Tooltip("Il range e' incompatibile con i valori del CSV"));
+                    } else {
+                        stato_label.setText("Errore Sconosciuto");
+                        stato_label.setTooltip(new Tooltip(err));
+                    }
+                    if (!status.contains(ERROR)) status.add(ERROR);
+                }
+            }
+        } else if (!Logger.getWarningLogs().isEmpty()) {
+            String warn = warning.get(0);
+            for (String classe : configManager.errorsClassNames) {
+                //c'è un warning relativo al metadato nel logger, ritorno
+                if (warn.contains(classe)) {
+                    if (warn.contains("range non è settato")) {
+                        stato_label.setText("Range vuoto, verra' adattato");
+                        stato_label.setTooltip(new Tooltip("Il range vuoto viene adattato automaticamente"));
+                    } else if (warn.contains("value not in range")) {
+                        stato_label.setText("Il range verra' adattato");
+                        stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CVS, verra' adattato"));
+                    }
+                    if (!status.contains(WARNING)) status.add(WARNING);
+                }
+            }
+        } else {
+            stato_label.setText("Valido");
+            stato_label.setTooltip(new Tooltip("Valido"));
+        }
+    }
+
+    //validazione del metadato per riempire il logger
+    private void validateMetadata() {
+        //se non è nel csv non ha bisogno di validazione
+        if (status.contains(MISSING)) {
+            return;
+        }
+        Logger.clearWarnLogs();
+        Logger.clearErrLogs();
+        try {
+            // costruzione metadata runtime
+            Metadata runtimeMetadata = Metadata.newMetadataFromConfiguration(metadataProprieta);
+
+            // lettura csv
+            CaseLoaderCSV loader = new CaseLoaderCSV(configManager.getFileCSV());
+            ArrayList<ArrayList<String>> rows = loader.readHeaderANDFirstLineData();
+
+            ArrayList<String> header = rows.get(0);
+            int columnIndex = header.indexOf(metadataProprieta.nome);
+
+            if (columnIndex == -1) {
+                return;
+            }
+
+            for (int i = 1; i < rows.size(); i++) {
+                ArrayList<String> row = rows.get(i);
+                if (columnIndex >= row.size()) {
+                    continue;
+                }
+
+                String value = row.get(columnIndex);
+                runtimeMetadata.newCBRfeature(value);
+            }
+
+        } catch (Exception e) {
+            e.getMessage();
+        }
     }
 
 
@@ -333,7 +572,6 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
 
 
-
     /*---------------------------------/
                  UTILITY
     /---------------------------------*/
@@ -344,50 +582,14 @@ public class MetadataSettingsCardController extends ControllerGUI {
         }
     }
 
-    /**
-     * Si occupa di aggiornare il choice box della funzione di distanza in base al tipo selezionato
-     * NOTA: Il contrario non accade mai!
-     */
-    private void refreshDistanceChoicesForType(String tipo) {
-        //filtro la mappa tramite il metodo che verifica la compatibilità
-        List<String> allowed = configManager.getDistanceConsentiti().keySet().stream().filter(df -> configManager.isDistanceCompatible(tipo, df)).toList();
-
-        dist_func_box.getItems().setAll(allowed);
-        dist_func_box.getItems().add(0, "default"); // default sempre disponibile
-
-        // se la distanza corrente non è più valida -> default
-        String current = metadataProprieta.funzionedistanza;
-        if (current == null || !dist_func_box.getItems().contains(current)) {
-            dist_func_box.getSelectionModel().select("default");
-            metadataProprieta.funzionedistanza = "default";
-        } else {
-            dist_func_box.getSelectionModel().select(current);
+    private Double parseDouble(String s) {
+        try {
+            return Double.parseDouble(s.replace(",", "."));
+        } catch (Exception e) {
+            return null;
         }
     }
 
-    public void statusVisualizer() {
-        resetIcons();
-        if (!card.getStyleClass().contains("meta")) card.getStyleClass().add("meta");
-        card.getStyleClass().removeAll("ok", "mod-req");
-        if (status.contains(MISSING)) showMissingCsvIcon();
-        if (status.contains(AUTO_GENERATED)) showAutoIcon();
-        if (status.contains(MOD_REQ)) {
-            card.getStyleClass().add("mod-req");
-            stato_label.setText("Controllare la validita' del range!");
-            stato_label.setTooltip(new Tooltip("Controllare la validita' del range!"));
-        } else {
-            card.getStyleClass().add("ok");
-            stato_label.setText("Valido");
-        }
-    }
-
-    private void tryToUpdateMetadataView() {
-        Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
-        if (cachedView != null) {
-            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            metadataSettingsController.init();
-        }
-    }
 
     /*---------------------------------/
              Getter e setter

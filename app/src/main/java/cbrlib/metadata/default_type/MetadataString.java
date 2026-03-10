@@ -39,7 +39,6 @@ public class MetadataString extends MetadataBase {
             this.rangeSetted = true;
         }
 
-
         this.setDistanceFnc(this.conf.funzionedistanza);
     }
 

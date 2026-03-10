@@ -259,15 +259,6 @@ public class MetadataLoaderJson implements MetadataLoader {
         return pp.fromJson(rdr, listType);
     }
 
-    /**
-     * Possibilità di recuperare le configurazioni anche quando non sono completamente corrette
-     *
-     * @return Configurazione
-     */
-    public Hashtable<String, Metadata> getConfigUnsafe() {
-        return configElm;
-    }
-
     public File getConfigFile() {
         return ConfigFile;
     }

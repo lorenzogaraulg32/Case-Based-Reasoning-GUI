@@ -31,19 +31,18 @@ public class MetadataSettingsController extends ControllerGUI {
 
     public RadioButton new_file_radio;
     public RadioButton mod_file_radio;
-
+    //utile solo per il display del label per il warning di salvataggio modifiche
+    private boolean isModified = false;
 
     @Override
     public void init() {
         if (getAppState().getConfigManager().getWorkingFileConfig() == null) {
-            noConfig();
         } else {
-            siConfig();
             if (metadata_table.getChildren().isEmpty()) {
-                loadMetadataIntoCards();
+                loadTable();
             }
         }
-        updateWarningText();
+        refreshWarningText();
     }
 
 
@@ -53,18 +52,18 @@ public class MetadataSettingsController extends ControllerGUI {
     public void onApplyModPressed() {
         List<MetadataProprieta> list = collectValidMetadataFromCards();
         if (new_file_radio.isSelected()) {
-            if (getAppState().getConfigManager().saveOnNewFile(list, getNav())) {
-                getAppState().getConfigManager().setModified(false);
+            if (getAppState().getConfigManager().saveOnNewFile(getNav())) {
+                setModified(false);
             }
         } else if (mod_file_radio.isSelected()) {
-            if (getAppState().getConfigManager().modCurrentFile(list)) {
-                getAppState().getConfigManager().setModified(false);
+            if (getAppState().getConfigManager().modCurrentFile(getNav())) {
+                setModified(false);
             }
         } else {
             infoAlert("Modalita' non selezionata", "selezionare una modalita' per procedere ", "");
         }
-        siConfig();
-        updateWarningText();
+        refreshWarningText();
+        loadTable();
     }
 
 
@@ -81,7 +80,7 @@ public class MetadataSettingsController extends ControllerGUI {
         }
     }
 
-    public void loadMetadataIntoCards() {
+    public void loadTable() {
         metadata_table.getChildren().clear();
         loadTableHeader();
         File workingFile = getAppState().getConfigManager().getWorkingFileConfig();
@@ -113,7 +112,6 @@ public class MetadataSettingsController extends ControllerGUI {
                 metadata.nome = csvHeader.get(i);
                 metadata_table.getChildren().add(createMetadataCard(metadata, status));
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -144,26 +142,27 @@ public class MetadataSettingsController extends ControllerGUI {
               UPDATE GRAFICI
     /---------------------------------*/
 
-    private void noConfig() {
-        mod_box.setDisable(true);
-        warn_label.setText("Caricare un file di configurazione!");
-        warn_label.setVisible(true);
-        this.warn_label.setStyle("-fx-font-size: 14px");
+    private void refreshWarningText() {
+        if (getAppState().getConfigManager().getWorkingFileConfig() == null) {
+            mod_box.setDisable(true);
+            warn_label.setText("Caricare un file di configurazione!");
+            warn_label.setVisible(true);
+            this.warn_label.setStyle("-fx-font-size: 14px");
+        } else {
+            mod_box.setDisable(false);
+            warn_label.setText("Applicare le modifiche prima di continuare");
+            modFileRadioButtonRefresh();
+        }
+        if (isModified()) warn_label.setVisible(true);
+        else warn_label.setVisible(false);
     }
 
-    private void siConfig() {
-        mod_box.setDisable(false);
-        warn_label.setText("Applicare le modifiche prima di continuare");
+    private void modFileRadioButtonRefresh() {
         if (getAppState().getConfigManager().isDefaultGenerated()) {
             mod_file_radio.setDisable(true);
         } else {
             mod_file_radio.setDisable(false);
         }
-    }
-
-    private void updateWarningText() {
-        if (getAppState().getConfigManager().isModified()) warn_label.setVisible(true);
-        else warn_label.setVisible(false);
     }
 
     public void onNewFileSelected() {
@@ -184,23 +183,34 @@ public class MetadataSettingsController extends ControllerGUI {
     /---------------------------------*/
 
     /**
+     * @param filter filtraggio colonne missing se true, tutte altrimenti
      * @return lista di metadataProprietà presente nella Tabella
      */
     public List<MetadataProprieta> collectValidMetadataFromCards() {
         List<MetadataProprieta> metadataCollection = new ArrayList<>();
-        for (Node n : metadata_table.getChildren()) {
-            if (!(n instanceof HBox)) continue;
-            Object c = n.getProperties().get("controller");
+        for (Node node : metadata_table.getChildren()) {
+            if (!(node instanceof HBox)) continue;
+            Object c = node.getProperties().get("controller");
             if (c instanceof MetadataSettingsCardController controller) {
-                if (!((MetadataSettingsCardController) c).getStatus().contains(MISSING)) {
-                    metadataCollection.add(controller.getMetadataProprieta());
-                }
+                metadataCollection.add(controller.getMetadataProprieta());
             }
         }
         return metadataCollection;
     }
 
 
+
+    /*---------------------------------/
+             Getter e setter
+    /---------------------------------*/
+
+    public boolean isModified() {
+        return isModified;
+    }
+
+    public void setModified(boolean modified) {
+        isModified = modified;
+    }
 }
 
 

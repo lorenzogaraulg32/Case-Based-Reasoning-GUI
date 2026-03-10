@@ -16,7 +16,7 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 
-import static cbr_multi.gui.cambio_scene.AlertCollection.invalidFile;
+import static cbr_multi.gui.cambio_scene.AlertCollection.invalidFileAlert;
 
 public class FilesUploadController extends ControllerGUI {
 
@@ -28,6 +28,11 @@ public class FilesUploadController extends ControllerGUI {
     public Button config_btn;
 
     public Label datapack_label;
+    private String datapackStringInvalid = "Non e' possibile generare il datapack, controllare di aver caricato i files, la loro correttezza e di aver salvato le modifiche";
+    private String datapackStringAlreadyExisting = "Il dataPack è stato generato, una nuova pressione sovrascrivera' l'attuale!";
+    private String datapackStringok = "E' Possibile generare il dataPack";
+
+
     public Button datapack_btn;
 
     public Label default_conf_label;
@@ -64,20 +69,18 @@ public class FilesUploadController extends ControllerGUI {
             configManager.setFileCSV(file);
 
             //Al caricamento di un nuovo csv viene eliminata la configurazione precedente
-            configManager.clearConfigState();
-            refreshGui();
-
+            configManager.clearConfigState(getNav());
         } catch (Exception e) {
             configManager.setFileCSV(null);
             configManager.setDataPackEnabled(false);
-            refreshGui();
         }
+        refreshGUI();
     }
 
     /**
      * Caricamento file di configurazione
      */
-    public void onNewConfigClick(MouseEvent mouseEvent) throws IOException {
+    public void onNewConfigClick(MouseEvent mouseEvent) {
 
         ConfigManager configManager = getAppState().getConfigManager();
 
@@ -91,16 +94,18 @@ public class FilesUploadController extends ControllerGUI {
             //Tentativo di caricamento metadati, se il file è malformato Eccezzione, caricamento non consentito per ora
             MetadataLoaderJson metaLoader = new MetadataLoaderJson(file);
             metaLoader.loadConfig();
-            if (configManager.isDefaultGenerated()) configManager.clearConfigState();
+            //if (configManager.isDefaultGenerated())
+            configManager.clearConfigState(getNav());
             configManager.setUploadedFileConfig(file);
             configManager.generateWorkingFile(file);
             configManager.setDefaultGenerated(false);
-            refreshGui();
+
         } catch (Exception e) {
             //Eccezzione: JSON non valido / non leggibile / incompatibile con il CSV
-            invalidFile();
-            refreshGui();
+            e.printStackTrace();
+            invalidFileAlert();
         }
+        refreshGUI();
     }
 
     /**
@@ -114,26 +119,114 @@ public class FilesUploadController extends ControllerGUI {
         if (!configManager.canOverrideConfig()) return;
 
         try {
-            configManager.clearConfigState();
-            File defaultFile = configManager.generateDefaultConfig();
-            configManager.setWorkingFileConfig(defaultFile);
-            configManager.setDefaultGenerated(true);
-            refreshGui();
+            configManager.clearConfigState(getNav());
+            configManager.generateDefaultConfig();
         } catch (Exception e) {
-            refreshGui();
             e.printStackTrace();
         }
+        refreshGUI();
     }
 
 
     public void onGenerateDataPackClick(MouseEvent mouseEvent) {
         ConfigManager configManager = getAppState().getConfigManager();
         if (!configManager.isDataPackEnabled()) return;
-
         configManager.loadDataPack();
+    }
+
+
+
+    /*---------------------------------/
+              UPDATE GRAFICI
+    /---------------------------------*/
+
+    private void refreshGUI() {
+        tryToUpdateMetadataView();
+        updateLabelsAndBtn();
+    }
+
+    /**
+     * Aggiorna la gui in base allo stato dei files caricati
+     */
+    public void updateLabelsAndBtn() {
+        ConfigManager configManager = getAppState().getConfigManager();
+        updateCsvSection(configManager);
+        updateConfigSection(configManager);
+        updateDatapackSection(configManager);
+    }
+
+    private void updateCsvSection(ConfigManager configManager) {
+        File csvFile = configManager.getFileCSV();
+        if (csvFile == null) {
+            csv_label.setText("Selezionare CSV da caricare");
+            return;
+        }
+        csv_label.setText(csvFile.getAbsolutePath());
+        config_btn.setDisable(false);
+        config_label.setText("Selezionare config da caricare");
 
     }
 
+    private void updateDatapackSection(ConfigManager configManager) {
+        configManager.checkDatapack(getNav());
+        if (configManager.isDataPackEnabled()) {
+            datapack_label.getStyleClass().removeAll("good", "bad");
+            datapack_label.getStyleClass().add("good");
+            datapack_btn.setDisable(false);
+            datapack_label.setText(datapackStringok);
+        } else {
+            datapack_label.getStyleClass().removeAll("good", "bad");
+            datapack_label.getStyleClass().add("bad");
+            datapack_btn.setDisable(true);
+            datapack_label.setText(datapackStringInvalid);
+        }
+
+        if (configManager.getPackData() != null) {
+            datapack_label.setText(datapackStringAlreadyExisting);
+        }
+    }
+
+    private void updateConfigSection(ConfigManager configManager) {
+        File configFile = configManager.getUploadedFileConfig();
+        File csvFile = configManager.getFileCSV();
+        if (csvFile == null) {
+            default_conf_btn.setDisable(true);
+            config_btn.setDisable(true);
+            default_conf_label.setText("Carica prima il CSV");
+            config_label.setText("Carica prima il CSV");
+            return;
+        }
+
+        if (configFile != null) {
+            config_label.setText(configFile.getAbsolutePath());
+            return;
+        }
+
+        if (configManager.isDefaultGenerated()) {
+            default_conf_btn.setDisable(true);
+            default_conf_label.setText("File gia' creato");
+            config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");
+        } else {
+            default_conf_btn.setDisable(false);
+            default_conf_label.setText("E' possibile generare una configurazione di default. Attenzione, questa azione rimuovera' il file di configurazione se presente");
+            config_label.setText("Selezionare file di configurazione da caricare");
+        }
+    }
+
+    /**
+     * Si occupa di aggiornare la view "Impostazione dei metadati" se è stato caricato un nuovo file di config
+     */
+    private void tryToUpdateMetadataView() {
+        Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            metadataSettingsController.loadTable();
+        } else {
+            getNav().showMetadataSettings();
+            getNav().showFiles();
+            tryToUpdateMetadataView();
+        }
+    }
 
 
     /*---------------------------------/
@@ -180,103 +273,5 @@ public class FilesUploadController extends ControllerGUI {
         System.out.println(file.getName());
         return file;
     }
-
-
-
-
-
-
-    /*---------------------------------/
-              UPDATE GRAFICI
-    /---------------------------------*/
-
-    private void refreshGui() {
-        tryToUpdateMetadataView();
-        updateLabelsAndBtn();
-    }
-
-    /**
-     * Aggiorna la gui in base allo stato dei files caricati
-     */
-    public void updateLabelsAndBtn() {
-        ConfigManager configManager = getAppState().getConfigManager();
-        updateCsvSection(configManager);
-        updateConfigSection(configManager);
-        updateDatapackSection(configManager);
-    }
-
-    private void updateCsvSection(ConfigManager configManager) {
-        File csvFile = configManager.getFileCSV();
-        if (csvFile == null) {
-            csv_label.setText("Selezionare CSV da caricare");
-            return;
-        }
-        csv_label.setText(csvFile.getAbsolutePath());
-        config_btn.setDisable(false);
-        config_label.setText("Selezionare config da caricare");
-
-    }
-
-    private void updateDatapackSection(ConfigManager configManager) {
-        if (configManager.isDataPackEnabled()) {
-            System.out.println("Is datapack enabled");
-            datapack_label.getStyleClass().removeAll("good", "bad");
-            datapack_label.getStyleClass().add("good");
-            datapack_btn.setDisable(false);
-            datapack_label.setText("E' Possibile generare il dataPack");
-        } else {
-            System.out.println("Is NOT datapack enabled");
-            datapack_label.getStyleClass().removeAll("good", "bad");
-            datapack_label.getStyleClass().add("bad");
-            datapack_btn.setDisable(true);
-            datapack_label.setText("Non e' possibile generare il datapack, controllare di aver caricato i files e la correttezza del file di configurazione");
-        }
-    }
-
-    private void updateConfigSection(ConfigManager configManager) {
-        File configFile = configManager.getUploadedFileConfig();
-        File csvFile = configManager.getFileCSV();
-        if (csvFile == null) {
-            default_conf_btn.setDisable(true);
-            config_btn.setDisable(true);
-            default_conf_label.setText("Carica prima il CSV");
-            config_label.setText("Carica prima il CSV");
-            return;
-        }
-
-        if (configFile != null) {
-            config_label.setText(configFile.getAbsolutePath());
-            return;
-        }
-
-        if (configManager.isDefaultGenerated()) {
-            default_conf_btn.setDisable(true);
-            default_conf_label.setText("File gia' creato");
-            config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");
-        } else {
-            default_conf_btn.setDisable(false);
-            default_conf_label.setText("E' possibile generare una configurazione di default. Attenzione, questa azione rimuovera' il file di configurazione se presente");
-            config_label.setText("Selezionare file di configurazione da caricare");
-        }
-    }
-
-    /**
-     * Si occupa di aggiornare la view "Impostazione dei metadati" se è stato caricato un nuovo file di config o se la scena è già stata visualizzata
-     */
-    private void tryToUpdateMetadataView() {
-        Navigator.CachedView cachedView = getNav().getCache().get("/ui/metadata-settings/metadata-settings.fxml");
-        if (cachedView == null) {
-            //switch rapido per caricare la metadataSettingsView e poter validare correttamente il checkDatapack
-            getNav().showMetadataSettings();
-            getNav().showFiles();
-        }
-        if (cachedView != null) {
-
-            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            metadataSettingsController.loadMetadataIntoCards();
-            getAppState().getConfigManager().checkDatapack(metadataSettingsController.collectValidMetadataFromCards());
-        }
-    }
-
 
 }

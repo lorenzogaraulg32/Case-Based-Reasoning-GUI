@@ -8,7 +8,7 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 
-<HBox alignment="CENTER_LEFT" maxHeight="50.0" maxWidth="Infinity" minWidth="1174" prefHeight="50.0" prefWidth="1174" styleClass="meta" stylesheets="@../../styles/metadata-card.css, @../../styles/common.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
+<HBox alignment="CENTER_LEFT" maxHeight="50.0" maxWidth="Infinity" minWidth="1174" prefHeight="50.0" prefWidth="1174" styleClass="meta" stylesheets="@../../styles/metadata-card.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
 
 
     <HBox alignment="CENTER" minWidth="168" prefWidth="168" HBox.hgrow="ALWAYS">

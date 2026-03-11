@@ -50,7 +50,7 @@ public class MetadataSettingsController extends ControllerGUI {
              GESTIONE EVENTI
     /---------------------------------*/
     public void onApplyModPressed() {
-        List<MetadataProprieta> list = collectValidMetadataFromCards();
+
         if (new_file_radio.isSelected()) {
             if (getAppState().getConfigManager().saveOnNewFile(getNav())) {
                 setModified(false);
@@ -72,17 +72,8 @@ public class MetadataSettingsController extends ControllerGUI {
              GESTIONE TABELLA
     /---------------------------------*/
 
-    private void loadTableHeader() {
-        try {
-            metadata_table.getChildren().add(new FXMLLoader(getClass().getResource("/ui/metadata-settings/metadata-settings-header.fxml")).load());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
     public void loadTable() {
         metadata_table.getChildren().clear();
-        loadTableHeader();
         File workingFile = getAppState().getConfigManager().getWorkingFileConfig();
         if (workingFile == null) {
             return;
@@ -186,7 +177,7 @@ public class MetadataSettingsController extends ControllerGUI {
      * @param filter filtraggio colonne missing se true, tutte altrimenti
      * @return lista di metadataProprietà presente nella Tabella
      */
-    public List<MetadataProprieta> collectValidMetadataFromCards() {
+    public List<MetadataProprieta> collectMetadataFromCards() {
         List<MetadataProprieta> metadataCollection = new ArrayList<>();
         for (Node node : metadata_table.getChildren()) {
             if (!(node instanceof HBox)) continue;

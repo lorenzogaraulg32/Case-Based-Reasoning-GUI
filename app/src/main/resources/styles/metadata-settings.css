@@ -1,0 +1,23 @@
+.header .label {
+    -fx-font-size: 14px;
+    -fx-min-width: 153px;
+    -fx-text-fill: white;
+    -fx-max-width: infinity;
+    -fx-alignment: center;
+}
+
+.header {
+    -fx-background-color: #0b0b64;
+}
+
+
+.header .separator {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.header .separator .line {
+    -fx-border-color: white;
+    -fx-border-width: 0 1 0 0;
+}
+

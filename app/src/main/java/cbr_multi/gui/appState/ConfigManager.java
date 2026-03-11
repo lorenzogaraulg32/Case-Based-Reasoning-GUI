@@ -6,6 +6,7 @@ import cbrlib.Loader;
 import cbrlib.caso.loader.CaseLoader;
 import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.logging.Logger;
+import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
@@ -137,7 +138,6 @@ public class ConfigManager {
 
             System.out.println(this.packData);
         } catch (Exception e) {
-            System.out.println("Eccezzione trovataaaa");
             e.printStackTrace();
         }
     }
@@ -152,22 +152,63 @@ public class ConfigManager {
         List<MetadataProprieta> metadati = getLoadedMetadataFromController(nav);
         if (metadati == null || metadati.isEmpty()) return;
 
-        //controllo se il logger ha messaggi di errore relativi ai metadati
-        ArrayList<String> errori = Logger.getErrLogs();
-        if (!errori.isEmpty()) {
-            for (String errore : errori) {
-                for (String classe : errorsClassNames) {
-                    //c'è un errore relativo al metadato nel logger, ritorno
-                    if (errore.contains(classe)) return;
+        //ciclo tutti i metadati, ed al primo che mi da errore blocco e ritorno, non è generabile il datapack
+        for (MetadataProprieta metadato : metadati) {
+            validateMetadata(metadato);
+            ArrayList<String> errori = Logger.getErrLogs();
+            if (!errori.isEmpty()) {
+                for (String errore : errori) {
+                    for (String classe : errorsClassNames) {
+                        if (errore.contains(classe)) return;
+                    }
                 }
             }
         }
+
+
         //se arriviamo qua non ci sono errori nel logger
         setDataPackEnabled(true);
     }
 
 
+    //validazione del metadato per riempire il logger
+    public void validateMetadata(MetadataProprieta metadataProprieta) {
+        //se non è nel csv non ha bisogno di validazione
 
+        Logger.clearWarnLogs();
+        Logger.clearErrLogs();
+        try {
+            // costruzione metadata runtime
+            Metadata runtimeMetadata = Metadata.newMetadataFromConfiguration(metadataProprieta);
+
+            // lettura csv
+            CaseLoaderCSV loader = new CaseLoaderCSV(getFileCSV());
+            ArrayList<ArrayList<String>> rows = loader.readHeaderANDFirstLineData();
+
+            ArrayList<String> header = rows.get(0);
+            int columnIndex = header.indexOf(metadataProprieta.nome);
+
+            if (columnIndex == -1) {
+                return;
+            }
+
+            for (int i = 1; i < rows.size(); i++) {
+                ArrayList<String> row = rows.get(i);
+                if (columnIndex >= row.size()) {
+                    continue;
+                }
+
+                String value = row.get(columnIndex);
+                //qui avviene la vera validaizone, quando viene creata la feature
+                runtimeMetadata.newCBRfeature(value);
+            }
+
+        } catch (Exception e) {
+            e.getMessage();
+        }
+    }
+
+    
 
 
     /*---------------------------------/
@@ -244,7 +285,7 @@ public class ConfigManager {
         Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
         if (cachedView != null) {
             MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            return metadataSettingsController.collectValidMetadataFromCards();
+            return metadataSettingsController.collectMetadataFromCards();
         } else {
             return null;
         }

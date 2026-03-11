@@ -1,10 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="cbr_multi.gui.roles_settings.RolesSettingsController"
-            prefHeight="400.0" prefWidth="600.0">
-    <Label text="Feature Roles Layout"/>
-</AnchorPane>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxWidth="1.7976931348623157E308" minWidth="1250.0" prefHeight="865.0" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.RolesSettingsController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
+    </padding>
+
+    <HBox styleClass="role_table_header">
+        <HBox.margin>
+            <Insets top="10.0" />
+        </HBox.margin>
+
+        <VBox alignment="CENTER_LEFT" maxWidth="150.0" spacing="17.0" styleClass="role_table_header" stylesheets="@../../styles/feature-role.css" HBox.hgrow="ALWAYS" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
+            <Label alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" text="Nome Feature" />
+            <Separator />
+            <Label alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" text="Ruolo" />
+            <Separator />
+            <Label alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" text="Metrica di distanza" VBox.vgrow="ALWAYS" />
+            <Separator />
+            <Label alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" text="Peso" />
+         <HBox.margin>
+            <Insets bottom="17.0" top="17.0" />
+         </HBox.margin>
+        </VBox>
+        <ScrollPane HBox.hgrow="ALWAYS">
+            <HBox maxWidth="1.7976931348623157E308" />
+        </ScrollPane>
+    </HBox>
+
+
+    <stylesheets>
+        <URL value="@../../styles/common.css" />
+        <URL value="@../../styles/feature-role.css" />
+    </stylesheets>
+</VBox>

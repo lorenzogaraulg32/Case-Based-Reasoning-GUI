@@ -3,6 +3,7 @@ package cbr_multi.gui.cambio_scene;
 import cbr_multi.gui.ControllerGUI;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 
 /*
  * Controller per bottoni cambio scena
@@ -15,9 +16,10 @@ public class MenuController extends ControllerGUI {
     public Button features_roles_btn;
     public Button experiment_btn;
     public Button validation_btn;
+    public Label header;
 
     @Override
-    public void init(){
+    public void init() {
 
     }
 
@@ -28,6 +30,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().remove("active");
+        header.setText("Caricamento dei files");
     }
 
     public void onMetadataSettingsClicked() {
@@ -37,6 +40,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().remove("active");
+        header.setText("Impostazione dei metadati");
     }
 
     public void onFeaturesRolesClicked() {
@@ -46,6 +50,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().add("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().remove("active");
+        header.setText("Definizione dei ruoli");
     }
 
     public void onExperimentClicked() {
@@ -55,6 +60,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().add("active");
         validation_btn.getStyleClass().remove("active");
+        header.setText("Esperimento");
     }
 
     public void onValidationClicked() {
@@ -64,5 +70,6 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().add("active");
+        header.setText("Validazione");
     }
 }

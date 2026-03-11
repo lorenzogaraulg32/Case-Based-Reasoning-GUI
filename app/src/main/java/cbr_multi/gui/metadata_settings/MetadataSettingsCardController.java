@@ -3,9 +3,7 @@ package cbr_multi.gui.metadata_settings;
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.appState.ConfigManager;
 import cbr_multi.gui.cambio_scene.Navigator;
-import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.logging.Logger;
-import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
@@ -503,36 +501,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
         if (status.contains(MISSING)) {
             return;
         }
-        Logger.clearWarnLogs();
-        Logger.clearErrLogs();
-        try {
-            // costruzione metadata runtime
-            Metadata runtimeMetadata = Metadata.newMetadataFromConfiguration(metadataProprieta);
-
-            // lettura csv
-            CaseLoaderCSV loader = new CaseLoaderCSV(configManager.getFileCSV());
-            ArrayList<ArrayList<String>> rows = loader.readHeaderANDFirstLineData();
-
-            ArrayList<String> header = rows.get(0);
-            int columnIndex = header.indexOf(metadataProprieta.nome);
-
-            if (columnIndex == -1) {
-                return;
-            }
-
-            for (int i = 1; i < rows.size(); i++) {
-                ArrayList<String> row = rows.get(i);
-                if (columnIndex >= row.size()) {
-                    continue;
-                }
-
-                String value = row.get(columnIndex);
-                runtimeMetadata.newCBRfeature(value);
-            }
-
-        } catch (Exception e) {
-            e.getMessage();
-        }
+        configManager.validateMetadata(this.metadataProprieta);
     }
 
 

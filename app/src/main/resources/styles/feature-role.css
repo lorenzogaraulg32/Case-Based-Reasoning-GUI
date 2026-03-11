@@ -1,0 +1,20 @@
+.role_table_header .label {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-alignment: center;
+    -fx-padding: 0 0 0 10;
+}
+
+.role_table_header {
+    -fx-background-color: #0b0b64;
+}
+
+.role_table_header .separator {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.role_table_header .separator.line {
+    -fx-border-color: white;
+    -fx-border-width: 0 1 0 0;
+}

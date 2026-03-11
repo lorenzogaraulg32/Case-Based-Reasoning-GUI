@@ -7,40 +7,31 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="TOP_CENTER" stylesheets="@../../styles/file-upload.css, @../../styles/common.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.files.FilesUploadController">
-    <children>
+<VBox alignment="TOP_CENTER" spacing="6.0" stylesheets="@../../styles/file-upload.css, @../../styles/common.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.files.FilesUploadController">
 
-        <Label styleClass="title" text="Caricamento dei files">
-            <VBox.margin>
-                <Insets bottom="10.0" top="10.0" />
-            </VBox.margin>
-        </Label>
+        <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
+            <Button fx:id="csv_btn" mnemonicParsing="false" onMouseClicked="#onNewCSVClick" styleClass="blue_btn" text="Carica Nuovo CSV" />
+            <Label fx:id="csv_label" text="Nessun file selezionato" />
+        </HBox>
         <Separator prefWidth="200.0" />
-        <VBox>
-            <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
-                <Button fx:id="csv_btn" mnemonicParsing="false" onMouseClicked="#onNewCSVClick" styleClass="button2" text="Carica Nuovo CSV" />
-                <Label fx:id="csv_label" text="Nessun file selezionato" />
-            </HBox>
-         <Separator prefWidth="200.0" />
-            <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
-                <Button fx:id="config_btn" mnemonicParsing="false" onMouseClicked="#onNewConfigClick" styleClass="button2" text="Carica nuovo config file" />
-                <Label fx:id="config_label" text="Nessun file selezionato" />
-            </HBox>
-         <Label text="Oppure" />
-         <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
-            <children>
-               <Button fx:id="default_conf_btn" mnemonicParsing="false" onMouseClicked="#onDefaultClicked" styleClass="button2" text="Crea default" />
-               <Label fx:id="default_conf_label" text="Carica prima il CSV" />
-            </children>
-         </HBox>
-         <Separator prefWidth="200.0" />
-            <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
-                <Button fx:id="datapack_btn" mnemonicParsing="false" onMouseClicked="#onGenerateDataPackClick" styleClass="button2" text="Crea DataPack" />
-                <Label fx:id="datapack_label" styleClass="dataPack_label" text="Nessun file selezionato" />
-            </HBox>
-            <padding>
-                <Insets left="20.0" right="20.0" />
-            </padding>
-        </VBox>
-    </children>
+        <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
+            <Button fx:id="config_btn" mnemonicParsing="false" onMouseClicked="#onNewConfigClick" styleClass="blue_btn" text="Carica nuovo config file" />
+            <Label fx:id="config_label" text="Nessun file selezionato" />
+        </HBox>
+        <Label maxWidth="1.7976931348623157E308" text="Oppure">
+      <padding>
+         <Insets left="10.0" />
+      </padding></Label>
+        <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
+            <Button fx:id="default_conf_btn" mnemonicParsing="false" onMouseClicked="#onDefaultClicked" styleClass="blue_btn" text="Crea default" />
+            <Label fx:id="default_conf_label" text="Carica prima il CSV" />
+        </HBox>
+        <Separator prefWidth="200.0" />
+        <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
+            <Button fx:id="datapack_btn" mnemonicParsing="false" onMouseClicked="#onGenerateDataPackClick" styleClass="blue_btn" text="Crea DataPack" />
+            <Label fx:id="datapack_label" styleClass="dataPack_label" text="Nessun file selezionato" />
+        </HBox>
+        <padding>
+            <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
+        </padding>
 </VBox>

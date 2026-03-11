@@ -10,8 +10,6 @@ import javafx.scene.layout.StackPane;
 public class MainLayoutController extends ControllerGUI {
 
     @FXML
-    public HBox menu;
-    @FXML
     private StackPane content;
     @FXML
     private MenuController menuController;

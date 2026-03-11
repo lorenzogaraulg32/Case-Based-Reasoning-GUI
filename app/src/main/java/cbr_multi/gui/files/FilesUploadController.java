@@ -29,7 +29,7 @@ public class FilesUploadController extends ControllerGUI {
 
     public Label datapack_label;
     private String datapackStringInvalid = "Non e' possibile generare il datapack, controllare di aver caricato i files, la loro correttezza e di aver salvato le modifiche";
-    private String datapackStringAlreadyExisting = "Il dataPack è stato generato, una nuova pressione sovrascrivera' l'attuale!";
+    private String datapackStringAlreadyExisting = "Il dataPack e' stato generato, una nuova pressione sovrascrivera' l'attuale!";
     private String datapackStringok = "E' Possibile generare il dataPack";
 
 

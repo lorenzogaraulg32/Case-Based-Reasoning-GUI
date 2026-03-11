@@ -8,6 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.Separator;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -36,8 +37,7 @@ public class MetadataSettingsController extends ControllerGUI {
 
     @Override
     public void init() {
-        if (getAppState().getConfigManager().getWorkingFileConfig() == null) {
-        } else {
+        if (!(getAppState().getConfigManager().getWorkingFileConfig() == null)) {
             if (metadata_table.getChildren().isEmpty()) {
                 loadTable();
             }
@@ -94,6 +94,9 @@ public class MetadataSettingsController extends ControllerGUI {
                     status.add(MISSING);
                 }
                 metadata_table.getChildren().add(createMetadataCard(metadata, status));
+                Separator separator = new Separator();
+                separator.getStyleClass().add("black");
+                metadata_table.getChildren().add(separator);
             }
             //ciclo per le colonne che sono nel csv ma non nel config (aggiunte automaticamente con default values)
             for (int i = 0; i < csvHeader.size(); i++) {
@@ -103,8 +106,9 @@ public class MetadataSettingsController extends ControllerGUI {
                 metadata.nome = csvHeader.get(i);
                 metadata_table.getChildren().add(createMetadataCard(metadata, status));
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (Exception IOException) {
+            System.out.println("FXML PATH IS INCORRECT - Metadata Settings");
+            IOException.printStackTrace();
         }
     }
 

@@ -2,7 +2,6 @@
     -fx-text-fill: white;
     -fx-font-size: 14px;
     -fx-alignment: center;
-    -fx-padding: 0 0 0 10;
 }
 
 .role_table_header {
@@ -14,7 +13,44 @@
     -fx-background-color: transparent;
 }
 
-.role_table_header .separator.line {
+.role_table_header .separator .line {
     -fx-border-color: white;
+    -fx-border-width: 1 0 0 0;
+}
+
+.separator.black {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.separator.black .line {
+    -fx-border-color: black;
     -fx-border-width: 0 1 0 0;
+}
+
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10px;
+    -fx-padding: 0;
+}
+
+.scroll-bar:horizontal .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #6b6b6b;
+    -fx-background-radius: 10px;
+}
+
+.scroll-bar:horizontal .increment-button,
+.scroll-bar:horizontal .decrement-button {
+    -fx-padding: 0;
+    -fx-opacity: 0;
+}
+
+.scroll-bar:horizontal .increment-arrow,
+.scroll-bar:horizontal .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
 }

@@ -1,0 +1,17 @@
+.label {
+    -fx-font-size: 14px;
+    -fx-alignment: center;
+    -fx-max-width: 150px;
+    -fx-min-width: 150px;
+    -fx-pref-width: 150px;
+}
+
+.separator {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.separator .line {
+    -fx-border-color: black;
+    -fx-border-width: 1 0 0 0;
+}

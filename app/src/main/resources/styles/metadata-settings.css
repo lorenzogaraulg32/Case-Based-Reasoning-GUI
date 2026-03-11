@@ -21,3 +21,12 @@
     -fx-border-width: 0 1 0 0;
 }
 
+.separator.black {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.separator.black .line {
+    -fx-border-color: black;
+    -fx-border-width: 1 0 0 0;
+}

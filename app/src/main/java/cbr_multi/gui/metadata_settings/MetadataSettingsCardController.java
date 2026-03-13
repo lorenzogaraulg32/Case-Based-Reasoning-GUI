@@ -16,10 +16,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
 
@@ -37,7 +34,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
     //enum per lo stato di un metadata proprietà
     public enum metadataStatus {
-        MISSING, AUTO_GENERATED, ERROR, WARNING
+        MISSING, AUTO_GENERATED, ERROR, WARNING, DUPLICATE
     }
 
 
@@ -47,14 +44,12 @@ public class MetadataSettingsCardController extends ControllerGUI {
     //dati necessari
     private MetadataProprieta metadataProprieta;
     private Node card;
-    private ArrayList<metadataStatus> status;
+    private EnumSet<metadataStatus> status;
     private String oldRange = null;
     private Navigator navigator;
 
     //campi grafici
     public Label nome_label;
-    public Button autoIcon;
-    public Button missingCsvIcon;
     public ChoiceBox<String> tipo_box;
     public CheckBox opzionale_box;
     public HBox range_hBox;
@@ -63,6 +58,10 @@ public class MetadataSettingsCardController extends ControllerGUI {
     public CheckBox strong_range_box;
     public ChoiceBox<String> dist_func_box;
     public Label stato_label;
+
+    public Button autoIcon;
+    public Button missingCsvIcon;
+    public Button dupeIcon;
 
 
     /*---------------------------------/
@@ -76,7 +75,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
      * @param card              nodo grafico della card
      * @param status            stato iniziale del metadato (vedi enum {@link metadataStatus})
      */
-    public void setFields(MetadataProprieta metadataProprieta, Node card, ArrayList<metadataStatus> status, ConfigManager configManager) {
+    public void setFields(MetadataProprieta metadataProprieta, Node card, EnumSet<metadataStatus> status, ConfigManager configManager) {
         this.card = card;
         this.status = status;
         this.metadataProprieta = metadataProprieta;
@@ -246,7 +245,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
         if (cachedView != null) {
             MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
             metadataSettingsController.setModified(isModified);
-            metadataSettingsController.init();
+            metadataSettingsController.refreshWarningText();
         }
     }
 
@@ -434,11 +433,13 @@ public class MetadataSettingsCardController extends ControllerGUI {
     private void addIcons() {
         if (status.contains(MISSING)) showMissingCsvIcon();
         if (status.contains(AUTO_GENERATED)) showAutoIcon();
+        if (status.contains(DUPLICATE)) showDupIcon();
     }
+
 
     //colorazione della card in base allo stato
     private void colorCards() {
-        if (status.contains(ERROR)) {
+        if (status.contains(ERROR) || status.contains(DUPLICATE)) {
             card.getStyleClass().add("error");
         } else if (status.contains(WARNING)) {
             card.getStyleClass().add("war");
@@ -489,6 +490,9 @@ public class MetadataSettingsCardController extends ControllerGUI {
                     if (!status.contains(WARNING)) status.add(WARNING);
                 }
             }
+        }else if(status.contains(DUPLICATE)){
+            stato_label.setText("Duplicato, verra' ignorato");
+            stato_label.setTooltip(new Tooltip("Duplicato, verra' ignorato"));
         } else {
             stato_label.setText("Valido");
             stato_label.setTooltip(new Tooltip("Valido"));
@@ -497,8 +501,8 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
     //validazione del metadato per riempire il logger
     private void validateMetadata() {
-        //se non è nel csv non ha bisogno di validazione
-        if (status.contains(MISSING)) {
+        //se non è nel csv o è duplicato non ha bisogno di validazione
+        if (status.contains(MISSING) || status.contains(DUPLICATE)) {
             return;
         }
         configManager.validateMetadata(this.metadataProprieta);
@@ -518,6 +522,11 @@ public class MetadataSettingsCardController extends ControllerGUI {
         missingCsvIcon.setManaged(false);
         missingCsvIcon.setGraphic(null);
         missingCsvIcon.setTooltip(null);
+
+        dupeIcon.setVisible(false);
+        dupeIcon.setManaged(false);
+        dupeIcon.setGraphic(null);
+        dupeIcon.setTooltip(null);
     }
 
     private void showAutoIcon() {
@@ -538,6 +547,14 @@ public class MetadataSettingsCardController extends ControllerGUI {
         missingCsvIcon.setTooltip(new Tooltip("Non presente nel CSV: verra' ignorato."));
     }
 
+    private void showDupIcon() {
+        dupeIcon.setVisible(true);
+        dupeIcon.setManaged(true);
+        FontIcon ico = new FontIcon("fas-clone");
+        ico.setIconSize(14);
+        dupeIcon.setGraphic(ico);
+        dupeIcon.setTooltip(new Tooltip("Duplicato: verra' ignorato."));
+    }
 
 
 
@@ -567,11 +584,11 @@ public class MetadataSettingsCardController extends ControllerGUI {
         return metadataProprieta;
     }
 
-    public ArrayList<metadataStatus> getStatus() {
+    public EnumSet<metadataStatus> getStatus() {
         return status;
     }
 
-    public void setStatus(ArrayList<metadataStatus> status) {
+    public void setStatus(EnumSet<metadataStatus> status) {
         this.status = status;
     }
 }

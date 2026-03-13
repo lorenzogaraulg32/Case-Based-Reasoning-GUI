@@ -14,13 +14,11 @@ import javafx.scene.layout.VBox;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 import static cbr_multi.gui.cambio_scene.AlertCollection.infoAlert;
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus;
-import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.AUTO_GENERATED;
-import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.MISSING;
+import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
 
 public class MetadataSettingsController extends ControllerGUI {
 
@@ -94,25 +92,33 @@ public class MetadataSettingsController extends ControllerGUI {
         try {
 
             ArrayList<String> csvHeader = new CaseLoaderCSV(getAppState().getConfigManager().getFileCSV()).readHeaderANDFirstLineData().get(0);
+            Set<String> added = new HashSet<>();
             List<String> configLines = Files.readAllLines(workingFile.toPath());
 
             //ciclo per le colonne che sono sia nel csv che nel config
             for (String line : configLines) {
                 MetadataProprieta metadata = gson.fromJson(line, MetadataProprieta.class);
-                ArrayList<metadataStatus> status = new ArrayList<>();
+                EnumSet<metadataStatus> status = EnumSet.noneOf(metadataStatus.class);
                 if (csvHeader.contains(metadata.nome)) {
                     csvHeader.remove(metadata.nome);
+                    added.add(metadata.nome);
                 } else {
-                    status.add(MISSING);
+                    if (added.contains(metadata.nome)) {
+                        status.add(DUPLICATE);
+                    } else {
+                        status.add(MISSING);
+                    }
                 }
+
                 metadata_table.getChildren().add(createMetadataCard(metadata, status));
+
                 Separator separator = new Separator();
                 separator.getStyleClass().add("black");
                 metadata_table.getChildren().add(separator);
             }
             //ciclo per le colonne che sono nel csv ma non nel config (aggiunte automaticamente con default values)
             for (int i = 0; i < csvHeader.size(); i++) {
-                ArrayList<metadataStatus> status = new ArrayList<>();
+                EnumSet<metadataStatus> status = EnumSet.noneOf(metadataStatus.class);
                 status.add(AUTO_GENERATED);
                 MetadataProprieta metadata = MetadataProprieta.defaults();
                 metadata.nome = csvHeader.get(i);
@@ -130,7 +136,7 @@ public class MetadataSettingsController extends ControllerGUI {
      * @return l'hbox che rapresenta il metadato graficamente
      * @throws IOException IOException se il file FXML della card non puo' essere caricato
      */
-    private HBox createMetadataCard(MetadataProprieta metadata, ArrayList<metadataStatus> status) throws IOException {
+    private HBox createMetadataCard(MetadataProprieta metadata, EnumSet<metadataStatus> status) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/metadata-settings/metadata-settings-card.fxml"));
         HBox card = fxmlLoader.load();
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -149,7 +155,7 @@ public class MetadataSettingsController extends ControllerGUI {
               UPDATE GRAFICI
     /---------------------------------*/
 
-    private void refreshWarningText() {
+    public void refreshWarningText() {
         if (getAppState().getConfigManager().getWorkingFileConfig() == null) {
             mod_box.setDisable(true);
             warn_label.setText("Caricare un file di configurazione!");
@@ -236,7 +242,7 @@ public class MetadataSettingsController extends ControllerGUI {
             Object c = node.getProperties().get("controller");
             if (c instanceof MetadataSettingsCardController controller) {
                 //recupero solo i metadati validi!
-                if (!controller.getStatus().contains(MISSING)) {
+                if (!controller.getStatus().contains(MISSING) && !controller.getStatus().contains(DUPLICATE)) {
                     MetadataProprieta metadata = controller.getMetadataProprieta();
                     metadataCollection.add(metadata);
                 }

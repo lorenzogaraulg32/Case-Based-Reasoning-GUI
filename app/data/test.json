@@ -18,3 +18,4 @@
 {"nome":"goals_last_season","tipo":"numero","range":"0;50","opzionale":false,"strongRange":false,"funzionedistanza":"default"}
 {"nome":"assists_last_season","tipo":"numero","range":"0;50","opzionale":false,"strongRange":false,"funzionedistanza":"default"}
 {"nome":"training_focus","tipo":"composito","range":"defense;positioning;playmaking;control;finishing;movement;dribbling;speed;pressing;passing;vision;strength","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
+{"nome":"training_focus","tipo":"composito","range":"defense;positioning;playmaking;control;finishing;movement;dribbling;speed;pressing;passing;vision;strength","opzionale":true,"strongRange":false,"funzionedistanza":"default"}

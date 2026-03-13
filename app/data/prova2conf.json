@@ -3,4 +3,3 @@
 {"nome":"t4","tipo":"stringa","range":"pippo4;ciao4","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
 {"nome":"pippo","tipo":"stringa","range":"aa;bb","opzionale":true,"strongRange":false,"funzionedistanza":"default","customProprieta":{}}
 {"nome":"compes","tipo":"stringa","range":"","opzionale":true,"strongRange":false,"funzionedistanza":"default","customProprieta":{}}
-{"

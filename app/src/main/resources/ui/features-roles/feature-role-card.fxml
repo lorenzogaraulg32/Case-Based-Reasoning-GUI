@@ -9,16 +9,16 @@
 
 <VBox alignment="CENTER" maxHeight="203.0" maxWidth="150.0" minHeight="203.0" minWidth="150.0" prefHeight="203.0" prefWidth="150.0" stylesheets="@../../styles/feature-role-card.css" HBox.hgrow="ALWAYS" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.FeatureRoleCardController">
 
-    <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0">
+    <HBox alignment="CENTER" maxHeight="50.0" maxWidth="150.0" minHeight="50.0" prefHeight="50.0" styleClass="feature-name">
         <Label fx:id="feature_name" />
     </HBox>
     <Separator />
     <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0">
-        <ChoiceBox fx:id="role_box" maxWidth="140.0" minWidth="140.0" prefWidth="140.0" />
+        <ChoiceBox fx:id="role_box" maxHeight="28.0" maxWidth="120.0" minHeight="28.0" minWidth="120.0" prefHeight="28.0" prefWidth="120.0" />
     </HBox>
     <Separator />
     <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0">
-        <ChoiceBox fx:id="dist_box" maxWidth="140.0" minWidth="140.0" prefWidth="140.0" HBox.hgrow="ALWAYS" />
+        <ChoiceBox fx:id="dist_box" maxHeight="28.0" maxWidth="120.0" minHeight="28.0" minWidth="120.0" prefHeight="28.0" prefWidth="120.0" HBox.hgrow="ALWAYS" />
     </HBox>
     <Separator />
     <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" VBox.vgrow="ALWAYS">

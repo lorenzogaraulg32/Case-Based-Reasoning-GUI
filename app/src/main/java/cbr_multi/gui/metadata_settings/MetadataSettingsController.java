@@ -6,9 +6,7 @@ import cbrlib.metadata.MetadataProprieta;
 import com.google.gson.Gson;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.Separator;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -27,11 +25,18 @@ import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.met
 public class MetadataSettingsController extends ControllerGUI {
 
     public VBox metadata_table;
+
     public Label warn_label;
     public HBox mod_box;
 
     public RadioButton new_file_radio;
     public RadioButton mod_file_radio;
+
+    //scrollPane
+    public ScrollBar externalScrollbar;
+    public ScrollPane scrollPane;
+    private boolean scrollListenersInitialized = false;
+
     //utile solo per il display del label per il warning di salvataggio modifiche
     private boolean isModified = false;
 
@@ -40,9 +45,16 @@ public class MetadataSettingsController extends ControllerGUI {
         if (!(getAppState().getConfigManager().getWorkingFileConfig() == null)) {
             if (metadata_table.getChildren().isEmpty()) {
                 loadTable();
+
             }
         }
+        if (!scrollListenersInitialized) {
+            scrollBarListeners();
+            scrollListenersInitialized = true;
+        }
+        customScrollBar();
         refreshWarningText();
+
     }
 
 
@@ -170,6 +182,42 @@ public class MetadataSettingsController extends ControllerGUI {
         mod_file_radio.setSelected(true);
     }
 
+    private void customScrollBar() {
+        int maxVisibleRows = 10;
+
+        int rows = metadata_table.getChildren().size();
+        double visibleAmount = Math.min(rows, maxVisibleRows);
+        double maxScroll = Math.max(0, rows - visibleAmount);
+
+        externalScrollbar.setMin(0);
+        externalScrollbar.setMax(maxScroll);
+        externalScrollbar.setVisibleAmount(visibleAmount);
+        externalScrollbar.setUnitIncrement(1);
+        externalScrollbar.setBlockIncrement(visibleAmount);
+    }
+
+    private void scrollBarListeners() {
+        externalScrollbar.valueProperty().addListener((obs, oldVal, newVal) -> {
+            double maxScroll = externalScrollbar.getMax();
+
+            if (maxScroll <= 0) {
+                scrollPane.setVvalue(0);
+            } else {
+                scrollPane.setVvalue(newVal.doubleValue() / maxScroll);
+            }
+        });
+
+        scrollPane.vvalueProperty().addListener((obs, oldVal, newVal) -> {
+            double maxScroll = externalScrollbar.getMax();
+
+            if (maxScroll <= 0) {
+                externalScrollbar.setValue(0);
+            } else {
+                externalScrollbar.setValue(newVal.doubleValue() * maxScroll);
+            }
+        });
+    }
+
 
 
 
@@ -187,7 +235,11 @@ public class MetadataSettingsController extends ControllerGUI {
             if (!(node instanceof HBox)) continue;
             Object c = node.getProperties().get("controller");
             if (c instanceof MetadataSettingsCardController controller) {
-                metadataCollection.add(controller.getMetadataProprieta());
+                //recupero solo i metadati validi!
+                if (!controller.getStatus().contains(MISSING)) {
+                    MetadataProprieta metadata = controller.getMetadataProprieta();
+                    metadataCollection.add(metadata);
+                }
             }
         }
         return metadataCollection;

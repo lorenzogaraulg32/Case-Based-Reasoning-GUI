@@ -7,6 +7,7 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
 <VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.FeatureRolesSettingsController">
     <padding>
@@ -40,6 +41,80 @@
             <HBox fx:id="feature_table" maxWidth="1.7976931348623157E308" />
         </ScrollPane>
     </HBox>
+   <Separator prefWidth="200.0" />
+   <Label text="Peso:" textFill="RED">
+      <VBox.margin>
+         <Insets />
+      </VBox.margin>
+      <font>
+         <Font name="System Bold" size="14.0" />
+      </font>
+   </Label>
+   <Label text="Min = 0.1, Default = 1, Max = 10">
+      <font>
+         <Font size="14.0" />
+      </font>
+      <VBox.margin>
+         <Insets top="-10.0" />
+      </VBox.margin>
+   </Label>
+   <Label text="Step: 0.1">
+      <font>
+         <Font size="14.0" />
+      </font>
+   </Label>
+   <Separator prefWidth="200.0" />
+   <Label text="Ruolo:" textFill="RED">
+      <font>
+         <Font name="System Bold" size="14.0" />
+      </font>
+   </Label>
+   <HBox>
+      <VBox.margin>
+         <Insets />
+      </VBox.margin>
+      <children>
+         <Label text="Esclusa" underline="true">
+            <font>
+               <Font name="System Italic" size="14.0" />
+            </font>
+         </Label>
+         <Label text=" La feature non verrà usata per la predizione">
+            <font>
+               <Font size="14.0" />
+            </font>
+         </Label>
+      </children>
+   </HBox>
+   <HBox>
+      <children>
+         <Label text="Descrizione:" underline="true">
+            <font>
+               <Font name="System Italic" size="14.0" />
+            </font>
+         </Label>
+         <Label text=" La feature descrive un caso (viene usata come predizione)">
+            <font>
+               <Font size="14.0" />
+            </font>
+         </Label>
+      </children>
+   </HBox>
+   <HBox>
+      <children>
+         <Label text="Soluzione:" underline="true">
+            <font>
+               <Font name="System Italic" size="14.0" />
+            </font>
+         </Label>
+         <Label text=" La feature sarà il risultato della predizione">
+            <font>
+               <Font size="14.0" />
+            </font>
+         </Label>
+      </children>
+   </HBox>
+   <Separator prefWidth="200.0" />
 
 
     <stylesheets>

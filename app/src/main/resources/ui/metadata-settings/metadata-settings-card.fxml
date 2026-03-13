@@ -8,7 +8,7 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 
-<HBox alignment="CENTER_LEFT" maxHeight="50.0" maxWidth="Infinity" minWidth="1174" prefHeight="50.0" prefWidth="1174" styleClass="meta" stylesheets="@../../styles/metadata-card.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
+<HBox alignment="CENTER_LEFT" maxHeight="49.0" maxWidth="Infinity" minHeight="49.0" minWidth="1160.0" prefHeight="49.0" prefWidth="1160.0" styleClass="meta" stylesheets="@../../styles/metadata-card.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsCardController">
 
 
     <HBox alignment="CENTER" minWidth="168" prefWidth="168" HBox.hgrow="ALWAYS">
@@ -65,7 +65,7 @@
 
     <Separator orientation="VERTICAL" />
 
-    <HBox alignment="CENTER" minWidth="168" prefWidth="168" HBox.hgrow="ALWAYS">
+    <HBox alignment="CENTER" HBox.hgrow="ALWAYS">
         <Label fx:id="stato_label" alignment="CENTER" contentDisplay="CENTER" maxWidth="Infinity" text="Stato" />
     </HBox>
 

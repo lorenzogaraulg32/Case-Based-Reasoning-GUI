@@ -30,7 +30,6 @@ public class ConfigManager {
 
 
     private File fileCSV;
-
     private File uploadedFileConfig;
     private File workingFileConfig;
 

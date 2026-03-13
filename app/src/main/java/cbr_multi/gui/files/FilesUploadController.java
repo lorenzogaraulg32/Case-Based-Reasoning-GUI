@@ -94,7 +94,6 @@ public class FilesUploadController extends ControllerGUI {
             //Tentativo di caricamento metadati, se il file è malformato Eccezzione, caricamento non consentito per ora
             MetadataLoaderJson metaLoader = new MetadataLoaderJson(file);
             metaLoader.loadConfig();
-            //if (configManager.isDefaultGenerated())
             configManager.clearConfigState(getNav());
             configManager.setUploadedFileConfig(file);
             configManager.generateWorkingFile(file);

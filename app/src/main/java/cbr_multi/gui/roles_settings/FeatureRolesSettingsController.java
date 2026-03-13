@@ -37,7 +37,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         feature_table.getChildren().clear();
         ArrayList<String> nomiFeature = datapack.getNomiFeature();
         Hashtable<String, Integer> featureRoles = datapack.getAllFeaturesUsage();
-
+        int count = 0;
         try {
             for (String feature : nomiFeature) {
                 //ciclo tutte le features e recupero i dati utili
@@ -47,11 +47,12 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
                 //costruisco la card
 
-                feature_table.getChildren().add(createFeatureCard(metadata, role, nome, datapack));
+                feature_table.getChildren().add(createFeatureCard(metadata, role, nome, datapack, count));
                 Separator separator = new Separator(Orientation.VERTICAL);
                 separator.getStyleClass().add("black");
                 separator.setMaxHeight(Double.MAX_VALUE);
                 feature_table.getChildren().add(separator);
+                count++;
             }
         } catch (Exception IOException) {
             System.out.println("FXML PATH IS INCORRECT - feature roles");
@@ -60,7 +61,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
     }
 
-    private VBox createFeatureCard(Metadata metadata, Integer role, String nome, PackData datapack) throws IOException {
+    private VBox createFeatureCard(Metadata metadata, Integer role, String nome, PackData datapack, int count) throws IOException {
         System.out.println(
                 getClass().getResource("/ui/feature-roles/feature-role-card.fxml")
         );
@@ -70,9 +71,14 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         card.setMaxWidth(Double.MAX_VALUE);
         FeatureRoleCardController cardController = fxmlLoader.getController();
 
+        if (count % 2 == 0) {
+            card.getStyleClass().add("card-even");
+        }
+
         cardController.setFields(datapack, metadata, role, nome, getAppState().getConfigManager());
         cardController.setNav(getNav());
         card.getProperties().put("controller", cardController);
+
         return card;
     }
 

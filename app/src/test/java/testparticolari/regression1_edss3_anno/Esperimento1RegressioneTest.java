@@ -6,11 +6,13 @@ import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
-import cbrlib.packagedata.Regression.validation.ValidationRegressionFoldsResults;
-import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
-import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
-import cbrlib.plugin_components.analyze_result.regression.MediaCampionaria;
+import cbrlib.packagedata.strategy.inference.Regression.Regression;
+import cbrlib.packagedata.strategy.inference.Regression.validation.ValidationRegressionFoldsResults;
+
+import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.validation.ValidationStrategy;
 import cbrlib.plugin_components.strategyretrival.knn;
+import cbrlib.plugin_components.strategyvalidation.KFold;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import org.junit.jupiter.api.Test;
 
@@ -79,16 +81,29 @@ public class Esperimento1RegressioneTest {
 
         //retrival Strategy
         RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
-        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(10));
+            //predispongo i parametri per la retrival Strategy
+            HashMap<String, String> param = new HashMap<>(); param.put("K_Nearest",String.valueOf(10));
         RtvlStrtg.setParameter(param);
+
+        //inference Strategy
+        Regression clsStrg = Regression.newRegressionStrategy("Media_campionaria");
+            //predispongo la classe con i suoi parametri
+            HashMap<String, String> paramClsStrg = new HashMap<>();
+            //paramClsStrg.put("High_correlation",String.valueOf(0.8));
+            //paramClsStrg.put("Medium_correlation",String.valueOf(0.5));
+            //paramClsStrg.put("Low_correlation",String.valueOf(0.2));
+            //set parametri per il classificatore
+        clsStrg.setParameter(paramClsStrg);
+
 
         //Validation Strategy
         ValidationStrategy VldtnStrtg = new LeaveOneOut();
-        //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
+            //predispongo i parametri per la Validation Strategy
+            //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
         //VldtnStrtg.setParameter(paramValidation);
 
-
-        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
+        //init
+        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
 
         System.out.println("\n\n ================= Result ===============\n\n");
 
@@ -150,15 +165,29 @@ public class Esperimento1RegressioneTest {
 
         //retrival Strategy
         RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
-        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(10));
+        //predispongo i parametri per la retrival Strategy
+        HashMap<String, String> param = new HashMap<>(); param.put("K_Nearest",String.valueOf(10));
         RtvlStrtg.setParameter(param);
 
-        //Validation Strategy
-        ValidationStrategy VldtnStrtg = new LeaveOneOut();
-        //HashMap<String, String> paramValidation = new HashMap<String,String>(); paramValidation.put("testSetSize",String.valueOf(80));
-        //VldtnStrtg.setParameter(paramValidation);
+        //inference Strategy
+        Regression clsStrg = Regression.newRegressionStrategy("Media_campionaria");
+        //predispongo la classe con i suoi parametri
+        HashMap<String, String> paramClsStrg = new HashMap<>();
+        //paramClsStrg.put("High_correlation",String.valueOf(0.8));
+        //paramClsStrg.put("Medium_correlation",String.valueOf(0.5));
+        //paramClsStrg.put("Low_correlation",String.valueOf(0.2));
+        //set parametri per il classificatore
+        clsStrg.setParameter(paramClsStrg);
 
-        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
+
+        //Validation Strategy
+        ValidationStrategy VldtnStrtg = new KFold();
+            //predispongo i parametri per la Validation Strategy
+            HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("Kiteration",String.valueOf(76));
+        VldtnStrtg.setParameter(paramValidation);
+
+        //init
+        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
 
         System.out.println("\n\n ================= Result ===============\n\n");
 

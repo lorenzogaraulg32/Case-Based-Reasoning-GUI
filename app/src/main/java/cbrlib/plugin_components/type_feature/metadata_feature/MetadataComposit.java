@@ -12,8 +12,8 @@ import com.google.gson.JsonObject;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.plugin_components.type_feature.feature.FeatureComposit;
 import cbrlib.feature.Feature;
-import cbrlib.logging.ErrorMsg;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.ErrorMsg;
+import cbrlib.logging_exception.logger.Logger;
 
 @PluginableItem(typeAddon = PluginableType.MetadataType)
 @CommonName(name = "composito")

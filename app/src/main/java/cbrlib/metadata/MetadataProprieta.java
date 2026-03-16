@@ -7,7 +7,7 @@ import cbrlib.plugincomponentssystem.annotation.specification.DefaultLabel;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 
 /**
  * <p> questa classe rappresenta un JsonObject deserializzato dal configFile</p>

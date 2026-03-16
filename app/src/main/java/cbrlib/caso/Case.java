@@ -4,9 +4,9 @@ import java.io.PrintStream;
 import java.util.*;
 
 import cbrlib.feature.Feature;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
-import cbrlib.logging.ErrorMsg;
+import cbrlib.logging_exception.logger.ErrorMsg;
 import com.google.gson.JsonObject;
 
 public class Case {

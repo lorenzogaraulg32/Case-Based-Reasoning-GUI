@@ -3,7 +3,7 @@ package cbrlib.packagedata.classification;
 import cbrlib.feature.Feature;
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
-import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.strategy.inference.classificazione.validation.MulticlassConfusionMatrix;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ public class MultiClassMatrixConfusionTest {
 
     // Implementazione di Metadata per i test
     private static class TestMetadata implements Metadata {
-        private ArrayList<Object> range;
+        private final ArrayList<Object> range;
 
         public TestMetadata(ArrayList<Object> range) {
             this.range = range;

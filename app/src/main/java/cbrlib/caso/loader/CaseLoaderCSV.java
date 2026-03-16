@@ -1,8 +1,8 @@
 package cbrlib.caso.loader;
 
 import cbrlib.caso.Case;
-import cbrlib.logging.ErrorMsg;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.ErrorMsg;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.packagedata.PackData;
 import com.opencsv.CSVParser;
 import com.opencsv.CSVParserBuilder;

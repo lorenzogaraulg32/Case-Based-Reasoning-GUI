@@ -7,16 +7,16 @@ import cbrlib.caso.Case;
 import cbrlib.caso.CaseResult;
 import cbrlib.feature.default_type.FeatureString;
 import cbrlib.feature.Feature;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
-import cbrlib.packagedata.Regression.validation.RegressionFold;
-import cbrlib.packagedata.Regression.validation.ValidationRegressionFoldsResults;
-import cbrlib.packagedata.classificazione.Classification;
-import cbrlib.packagedata.Regression.Regression;
-import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
-import cbrlib.packagedata.classificazione.validation.ValidationClassificationFoldsResults;
-import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
-import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
+import cbrlib.packagedata.strategy.inference.Regression.validation.RegressionFold;
+import cbrlib.packagedata.strategy.inference.Regression.validation.ValidationRegressionFoldsResults;
+import cbrlib.packagedata.strategy.inference.classificazione.Classification;
+import cbrlib.packagedata.strategy.inference.Regression.Regression;
+import cbrlib.packagedata.strategy.inference.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.strategy.inference.classificazione.validation.ValidationClassificationFoldsResults;
+import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.validation.ValidationStrategy;
 import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
 import cbrlib.plugincomponentssystem.annotation.SupportedOperation;
 import cbrlib.utils.Pair;
@@ -303,29 +303,8 @@ public class PackData {
             throw new IllegalArgumentException("this Feature is not a Result Feature");
         }
 
-        ArrayList<Double> numElm = new ArrayList<>();
-        //per ogni caso risultato
-        for (CaseResult casoR : CaseResult)
-        {
-            //get Feature target
-            Object FtrValue = casoR.getFeature(nomeFeature).getValore();
-
-            //if is not null
-            if (FtrValue != null)
-            {
-                //need to be Double type or error
-                if ( !(FtrValue instanceof Double) )
-                {
-                    throw new IllegalArgumentException("no Double value");
-                }
-
-                numElm.add( (Double) FtrValue );
-            }
-            //else FtrValue is null ignore
-
-        }
-
-        return regCalc.Calcolate(numElm);
+        regCalc.load(CaseResult, nomeFeature);
+        return regCalc.getResult();
     }
 
 
@@ -432,7 +411,6 @@ public class PackData {
         }
 
         //check if feature is a result feature
-        Boolean ciao = this.featureUsage.get(nomeFeature) == 2;
         if (this.featureUsage.get(nomeFeature) != 2)
         {
             Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
@@ -440,7 +418,7 @@ public class PackData {
         }
 
         algo_clf.load(caseResults,nomeFeature);
-        return algo_clf.calcolate();
+        return algo_clf.getResult();
     }
 
     public ValidationClassificationFoldsResults ValidationForClassification(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
@@ -528,3 +506,7 @@ public class PackData {
     }
 
 }
+
+//  /\_/\
+// ( o.o )
+//  > ^ <

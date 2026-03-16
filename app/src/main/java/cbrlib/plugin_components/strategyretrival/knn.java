@@ -2,9 +2,9 @@ package cbrlib.plugin_components.strategyretrival;
 
 
 import cbrlib.caso.Case;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
-import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -17,7 +17,7 @@ import java.util.*;
 public class knn extends RetrivalStrategy {
 
     /* accepted parameter */
-    public static final Set<String> ACCEPTED_PARAMETERS = Collections.unmodifiableSet(
+    private static final Set<String> ACCEPTED_PARAMETERS = Collections.unmodifiableSet(
             Set.of("K_Nearest")
     );
 

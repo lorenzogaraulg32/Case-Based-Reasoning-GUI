@@ -22,8 +22,8 @@ import com.google.gson.Gson;
 
 
 import cbrlib.metadata.default_type.MetadataString;
-import cbrlib.logging.ErrorMsg;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.ErrorMsg;
+import cbrlib.logging_exception.logger.Logger;
 import com.google.gson.JsonSyntaxException;
 
 public class MetadataLoaderJson implements MetadataLoader {

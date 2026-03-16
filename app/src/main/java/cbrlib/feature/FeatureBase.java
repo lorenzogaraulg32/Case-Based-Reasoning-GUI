@@ -1,6 +1,6 @@
 package cbrlib.feature;
 
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 
 public abstract class FeatureBase implements Feature {
 

@@ -11,7 +11,7 @@ import cbrlib.metadata.distance.FeatureDistanceFunction;
 import com.google.gson.JsonObject;
 
 import cbrlib.feature.Feature;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 
 /**
  *

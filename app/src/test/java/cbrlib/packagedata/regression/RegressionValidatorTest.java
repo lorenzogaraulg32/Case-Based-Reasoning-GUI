@@ -1,6 +1,6 @@
 package cbrlib.packagedata.regression;
 
-import cbrlib.packagedata.Regression.validation.RegressionFold;
+import cbrlib.packagedata.strategy.inference.Regression.validation.RegressionFold;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

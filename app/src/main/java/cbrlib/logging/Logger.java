@@ -37,7 +37,7 @@ public class Logger {
 
     public static void writeLogsErr(String nomeClass, String log) {
         generalWriteLogs(nomeClass, Logger.Error, log);
-        logsError.add("From: "+nomeClass+" STATUS: "+Logger.Error+" MESSAGE: "+log);
+        logsError.add("From: " + nomeClass + " STATUS: " + Logger.Error + " MESSAGE: " + log);
     }
 
     public static void clearWarnLogs() {

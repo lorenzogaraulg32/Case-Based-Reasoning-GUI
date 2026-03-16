@@ -1,12 +1,11 @@
 .label {
     -fx-font-size: 14px;
-    -fx-pref-width: 153px;
     -fx-alignment: center;
+    -fx-padding: 0 10 0 10;
 }
 
 .choice-box {
     -fx-font-size: 12px;
-    -fx-pref-width: 143px;
     -fx-pref-height: 30px;
     -fx-min-height: 30px;
     -fx-max-height: 30px;
@@ -38,13 +37,12 @@
 
 .edit-button {
     -fx-background-color: transparent;
-
     -fx-padding: 2 6 2 6;
     -fx-cursor: hand;
 }
 
 .edit-button .ikonli-font-icon {
-    -fx-icon-color: white;
+    -fx-icon-color: black;
 }
 
 .icon {
@@ -56,3 +54,14 @@
     -fx-icon-color: orange;
 }
 
+.table-column {
+    -fx-padding: 0 10 0 10;
+    -fx-min-width: 153px;
+    -fx-pref-width: 153px;
+}
+
+.table-column-last {
+    -fx-padding: 0 10 0 10;
+    -fx-min-width: 143px;
+    -fx-pref-width: 143px;
+}

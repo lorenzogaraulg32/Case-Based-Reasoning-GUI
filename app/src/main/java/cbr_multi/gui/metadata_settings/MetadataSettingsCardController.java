@@ -436,21 +436,13 @@ public class MetadataSettingsCardController extends ControllerGUI {
         if (status.contains(DUPLICATE)) showDupIcon();
     }
 
-
-    //colorazione della card in base allo stato
-    private void colorCards() {
-        if (status.contains(ERROR) || status.contains(DUPLICATE)) {
-            card.getStyleClass().add("error");
-        } else if (status.contains(WARNING)) {
-            card.getStyleClass().add("war");
-        } else {
-            card.getStyleClass().add("ok");
-        }
+    //validazione del metadato per riempire il logger
+    private void validateMetadata() {
+        configManager.validateMetadata(this.metadataProprieta);
     }
 
     //parser del logger per recuperare il msg di errore
     private void parserLoggerToStatusLabel() {
-        //c'è un warning relativo al metadata
         status.remove(WARNING);
         status.remove(ERROR);
 
@@ -490,22 +482,28 @@ public class MetadataSettingsCardController extends ControllerGUI {
                     if (!status.contains(WARNING)) status.add(WARNING);
                 }
             }
-        }else if(status.contains(DUPLICATE)){
+        } else if (status.contains(DUPLICATE)) {
             stato_label.setText("Duplicato, verra' ignorato");
             stato_label.setTooltip(new Tooltip("Duplicato, verra' ignorato"));
+        } else if (status.contains(MISSING)) {
+            stato_label.setText("Mancante, verra' ignorato");
+            stato_label.setTooltip(new Tooltip("Mancante, verra' ignorato"));
         } else {
             stato_label.setText("Valido");
             stato_label.setTooltip(new Tooltip("Valido"));
         }
     }
 
-    //validazione del metadato per riempire il logger
-    private void validateMetadata() {
-        //se non è nel csv o è duplicato non ha bisogno di validazione
-        if (status.contains(MISSING) || status.contains(DUPLICATE)) {
-            return;
+
+    //colorazione della card in base allo stato
+    private void colorCards() {
+        if (status.contains(ERROR) || status.contains(DUPLICATE)) {
+            card.getStyleClass().add("error");
+        } else if (status.contains(WARNING) || status.contains(MISSING)) {
+            card.getStyleClass().add("war");
+        } else {
+            card.getStyleClass().add("ok");
         }
-        configManager.validateMetadata(this.metadataProprieta);
     }
 
 

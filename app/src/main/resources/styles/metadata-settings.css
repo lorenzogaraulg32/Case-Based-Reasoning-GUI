@@ -1,8 +1,15 @@
+.warning {
+    -fx-font-size: 18px;
+    -fx-text-fill: red;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+    -fx-underline: true;
+}
+
 .header .label {
     -fx-font-size: 14px;
-    -fx-min-width: 153px;
+    -fx-padding: 0 10 0 10;
     -fx-text-fill: white;
-    -fx-max-width: infinity;
     -fx-alignment: center;
 }
 
@@ -19,6 +26,7 @@
 .header .separator .line {
     -fx-border-color: white;
     -fx-border-width: 0 1 0 0;
+
 }
 
 .separator.black {
@@ -31,5 +39,10 @@
     -fx-border-width: 1 0 0 0;
 }
 
-
+/* Tabella */
+.table-column {
+    -fx-padding: 0 10 0 10;
+    -fx-min-width: 153px;
+    -fx-pref-width: 153px;
+}
 

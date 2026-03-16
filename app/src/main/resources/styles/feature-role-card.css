@@ -16,19 +16,16 @@
     -fx-border-width: 1 0 0 0;
 }
 
-.feature-name {
-    -fx-background-color: #e6e8ff;
-    -fx-text-fill: white;
-}
 
 .choice-box {
     -fx-font-size: 12px;
 }
 
 .card-even {
-    -fx-background-color: #e5e5e5;
+    -fx-background-color: #e8eafd;
 }
 
 .card-odd {
-    -fx-background-color: white;
+    -fx-background-color: #d7dcff;
 }
+

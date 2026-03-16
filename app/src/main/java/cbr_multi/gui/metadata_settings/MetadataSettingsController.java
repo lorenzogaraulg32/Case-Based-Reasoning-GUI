@@ -6,7 +6,9 @@ import cbrlib.metadata.MetadataProprieta;
 import com.google.gson.Gson;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.control.*;
+import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.Separator;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -23,6 +25,7 @@ import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.met
 public class MetadataSettingsController extends ControllerGUI {
 
     public VBox metadata_table;
+    public HBox header_box;
 
     public Label warn_label;
     public HBox mod_box;
@@ -30,10 +33,6 @@ public class MetadataSettingsController extends ControllerGUI {
     public RadioButton new_file_radio;
     public RadioButton mod_file_radio;
 
-    //scrollPane
-    public ScrollBar externalScrollbar;
-    public ScrollPane scrollPane;
-    private boolean scrollListenersInitialized = false;
 
     //utile solo per il display del label per il warning di salvataggio modifiche
     private boolean isModified = false;
@@ -46,13 +45,7 @@ public class MetadataSettingsController extends ControllerGUI {
 
             }
         }
-        if (!scrollListenersInitialized) {
-            scrollBarListeners();
-            scrollListenersInitialized = true;
-        }
-        customScrollBar();
         refreshWarningText();
-
     }
 
 
@@ -72,9 +65,10 @@ public class MetadataSettingsController extends ControllerGUI {
         } else {
             infoAlert("Modalita' non selezionata", "selezionare una modalita' per procedere ", "");
         }
-        refreshWarningText();
         loadTable();
+        refreshWarningText();
     }
+
 
 
 
@@ -84,6 +78,7 @@ public class MetadataSettingsController extends ControllerGUI {
 
     public void loadTable() {
         metadata_table.getChildren().clear();
+        //recupero il working file perchè così se ci sono state modifiche al salvataggio elimino tutti i missing o duplicati, che saranno invece ancora presenti nel file uploaded
         File workingFile = getAppState().getConfigManager().getWorkingFileConfig();
         if (workingFile == null) {
             return;
@@ -123,6 +118,9 @@ public class MetadataSettingsController extends ControllerGUI {
                 MetadataProprieta metadata = MetadataProprieta.defaults();
                 metadata.nome = csvHeader.get(i);
                 metadata_table.getChildren().add(createMetadataCard(metadata, status));
+                Separator separator = new Separator();
+                separator.getStyleClass().add("black");
+                metadata_table.getChildren().add(separator);
             }
         } catch (Exception IOException) {
             System.out.println("FXML PATH IS INCORRECT - Metadata Settings");
@@ -142,6 +140,7 @@ public class MetadataSettingsController extends ControllerGUI {
         HBox.setHgrow(card, Priority.ALWAYS);
         card.setMaxWidth(Double.MAX_VALUE);
         MetadataSettingsCardController cardController = fxmlLoader.getController();
+
         cardController.setFields(metadata, card, status, getAppState().getConfigManager());
         cardController.setNav(getNav());
         card.getProperties().put("controller", cardController);
@@ -151,23 +150,42 @@ public class MetadataSettingsController extends ControllerGUI {
 
 
 
+
+
     /*---------------------------------/
               UPDATE GRAFICI
     /---------------------------------*/
 
     public void refreshWarningText() {
+
+
         if (getAppState().getConfigManager().getWorkingFileConfig() == null) {
+            System.out.println("e' empty");
             mod_box.setDisable(true);
             warn_label.setText("Caricare un file di configurazione!");
             warn_label.setVisible(true);
             this.warn_label.setStyle("-fx-font-size: 14px");
-        } else {
-            mod_box.setDisable(false);
-            warn_label.setText("Applicare le modifiche prima di continuare");
-            modFileRadioButtonRefresh();
+            return;
+        }
+        mod_box.setDisable(false);
+        modFileRadioButtonRefresh();
+
+
+        for (Node node : metadata_table.getChildren()) {
+            Object c = node.getProperties().get("controller");
+            if (c instanceof MetadataSettingsCardController controller) {
+                if (controller.getStatus().contains(AUTO_GENERATED) || controller.getStatus().contains(MISSING)) {
+                    warn_label.setText("E' necessario salvare il file per aggiornare i campi mancanti,autogenerati o duplcaiti prima delle creazione del datapack");
+                    warn_label.setVisible(true);
+                    return;
+                }
+            }
         }
         if (isModified()) warn_label.setVisible(true);
-        else warn_label.setVisible(false);
+        else {
+            warn_label.setText("Applicare le modifiche prima di continuare");
+            warn_label.setVisible(false);
+        }
     }
 
     private void modFileRadioButtonRefresh() {
@@ -188,41 +206,7 @@ public class MetadataSettingsController extends ControllerGUI {
         mod_file_radio.setSelected(true);
     }
 
-    private void customScrollBar() {
-        int maxVisibleRows = 10;
 
-        int rows = metadata_table.getChildren().size();
-        double visibleAmount = Math.min(rows, maxVisibleRows);
-        double maxScroll = Math.max(0, rows - visibleAmount);
-
-        externalScrollbar.setMin(0);
-        externalScrollbar.setMax(maxScroll);
-        externalScrollbar.setVisibleAmount(visibleAmount);
-        externalScrollbar.setUnitIncrement(1);
-        externalScrollbar.setBlockIncrement(visibleAmount);
-    }
-
-    private void scrollBarListeners() {
-        externalScrollbar.valueProperty().addListener((obs, oldVal, newVal) -> {
-            double maxScroll = externalScrollbar.getMax();
-
-            if (maxScroll <= 0) {
-                scrollPane.setVvalue(0);
-            } else {
-                scrollPane.setVvalue(newVal.doubleValue() / maxScroll);
-            }
-        });
-
-        scrollPane.vvalueProperty().addListener((obs, oldVal, newVal) -> {
-            double maxScroll = externalScrollbar.getMax();
-
-            if (maxScroll <= 0) {
-                externalScrollbar.setValue(0);
-            } else {
-                externalScrollbar.setValue(newVal.doubleValue() * maxScroll);
-            }
-        });
-    }
 
 
 
@@ -232,19 +216,60 @@ public class MetadataSettingsController extends ControllerGUI {
     /---------------------------------*/
 
     /**
-     * @param filter filtraggio colonne missing se true, tutte altrimenti
-     * @return lista di metadataProprietà presente nella Tabella
+     * Metodo per restituire i metadati da salvare sul file Caricato, non filtra niente, quindi salva tutto.
+     *
+     * @return lista di metadataProprietà presente nella Tabella senza filtri
      */
-    public List<MetadataProprieta> collectMetadataFromCards() {
+    public List<MetadataProprieta> collectMetadataFromCardsForSaveUploadedFile() {
         List<MetadataProprieta> metadataCollection = new ArrayList<>();
         for (Node node : metadata_table.getChildren()) {
-            if (!(node instanceof HBox)) continue;
             Object c = node.getProperties().get("controller");
             if (c instanceof MetadataSettingsCardController controller) {
-                //recupero solo i metadati validi!
+                MetadataProprieta metadata = controller.getMetadataProprieta();
+                metadataCollection.add(metadata);
+            }
+        }
+        return metadataCollection;
+    }
+
+    /**
+     * Metodo per restituire i metadati da salvare sul file Working, filtro su duplicati e missing, non su autogenerated
+     *
+     * @return lista di metadataProprietà presente nella Tabella con filtri parziali
+     */
+    public List<MetadataProprieta> collectMetadataFromCardsForWorkingFile() {
+        List<MetadataProprieta> metadataCollection = new ArrayList<>();
+        for (Node node : metadata_table.getChildren()) {
+            Object c = node.getProperties().get("controller");
+            if (c instanceof MetadataSettingsCardController controller) {
+
                 if (!controller.getStatus().contains(MISSING) && !controller.getStatus().contains(DUPLICATE)) {
                     MetadataProprieta metadata = controller.getMetadataProprieta();
                     metadataCollection.add(metadata);
+                }
+            }
+        }
+        return metadataCollection;
+    }
+
+    /**
+     * Metodo per restituire i metadati per checkDatapack
+     * FILTRA i metadati della tabella, se sono missing, duplciati o autogenerati.
+     * PER USARE I DATI AUTOGENERATI PRIMA DEVE SALVARE IL FILE
+     *
+     * @return lista di metadataProprietà presente nella Tabella senza filtri
+     */
+    public List<MetadataProprieta> collectMetadataFromCardsForCheck() {
+        List<MetadataProprieta> metadataCollection = new ArrayList<>();
+        for (Node node : metadata_table.getChildren()) {
+            Object c = node.getProperties().get("controller");
+            if (c instanceof MetadataSettingsCardController controller) {
+                if (!controller.getStatus().contains(MISSING) && !controller.getStatus().contains(DUPLICATE) && !controller.getStatus().contains(AUTO_GENERATED)) {
+                    MetadataProprieta metadata = controller.getMetadataProprieta();
+                    metadataCollection.add(metadata);
+                } else {
+                    //ci sono dei metadati con stato MISSING, DUPLICATE o AUTOGENERATED ritorno null per simboleggiare validazione fallita
+                    return null;
                 }
             }
         }

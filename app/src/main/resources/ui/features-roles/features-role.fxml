@@ -1,123 +1,114 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.net.URL?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-
-<VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.FeatureRolesSettingsController">
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import java.net.URL?>
+<VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" spacing="10.0" xmlns="http://javafx.com/javafx/22"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.FeatureRolesSettingsController">
     <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
+        <Insets bottom="20.0" left="20.0" right="20.0" top="10.0"/>
     </padding>
 
     <HBox maxHeight="203.0" minHeight="203.0" minWidth="1078.0" prefHeight="203.0">
         <HBox.margin>
-            <Insets top="10.0" />
+            <Insets top="10.0"/>
         </HBox.margin>
 
-        <VBox maxHeight="203.0" maxWidth="150" minHeight="203.0" minWidth="150" prefHeight="203.0" prefWidth="150" styleClass="role_table_header">
-            <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" VBox.vgrow="ALWAYS">
-                <Label text="Nome Feature" />
+        <VBox maxHeight="203.0" maxWidth="150" minHeight="203.0" minWidth="150" prefHeight="203.0" prefWidth="150"
+              styleClass="role_table_header">
+            <HBox alignment="CENTER" maxHeight="40.0" minHeight="40.0" prefHeight="40.0" VBox.vgrow="ALWAYS">
+                <Label text="Nome Feature"/>
             </HBox>
-            <Separator />
+            <Separator/>
             <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" VBox.vgrow="ALWAYS">
-                <Label text="Ruolo" />
+                <Label text="Ruolo"/>
             </HBox>
-            <Separator />
+            <Separator/>
             <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" VBox.vgrow="ALWAYS">
-                <Label text="Metrica di distanza" />
+                <Label text="Metrica di distanza"/>
             </HBox>
-            <Separator />
-            <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" VBox.vgrow="ALWAYS">
-                <Label text="Peso" />
+            <Separator/>
+            <HBox alignment="CENTER" maxHeight="60.0" minHeight="60.0" prefHeight="60.0" VBox.vgrow="ALWAYS">
+                <Label text="Peso"/>
             </HBox>
         </VBox>
 
-        <ScrollPane fx:id="feature_scroll" fitToHeight="true" hbarPolicy="AS_NEEDED" maxHeight="203.0" minHeight="203.0" pannable="false" prefHeight="203.0" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
-            <HBox fx:id="feature_table" maxWidth="1.7976931348623157E308" />
+        <ScrollPane fx:id="feature_scroll" fitToHeight="true" hbarPolicy="ALWAYS" maxHeight="203.0" minHeight="203.0"
+                    prefHeight="203.0" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+            <HBox fx:id="feature_table" maxWidth="1.7976931348623157E308"/>
         </ScrollPane>
     </HBox>
-   <Separator prefWidth="200.0" />
-   <Label text="Peso:" textFill="RED">
-      <VBox.margin>
-         <Insets />
-      </VBox.margin>
-      <font>
-         <Font name="System Bold" size="14.0" />
-      </font>
-   </Label>
-   <Label text="Min = 0.1, Default = 1, Max = 10">
-      <font>
-         <Font size="14.0" />
-      </font>
-      <VBox.margin>
-         <Insets top="-10.0" />
-      </VBox.margin>
-   </Label>
-   <Label text="Step: 0.1">
-      <font>
-         <Font size="14.0" />
-      </font>
-   </Label>
-   <Separator prefWidth="200.0" />
-   <Label text="Ruolo:" textFill="RED">
-      <font>
-         <Font name="System Bold" size="14.0" />
-      </font>
-   </Label>
-   <HBox>
-      <VBox.margin>
-         <Insets />
-      </VBox.margin>
-      <children>
-         <Label text="Esclusa" underline="true">
+    <Separator prefWidth="200.0"/>
+    <Label text="Peso:" textFill="RED">
+        <VBox.margin>
+            <Insets/>
+        </VBox.margin>
+        <font>
+            <Font name="System Bold" size="14.0"/>
+        </font>
+    </Label>
+    <Label text="Min = 0.1, Default = 1, Max = 10">
+        <font>
+            <Font size="14.0"/>
+        </font>
+        <VBox.margin>
+            <Insets top="-10.0"/>
+        </VBox.margin>
+    </Label>
+    <Label text="Step: 0.1">
+        <font>
+            <Font size="14.0"/>
+        </font>
+    </Label>
+    <Separator prefWidth="200.0"/>
+    <Label text="Ruolo:" textFill="RED">
+        <font>
+            <Font name="System Bold" size="14.0"/>
+        </font>
+    </Label>
+    <HBox>
+        <Label text="Esclusa" underline="true">
             <font>
-               <Font name="System Italic" size="14.0" />
+                <Font name="System Italic" size="14.0"/>
             </font>
-         </Label>
-         <Label text=" La feature non verrà usata per la predizione">
+        </Label>
+        <Label text=" La feature non verrà usata per la predizione">
             <font>
-               <Font size="14.0" />
+                <Font size="14.0"/>
             </font>
-         </Label>
-      </children>
-   </HBox>
-   <HBox>
-      <children>
-         <Label text="Descrizione:" underline="true">
+        </Label>
+    </HBox>
+    <HBox>
+        <Label text="Descrizione:" underline="true">
             <font>
-               <Font name="System Italic" size="14.0" />
+                <Font name="System Italic" size="14.0"/>
             </font>
-         </Label>
-         <Label text=" La feature descrive un caso (viene usata come predizione)">
+        </Label>
+        <Label text=" La feature descrive un caso (viene usata come predizione)">
             <font>
-               <Font size="14.0" />
+                <Font size="14.0"/>
             </font>
-         </Label>
-      </children>
-   </HBox>
-   <HBox>
-      <children>
-         <Label text="Soluzione:" underline="true">
+        </Label>
+    </HBox>
+    <HBox>
+        <Label text="Soluzione:" underline="true">
             <font>
-               <Font name="System Italic" size="14.0" />
+                <Font name="System Italic" size="14.0"/>
             </font>
-         </Label>
-         <Label text=" La feature sarà il risultato della predizione">
+        </Label>
+        <Label text=" La feature sarà il risultato della predizione">
             <font>
-               <Font size="14.0" />
+                <Font size="14.0"/>
             </font>
-         </Label>
-      </children>
-   </HBox>
-   <Separator prefWidth="200.0" />
+        </Label>
+    </HBox>
+    <Separator prefWidth="200.0"/>
 
 
     <stylesheets>
-        <URL value="@../../styles/feature-role.css" />
+        <URL value="@../../styles/common.css"/>
+        <URL value="@../../styles/feature-role.css"/>
     </stylesheets>
 </VBox>

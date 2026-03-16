@@ -56,12 +56,19 @@ public class ConfigManager {
             if (uploadedFileConfig == null) return false;
             if (workingFileConfig == null) return false;
 
-            List<MetadataProprieta> metadati = getLoadedMetadataFromController(nav);
-            if (metadati == null || metadati.isEmpty()) return false;
-
-            List<String> payload = serializeToJson(metadati);
-            Files.write(workingFileConfig.toPath(), payload);
+            //sull'uploaded file salvo tutti i metadati, anche quelli autogenerati o da ignorare.
+            List<MetadataProprieta> metadatiUploaded = getMetadataForUploadedFileSave(nav);
+            if (metadatiUploaded == null || metadatiUploaded.isEmpty()) return false;
+            List<String> payload = serializeToJson(metadatiUploaded);
             Files.write(uploadedFileConfig.toPath(), payload);
+
+            //sul file working salvo solo i dati "validi" inclusi quelli autogenerati
+            List<MetadataProprieta> metadatiWorking = getMetadataForWorkingFileSave(nav);
+            if (metadatiWorking == null || metadatiWorking.isEmpty()) return false;
+            payload = serializeToJson(metadatiWorking);
+            Files.write(workingFileConfig.toPath(), payload);
+
+
             infoAlert("Salvataggio Completato!", "Il file e' stato aggiornato", "Percorso:" + uploadedFileConfig.getAbsolutePath());
             checkDatapack(nav);
             return true;
@@ -81,36 +88,49 @@ public class ConfigManager {
             fc.setInitialFileName("metadata_config.json");
 
             File target = fc.showSaveDialog(nav.getStage());
-            if (target == null) return false; //annullamento
+            if (target == null) return false;
 
-            List<MetadataProprieta> metadati = getLoadedMetadataFromController(nav);
-            if (metadati == null || metadati.isEmpty()) return false;
+            List<MetadataProprieta> metadatiUploaded = getMetadataForUploadedFileSave(nav);
+            if (metadatiUploaded == null || metadatiUploaded.isEmpty()) return false;
+            List<String> uploadedPayload = serializeToJson(metadatiUploaded);
 
-            Files.write(target.toPath(), serializeToJson(metadati));
+            List<MetadataProprieta> metadatiWorking = getMetadataForWorkingFileSave(nav);
+            if (metadatiWorking == null || metadatiWorking.isEmpty()) return false;
+            List<String> workingPayload = serializeToJson(metadatiWorking);
 
-            //elimino il vecchio working file
-            if (workingFileConfig != null) Files.deleteIfExists(workingFileConfig.toPath());
+            Files.write(target.toPath(), uploadedPayload);
 
-            //update del nuovo file caricato (quello appena salvato)
             uploadedFileConfig = target;
 
-            //update del working file (copia di quello appena salvato)
-            workingFileConfig = new File(target.getParent(), "config_working.json");
-            Files.copy(target.toPath(), workingFileConfig.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            if (workingFileConfig != null) {
+                Files.deleteIfExists(workingFileConfig.toPath());
+            }
+
+            //non chiamo il metodo generateWorkingFile() perchè non voglio una copia dell'uploaded, ma visualizzare solo i metadati corretti!
+            workingFileConfig = File.createTempFile("config_working", ".json");
+            workingFileConfig.deleteOnExit();
+            Files.write(workingFileConfig.toPath(), workingPayload);
 
 
-            if (isDefaultGenerated()) setDefaultGenerated(false);
+            if (isDefaultGenerated()) {
+                setDefaultGenerated(false);
+            }
 
+            infoAlert(
+                    "Salvataggio Completato!",
+                    "Il file e' stato salvato",
+                    "Percorso: " + target.getAbsolutePath()
+            );
 
-            infoAlert("Salvataggio Completato!", "Il file e' stato salvato", "Percorso:" + target.getAbsolutePath());
             checkDatapack(nav);
             return true;
+
         } catch (Exception e) {
             e.printStackTrace();
             return false;
-
         }
     }
+
 
 
     /*---------------------------------/
@@ -137,6 +157,7 @@ public class ConfigManager {
 
             System.out.println(this.packData);
         } catch (Exception e) {
+            //dovrebbe essere impossibile finire qua, se ci finiamo vuol dire che qualcosa è sbagliato nella validazione front-end
             e.printStackTrace();
         }
     }
@@ -148,8 +169,9 @@ public class ConfigManager {
 
         if (!isUsableFile(this.fileCSV) || !isUsableFile(this.workingFileConfig)) return;
 
-        List<MetadataProprieta> metadati = getLoadedMetadataFromController(nav);
+        List<MetadataProprieta> metadati = getMetadataForCheck(nav);
         if (metadati == null || metadati.isEmpty()) return;
+
 
         //ciclo tutti i metadati, ed al primo che mi da errore blocco e ritorno, non è generabile il datapack
         for (MetadataProprieta metadato : metadati) {
@@ -158,7 +180,9 @@ public class ConfigManager {
             if (!errori.isEmpty()) {
                 for (String errore : errori) {
                     for (String classe : errorsClassNames) {
-                        if (errore.contains(classe)) return;
+                        if (errore.contains(classe)) {
+                            return;
+                        }
                     }
                 }
             }
@@ -173,7 +197,7 @@ public class ConfigManager {
     //validazione del metadato per riempire il logger
     public void validateMetadata(MetadataProprieta metadataProprieta) {
         //se non è nel csv non ha bisogno di validazione
-
+        //se è autogenerato sicuramente il datapack non è generabile, notifica all'utente di salvare prima il file
         Logger.clearWarnLogs();
         Logger.clearErrLogs();
         try {
@@ -203,7 +227,7 @@ public class ConfigManager {
             }
 
         } catch (Exception e) {
-            e.getMessage();
+            //non fare niente
         }
     }
 
@@ -231,8 +255,17 @@ public class ConfigManager {
     }
 
     public void generateWorkingFile(File file) throws IOException {
-        File workingFile = new File(file.getParent(), "config_working.json");
-        Files.copy(file.toPath(), workingFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+
+        File workingFile = File.createTempFile("config_working_", ".json");
+
+        Files.copy(
+                file.toPath(),
+                workingFile.toPath(),
+                StandardCopyOption.REPLACE_EXISTING
+        );
+
+        workingFile.deleteOnExit();
+
         setWorkingFileConfig(workingFile);
     }
 
@@ -246,7 +279,8 @@ public class ConfigManager {
         } catch (IllegalArgumentException | IOException ignored) {
             // è normale viene lanciata dopo la generazione del default
         }
-        File defaultFile = new File("default.json");
+        File defaultFile = File.createTempFile("config_default_", ".json");
+        defaultFile.deleteOnExit();
         setWorkingFileConfig(defaultFile);
         setDefaultGenerated(true);
     }
@@ -280,11 +314,31 @@ public class ConfigManager {
         return lines;
     }
 
-    private List<MetadataProprieta> getLoadedMetadataFromController(Navigator nav) {
+    private List<MetadataProprieta> getMetadataForUploadedFileSave(Navigator nav) {
         Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
         if (cachedView != null) {
             MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            return metadataSettingsController.collectMetadataFromCards();
+            return metadataSettingsController.collectMetadataFromCardsForSaveUploadedFile();
+        } else {
+            return null;
+        }
+    }
+
+    private List<MetadataProprieta> getMetadataForWorkingFileSave(Navigator nav) {
+        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            return metadataSettingsController.collectMetadataFromCardsForWorkingFile();
+        } else {
+            return null;
+        }
+    }
+
+    private List<MetadataProprieta> getMetadataForCheck(Navigator nav) {
+        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            return metadataSettingsController.collectMetadataFromCardsForCheck();
         } else {
             return null;
         }

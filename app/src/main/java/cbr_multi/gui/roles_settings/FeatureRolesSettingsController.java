@@ -20,6 +20,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
     public HBox feature_table;
     public ScrollPane feature_scroll;
+    public boolean isScrollbehaviorActive = false;
 
     @Override
     public void init() {
@@ -41,30 +42,26 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         try {
             for (String feature : nomiFeature) {
                 //ciclo tutte le features e recupero i dati utili
-                String nome = feature;
                 Integer role = featureRoles.get(feature);
                 Metadata metadata = datapack.getMetadataByNome(feature);
 
                 //costruisco la card
 
-                feature_table.getChildren().add(createFeatureCard(metadata, role, nome, datapack, count));
+                feature_table.getChildren().add(createFeatureCard(metadata, role, feature, datapack, count));
                 Separator separator = new Separator(Orientation.VERTICAL);
                 separator.getStyleClass().add("black");
                 separator.setMaxHeight(Double.MAX_VALUE);
                 feature_table.getChildren().add(separator);
                 count++;
             }
-        } catch (Exception IOException) {
+        } catch (Exception e) {
             System.out.println("FXML PATH IS INCORRECT - feature roles");
-            IOException.printStackTrace();
+            System.out.println(e.getMessage());
         }
 
     }
 
     private VBox createFeatureCard(Metadata metadata, Integer role, String nome, PackData datapack, int count) throws IOException {
-        System.out.println(
-                getClass().getResource("/ui/feature-roles/feature-role-card.fxml")
-        );
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/features-roles/feature-role-card.fxml"));
         VBox card = fxmlLoader.load();
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -73,6 +70,8 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
         if (count % 2 == 0) {
             card.getStyleClass().add("card-even");
+        } else {
+            card.getStyleClass().add("card-odd");
         }
 
         cardController.setFields(datapack, metadata, role, nome, getAppState().getConfigManager());
@@ -85,12 +84,30 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
     //todo: gestire casi si datapack o no datapack
     private void refreshGui() {
-        //blocca lo scrolling verticale
+
+        if (!isScrollbehaviorActive) scrollBehaviour();
+    }
+
+    //blocca lo scrolling verticale e abilita quello orizzontale
+    private void scrollBehaviour() {
         feature_scroll.addEventFilter(ScrollEvent.SCROLL, event -> {
-            if (event.getDeltaY() != 0) {
-                event.consume();
-            }
+            double delta = event.getDeltaY();
+            if (delta == 0) return;
+
+            double current = feature_scroll.getHvalue();
+            double range = feature_scroll.getHmax() - feature_scroll.getHmin();
+
+            if (range <= 0) return;
+
+            double step = 0.05;
+            double newValue = current - Math.signum(delta) * step;
+
+            newValue = Math.max(feature_scroll.getHmin(), Math.min(feature_scroll.getHmax(), newValue));
+            feature_scroll.setHvalue(newValue);
+
+            event.consume();
         });
+        isScrollbehaviorActive = true;
     }
 
 }

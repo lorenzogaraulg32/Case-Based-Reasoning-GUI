@@ -3,18 +3,12 @@ package cbr_multi.gui.cambio_scene;
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.MainLayoutController;
 import cbr_multi.gui.appState.AppState;
-import cbr_multi.gui.appState.ConfigManager;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -40,27 +34,9 @@ public class Navigator {
 
     public Navigator(Stage stage) {
         this.stage = stage;
-        stage.setOnCloseRequest(event -> {
-            cleanupConfigFilesOnExit();
-        });
         this.appState = new AppState();
     }
 
-    /**
-     * Elimina il file di lavoro temporaneo all'uscita dal programma
-     */
-    private void cleanupConfigFilesOnExit() {
-        try {
-            ConfigManager configManager = appState.getConfigManager();
-            File working = configManager.getWorkingFileConfig();
-            if (working != null && working.exists()) {
-                Files.deleteIfExists(working.toPath());
-                configManager.setWorkingFileConfig(null);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
     /**
      * Gestisce il salvataggio delle scene in memoria, per caricarle una sola volta e mantenere la configurazione attiva al cambio.
@@ -81,7 +57,6 @@ public class Navigator {
 
     public void init() {
         try {
-
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("/ui/main-layout.fxml")
             );
@@ -129,8 +104,6 @@ public class Navigator {
             throw new RuntimeException(e);
         }
     }
-
-
 
 
     public void showFiles() {

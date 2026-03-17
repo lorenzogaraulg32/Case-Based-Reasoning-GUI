@@ -24,36 +24,8 @@ import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.met
 public class MetadataSettingsCardController extends ControllerGUI {
 
 
-    private Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
-    private Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
-
-    @Override
-    public void init() {
-
-    }
-
-
-    public void refresh() {
-        resetStatus();
-        addIcons();
-        validateMetadata();
-        parserLoggerToStatusLabel();
-        colorCards();
-    }
-
-
-    //enum per lo stato di un metadata proprietà
-    public enum metadataStatus {
-        MISSING, AUTO_GENERATED, ERROR, WARNING, DUPLICATE
-    }
-
-
-    //dati necessari
-    private MetadataProprieta metadataProprieta;
-    private Node card;
-    private EnumSet<metadataStatus> status;
-    private String oldRange = null;
-
+    private final Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
+    private final Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
     //campi grafici
     public Label nome_label;
     public ChoiceBox<String> tipo_box;
@@ -64,15 +36,27 @@ public class MetadataSettingsCardController extends ControllerGUI {
     public CheckBox strong_range_box;
     public ChoiceBox<String> dist_func_box;
     public Label stato_label;
-
     public Button autoIcon;
     public Button missingCsvIcon;
     public Button dupeIcon;
+    //dati necessari
+    private MetadataProprieta metadataProprieta;
+    private Node card;
+    private EnumSet<metadataStatus> status;
+    private String oldRange = null;
 
+    @Override
+    public void init() {
 
-    /*---------------------------------/
-             INIZIALIZZAZIONE
-   /---------------------------------*/
+    }
+
+    public void refresh() {
+        resetStatus();
+        addIcons();
+        validateMetadata();
+        parserLoggerToStatusLabel();
+        colorCards();
+    }
 
     /**
      * Impostazione iniziale della card
@@ -97,20 +81,17 @@ public class MetadataSettingsCardController extends ControllerGUI {
         refresh();
     }
 
+
+    /*---------------------------------/
+             INIZIALIZZAZIONE
+   /---------------------------------*/
+
     private void initStrongRange() {
-        if (metadataProprieta.strongRange) {
-            this.strong_range_box.setSelected(true);
-        } else {
-            this.strong_range_box.setSelected(false);
-        }
+        this.strong_range_box.setSelected(metadataProprieta.strongRange);
     }
 
     private void initOpzionale() {
-        if (metadataProprieta.opzionale) {
-            this.opzionale_box.setSelected(true);
-        } else {
-            this.opzionale_box.setSelected(false);
-        }
+        this.opzionale_box.setSelected(metadataProprieta.opzionale);
     }
 
     private void initRange() {
@@ -125,13 +106,6 @@ public class MetadataSettingsCardController extends ControllerGUI {
             range_label.setTooltip(new Tooltip(metadataProprieta.range));
         }
     }
-
-
-
-
-    /*---------------------------------/
-              EDITING RANGE
-   /---------------------------------*/
 
     public void editRange() {
         String oldValue = metadataProprieta.range == null ? "" : metadataProprieta.range;
@@ -165,10 +139,17 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
         //aggiorno variabili al click
         dialog.showAndWait().ifPresent(newValue -> {
-            rangeApplyMod(newValue.toString());
+            rangeApplyMod(newValue);
             updateMetadataView(true);
         });
     }
+
+
+
+
+    /*---------------------------------/
+              EDITING RANGE
+   /---------------------------------*/
 
     private void rangeApplyMod(String newValue) {
         metadataProprieta.range = newValue;
@@ -213,6 +194,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
     private void rangeValidation(TextField newField, Label errorLabel, Node saveNode) {
         //validazione live (non chiude il dialog)
         Runnable validate = () -> {
+            saveOldRange();
             String err = isRangeCompatible(metadataProprieta.tipo, newField.getText());
             if (err == null || err.isEmpty()) {
                 saveNode.setDisable(false);
@@ -255,12 +237,6 @@ public class MetadataSettingsCardController extends ControllerGUI {
         }
     }
 
-
-
-    /*---------------------------------/
-                LISTENERS
-   /---------------------------------*/
-
     /**
      * Gestisce i listenere dei vari choiceBox e selectionBox
      */
@@ -273,7 +249,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
         });
         dist_func_box.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue == null) return;
-            metadataProprieta.funzionedistanza = newValue.toString();
+            metadataProprieta.funzionedistanza = newValue;
             refresh();
             updateMetadataView(true);
         });
@@ -290,6 +266,12 @@ public class MetadataSettingsCardController extends ControllerGUI {
         });
     }
 
+
+
+    /*---------------------------------/
+                LISTENERS
+   /---------------------------------*/
+
     /**
      * Modifica i parametri range e funzione di distanza al cambio del tipo
      *
@@ -297,18 +279,10 @@ public class MetadataSettingsCardController extends ControllerGUI {
      */
     private void onTypeChanged(String newValue) {
         if (newValue == null) return;
-        metadataProprieta.tipo = newValue.toString();
+        metadataProprieta.tipo = newValue;
         refreshDistanceChoicesForType(metadataProprieta.tipo);
         refresh();
     }
-
-
-
-
-
-   /*---------------------------------/
-            VALIDAZIONE METADATI
-    /---------------------------------*/
 
     /**
      * Validazione compatibilità tipo - funzione di distanza
@@ -340,6 +314,14 @@ public class MetadataSettingsCardController extends ControllerGUI {
         }
         return false;
     }
+
+
+
+
+
+   /*---------------------------------/
+            VALIDAZIONE METADATI
+    /---------------------------------*/
 
     /**
      * Validazione del range di un metadato
@@ -412,19 +394,19 @@ public class MetadataSettingsCardController extends ControllerGUI {
         }
     }
 
-
-
-
-    /*---------------------------------/
-           DISPLAY STATO ED ERRORI
-    /---------------------------------*/
-
     //resetta lo stato del metadato
     private void resetStatus() {
         resetIcons();
         if (!card.getStyleClass().contains("meta")) card.getStyleClass().add("meta");
         card.getStyleClass().removeAll("ok", "error", "war");
     }
+
+
+
+
+    /*---------------------------------/
+           DISPLAY STATO ED ERRORI
+    /---------------------------------*/
 
     //validazione del metadato per riempire il logger
     private void validateMetadata() {
@@ -442,15 +424,38 @@ public class MetadataSettingsCardController extends ControllerGUI {
         for (String err : errori) {
             for (String classe : getConfigManager().errorsClassNames) {
                 if (err.contains(classe)) {
+                    //errore 1: parsing, il tipo ed il range selezionati non sono compatibili
                     if (err.contains("ERRORE PARSING")) {
                         stato_label.setText("Tipo incompatibile");
                         stato_label.setTooltip(new Tooltip("Il tipo non e' compatibile con il range"));
-                    } else if (err.contains("value not in range")) {
-                        stato_label.setText("Range Incompatibile");
-                        stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CSV"));
-                    } else {
+                    }
+                    //errore 2: value not in range, nel csv è presente un valore che non è rappresentato nel range del metadato
+                    else if (err.contains("value not in range")) {
+                        Set<String> missing = getConfigManager().getMissingRangeValues(metadataProprieta.nome);
+                        System.out.println(missing);
+                        stato_label.setText("Range incompatibile");
+                        if (!missing.isEmpty()) {
+                            stato_label.setTooltip(new Tooltip("Valori mancanti nel range: " + String.join(", ", missing)));
+                        } else {
+                            stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CSV"));
+                        }
+                    }
+                    //errore 3: valore nullo anche se richiesto ( non ho capito bene perchè si presenta, ma sostanzialmente so come si risolve.
+                    else if (err.contains("valore nullo anche se richiesto")) {
+                        Set<String> missing = getConfigManager().getMissingRangeValues(metadataProprieta.nome);
+                        stato_label.setText("Fuori range e non opzionale");
+                        String tooltip = "Il range non comprende tutti i valori presenti nel CSV e il metadato non e' opzionale. Aggiungi i valori mancanti al range oppure rendi il metadato opzionale.";
+
+                        if (!missing.isEmpty()) {
+                            tooltip += " Valori mancanti nel range:" + String.join(", ", missing);
+                        }
+                        stato_label.setTooltip(new Tooltip(tooltip));
+                    }
+                    //fallback per errori non gestiti
+                    else {
                         stato_label.setText("Errore Sconosciuto");
                         stato_label.setTooltip(new Tooltip(err));
+                        System.out.println("LOG NON MAPPATO: " + err);
                     }
                     if (!status.contains(ERROR)) status.add(ERROR);
                     return;
@@ -499,7 +504,6 @@ public class MetadataSettingsCardController extends ControllerGUI {
             card.getStyleClass().add("ok");
         }
     }
-
 
     /*---------------------------------/
              GESTIONE ICONE
@@ -555,17 +559,17 @@ public class MetadataSettingsCardController extends ControllerGUI {
         dupeIcon.setTooltip(new Tooltip("Duplicato: verra' ignorato."));
     }
 
-
-
-    /*---------------------------------/
-                 UTILITY
-    /---------------------------------*/
-
     private void saveOldRange() {
         if (!(metadataProprieta.range == null || metadataProprieta.range.isBlank())) {
             oldRange = metadataProprieta.range;
         }
     }
+
+
+
+    /*---------------------------------/
+                 UTILITY
+    /---------------------------------*/
 
     private Double parseDouble(String s) {
         try {
@@ -575,6 +579,12 @@ public class MetadataSettingsCardController extends ControllerGUI {
         }
     }
 
+    private boolean valueInRange(MetadataProprieta metadata, String value) {
+        if (metadata.range == null) return true;
+
+        List<String> allowed = Arrays.asList(metadata.range.split(";"));
+        return allowed.contains(value);
+    }
 
     /*---------------------------------/
              Getter e setter
@@ -589,5 +599,10 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
     public void setStatus(EnumSet<metadataStatus> status) {
         this.status = status;
+    }
+
+    //enum per lo stato di un metadata proprietà
+    public enum metadataStatus {
+        MISSING, AUTO_GENERATED, ERROR, WARNING, DUPLICATE
     }
 }

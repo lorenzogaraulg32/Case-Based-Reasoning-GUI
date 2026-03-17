@@ -21,9 +21,7 @@ import com.opencsv.CSVReaderBuilder;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 import static cbr_multi.gui.cambio_scene.AlertFactory.infoAlert;
 import static cbr_multi.gui.cambio_scene.AlertFactory.overrideAlert;
@@ -35,19 +33,16 @@ import static cbrlib.caso.loader.CaseLoaderCSV.CSV_SEPARETOR;
 public class ConfigManager {
 
 
+    //utile come bridge per la gui, così posso mostrare i valori del range presenti nel csv ma non nel config
+    private final Map<String, Set<String>> missingRangeValuesByMetadata = new HashMap<>();
+    public ArrayList<String> errorsClassNames = new ArrayList<>();
     Navigator navigator;
-
     private File fileCSV;
     private File uploadedFileConfig;
     private File workingFileConfig;
-
     private PackData packData;
-
     private boolean isDefaultGenerated = false;
     private boolean dataPackEnabled = false;
-
-    public ArrayList<String> errorsClassNames = new ArrayList<>();
-
 
     public ConfigManager(Navigator navigator) {
         this.navigator = navigator;
@@ -200,41 +195,75 @@ public class ConfigManager {
 
     //validazione del metadato per riempire il logger
     public void validateMetadata(MetadataProprieta metadataProprieta) {
-
+        //pulizia del logger
         Logger.clearWarnLogs();
         Logger.clearErrLogs();
+
+        //per i campi mancanti del range
+        Set<String> missingRangeValues = new HashSet<>();
+
         try {
-            // costruzione metadata runtime
             Metadata runtimeMetadata = Metadata.newMetadataFromConfiguration(metadataProprieta);
 
             //leggo TUTTO il csv
             ArrayList<ArrayList<String>> rows = readAllCsvRows();
+            if (rows.isEmpty()) return;
 
-            if (rows.isEmpty()) {
-                return;
-            }
             ArrayList<String> header = rows.get(0);
-            // colonna del metadato corrente
+            //colonna del metadato corrente
             int columnIndex = header.indexOf(metadataProprieta.nome);
+            if (columnIndex == -1) return;
 
-            if (columnIndex == -1) {
-                return;
+            Set<String> allowedValues = new HashSet<>();
+            if (metadataProprieta.range != null && !metadataProprieta.range.isBlank()) {
+                allowedValues.addAll(Arrays.asList(metadataProprieta.range.split(";")));
             }
 
+            // controllo UI sui valori fuori range (solo informativo per notifica all'utente)
             for (int i = 1; i < rows.size(); i++) {
+
                 ArrayList<String> row = rows.get(i);
-                if (columnIndex >= row.size()) {
-                    continue;
-                }
+                if (columnIndex >= row.size()) continue;
 
                 String value = row.get(columnIndex);
-                //qui avviene la vera validaizone, quando viene creata la feature, se c'è errore si riempe il logger
+                if (value == null || value.isBlank()) continue;
+
+                if ("composito".equalsIgnoreCase(metadataProprieta.tipo)) {
+                    //se il metadato è composito devo splittare i valori del range per capire quali sono mancanti
+                    String[] parts = value.split("-");
+                    for (String part : parts) {
+                        String token = part.trim();
+                        if (!allowedValues.contains(token)) {
+                            missingRangeValues.add(token);
+                        }
+                    }
+                } else {
+                    //se il metadato è stringa o numerico
+                    String token = value.trim();
+                    if (!allowedValues.contains(token)) {
+                        missingRangeValues.add(token);
+                    }
+
+                }
+            }
+
+            //Validazione reale
+            for (int i = 1; i < rows.size(); i++) {
+
+                ArrayList<String> row = rows.get(i);
+                if (columnIndex >= row.size()) continue;
+
+                String value = row.get(columnIndex);
+                if (value == null || value.isBlank()) continue;
+                //qui avviene la vera validazione, quando viene creata la feature, se c'è errore si riempe il logger e si entra nel ramo catch
                 runtimeMetadata.newCBRfeature(value);
             }
 
         } catch (Exception e) {
-
             //quando si presenta un eccezzione il metadato presenta un errore, non bisogna fare niente, l'errore viene messo nel logger e recuperato successivamente
+        } finally {
+            //infine recupero i valori mancanti del range (se ce ne sono) così posso notificarli all'utente
+            missingRangeValuesByMetadata.put(metadataProprieta.nome, new HashSet<>(missingRangeValues));
         }
     }
 
@@ -473,5 +502,9 @@ public class ConfigManager {
 
     public void setPackData(PackData packData) {
         this.packData = packData;
+    }
+
+    public Set<String> getMissingRangeValues(String metadataName) {
+        return missingRangeValuesByMetadata.getOrDefault(metadataName, Collections.emptySet());
     }
 }

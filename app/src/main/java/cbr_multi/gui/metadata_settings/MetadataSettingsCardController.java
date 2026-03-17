@@ -439,28 +439,27 @@ public class MetadataSettingsCardController extends ControllerGUI {
         ArrayList<String> errori = Logger.getErrLogs();
         ArrayList<String> warning = Logger.getWarningLogs();
 
-        if (!errori.isEmpty()) {
-            String err = errori.get(0);
+        for (String err : errori) {
             for (String classe : getConfigManager().errorsClassNames) {
-                //c'è un errore relativo al metadato nel logger, ritorno
                 if (err.contains(classe)) {
                     if (err.contains("ERRORE PARSING")) {
                         stato_label.setText("Tipo incompatibile");
                         stato_label.setTooltip(new Tooltip("Il tipo non e' compatibile con il range"));
                     } else if (err.contains("value not in range")) {
                         stato_label.setText("Range Incompatibile");
-                        stato_label.setTooltip(new Tooltip("Il range e' incompatibile con i valori del CSV"));
+                        stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CSV"));
                     } else {
                         stato_label.setText("Errore Sconosciuto");
                         stato_label.setTooltip(new Tooltip(err));
                     }
                     if (!status.contains(ERROR)) status.add(ERROR);
+                    return;
                 }
             }
-        } else if (!Logger.getWarningLogs().isEmpty()) {
-            String warn = warning.get(0);
+        }
+
+        for (String warn : warning) {
             for (String classe : getConfigManager().errorsClassNames) {
-                //c'è un warning relativo al metadato nel logger, ritorno
                 if (warn.contains(classe)) {
                     if (warn.contains("range non è settato")) {
                         stato_label.setText("Range vuoto, verra' adattato");
@@ -468,11 +467,17 @@ public class MetadataSettingsCardController extends ControllerGUI {
                     } else if (warn.contains("value not in range")) {
                         stato_label.setText("Il range verra' adattato");
                         stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CVS, verra' adattato"));
+                    } else {
+                        stato_label.setText("Warning");
+                        stato_label.setTooltip(new Tooltip(warn));
                     }
                     if (!status.contains(WARNING)) status.add(WARNING);
+                    return;
                 }
             }
-        } else if (status.contains(DUPLICATE)) {
+        }
+
+        if (status.contains(DUPLICATE)) {
             stato_label.setText("Duplicato, verra' ignorato");
             stato_label.setTooltip(new Tooltip("Duplicato, verra' ignorato"));
         } else if (status.contains(MISSING)) {

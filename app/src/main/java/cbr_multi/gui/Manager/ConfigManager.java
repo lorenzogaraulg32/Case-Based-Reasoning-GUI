@@ -13,16 +13,21 @@ import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
 import com.google.gson.Gson;
+import com.opencsv.CSVParser;
+import com.opencsv.CSVParserBuilder;
+import com.opencsv.CSVReader;
+import com.opencsv.CSVReaderBuilder;
 
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static cbr_multi.gui.cambio_scene.AlertFactory.infoAlert;
 import static cbr_multi.gui.cambio_scene.AlertFactory.overrideAlert;
+import static cbrlib.caso.loader.CaseLoaderCSV.CSV_SEPARETOR;
 
 /**
  * Si occupa di gestire la validazione ed il salvataggio dei files
@@ -202,11 +207,14 @@ public class ConfigManager {
             // costruzione metadata runtime
             Metadata runtimeMetadata = Metadata.newMetadataFromConfiguration(metadataProprieta);
 
-            // lettura csv
-            CaseLoaderCSV loader = new CaseLoaderCSV(getFileCSV());
-            ArrayList<ArrayList<String>> rows = loader.readHeaderANDFirstLineData();
+            //leggo TUTTO il csv
+            ArrayList<ArrayList<String>> rows = readAllCsvRows();
 
+            if (rows.isEmpty()) {
+                return;
+            }
             ArrayList<String> header = rows.get(0);
+            // colonna del metadato corrente
             int columnIndex = header.indexOf(metadataProprieta.nome);
 
             if (columnIndex == -1) {
@@ -220,7 +228,7 @@ public class ConfigManager {
                 }
 
                 String value = row.get(columnIndex);
-                //qui avviene la vera validaizone, quando viene creata la feature
+                //qui avviene la vera validaizone, quando viene creata la feature, se c'è errore si riempe il logger
                 runtimeMetadata.newCBRfeature(value);
             }
 
@@ -236,6 +244,34 @@ public class ConfigManager {
     /*---------------------------------/
                  UTILITY
     /---------------------------------*/
+
+    private ArrayList<ArrayList<String>> readAllCsvRows() {
+        ArrayList<ArrayList<String>> rows = new ArrayList<>();
+
+        try {
+
+            Reader reader = new BufferedReader(new FileReader(getFileCSV()));
+            CSVParser parser = new CSVParserBuilder()
+                    .withSeparator(CSV_SEPARETOR)
+                    .withIgnoreQuotations(true)
+                    .build();
+
+            CSVReader csvReader = new CSVReaderBuilder(reader)
+                    .withCSVParser(parser)
+                    .build();
+
+            String[] line;
+            while ((line = csvReader.readNext()) != null) {
+                rows.add(new ArrayList<>(Arrays.asList(line)));
+            }
+            csvReader.close();
+
+        } catch (Exception ignored) {
+
+        }
+
+        return rows;
+    }
 
     public void resetConfiguration(Navigator nav) throws IOException {
         setUploadedFileConfig(null);

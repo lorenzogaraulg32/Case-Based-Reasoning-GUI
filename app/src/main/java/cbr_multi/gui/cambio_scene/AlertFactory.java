@@ -4,7 +4,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 
-public class AlertCollection {
+public class AlertFactory {
 
     public static void infoAlert(String title, String header, String body) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -17,7 +17,7 @@ public class AlertCollection {
     }
 
 
-    public static boolean warningOverride() {
+    public static boolean overrideAlert() {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Nuovo file");
         alert.setHeaderText("Stai perdendo le modifiche");
@@ -29,10 +29,18 @@ public class AlertCollection {
         return alert.showAndWait().orElse(annulla) == continua;
     }
 
-    public static void invalidFileAlert() {
+    public static void incompatibleFileAlert() {
         Alert notification = new Alert(Alert.AlertType.ERROR);
         notification.setTitle("Errore");
         notification.setHeaderText("Il file selezionato non e' compatibile, sceglierne un altro");
         notification.showAndWait();
+    }
+
+    public static void invalidFileAlert(String type){
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Errore file");
+        alert.setHeaderText("Tipo di file non valido");
+        alert.setContentText("Seleziona un file ." + type);
+        alert.showAndWait();
     }
 }

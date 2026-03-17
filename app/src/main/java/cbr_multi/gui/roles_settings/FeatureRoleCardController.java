@@ -1,9 +1,8 @@
 package cbr_multi.gui.roles_settings;
 
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.appState.ConfigManager;
+import cbr_multi.gui.Manager.ConfigManager;
 import cbrlib.metadata.Metadata;
-import cbrlib.packagedata.PackData;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -21,12 +20,12 @@ public class FeatureRoleCardController extends ControllerGUI {
     private Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
     private Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
 
+    private ConfigManager configManager;
+
     //valori della feature
     private Metadata metadata;
     private Integer role;
     private String nome;
-    private ConfigManager configManager;
-    private PackData datapack;
 
 
     public Label feature_name;
@@ -49,16 +48,20 @@ public class FeatureRoleCardController extends ControllerGUI {
 
     @Override
     public void init() {
+        //do nothing
+    }
 
+    @Override
+    public void refresh() {
+        //do nothing
     }
 
 
-    public void setFields(PackData datapack, Metadata metadata, Integer role, String nome, ConfigManager configManager) {
-        this.datapack = datapack;
-        this.metadata = metadata;
+    public void setFields(Integer role, String nome, ConfigManager configManager) {
         this.role = role;
         this.nome = nome;
         this.configManager = configManager;
+        this.metadata = configManager.getPackData().getMetadataByNome(nome);
         setGraphics();
     }
 
@@ -79,7 +82,6 @@ public class FeatureRoleCardController extends ControllerGUI {
 
     //gestione dello spinner del peso, con listener e init
     private void weigthSetUp() {
-
 
         weight.setValueFactory(
                 new javafx.scene.control.SpinnerValueFactory.DoubleSpinnerValueFactory(
@@ -116,13 +118,14 @@ public class FeatureRoleCardController extends ControllerGUI {
             //se non è una feature descrittiva non ha senso poter modificare i campi
             dist_box.setDisable(!isDescrizione);
             weight.setDisable(!isDescrizione);
+
             switch (newVal) {
                 case "Esclusa" -> this.role = 0;
                 case "Descrizione" -> this.role = 1;
                 case "Soluzione" -> this.role = 2;
                 default -> this.role = 0;
             }
-            datapack.getAllFeaturesUsage().put(this.nome, this.role);
+            configManager.getPackData().getAllFeaturesUsage().put(this.nome, this.role);
         });
     }
 
@@ -154,6 +157,12 @@ public class FeatureRoleCardController extends ControllerGUI {
         } else {
             dist_box.getSelectionModel().select(current);
         }
+
+        dist_box.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                metadata.setDistanceFnc(newVal);
+            }
+        });
     }
 
     /**

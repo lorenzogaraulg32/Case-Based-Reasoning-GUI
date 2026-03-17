@@ -5,8 +5,8 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 <?import java.net.URL?>
-<VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" spacing="10.0" xmlns="http://javafx.com/javafx/22"
-      xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.FeatureRolesSettingsController">
+<VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" spacing="10.0" xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.roles_settings.FeatureRolesSettingsController">
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="10.0"/>
     </padding>

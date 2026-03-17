@@ -1,7 +1,6 @@
 package cbr_multi.gui.roles_settings;
 
 import cbr_multi.gui.ControllerGUI;
-import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Orientation;
@@ -24,34 +23,30 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
     @Override
     public void init() {
-        PackData datapack = getAppState().getConfigManager().getPackData();
-        if (!(datapack == null)) {
-            if (feature_table.getChildren().isEmpty()) {
-                loadTable(datapack);
-            }
-        }
-        refreshGui();
+        refresh();
     }
 
+    @Override
+    public void refresh() {
+        if (!isScrollbehaviorActive) scrollBehaviour();
+    }
 
-    private void loadTable(PackData datapack) {
+    /*
+    * Viene chiamata solo quando viene generato un nuovo datapack
+     */
+    public void loadTable() {
+        PackData datapack = getConfigManager().getPackData();
+        if (datapack == null) return;
         feature_table.getChildren().clear();
         ArrayList<String> nomiFeature = datapack.getNomiFeature();
         Hashtable<String, Integer> featureRoles = datapack.getAllFeaturesUsage();
+        //count serve solo per definire se sono pari o dispari
         int count = 0;
         try {
             for (String feature : nomiFeature) {
-                //ciclo tutte le features e recupero i dati utili
                 Integer role = featureRoles.get(feature);
-                Metadata metadata = datapack.getMetadataByNome(feature);
-
-                //costruisco la card
-
-                feature_table.getChildren().add(createFeatureCard(metadata, role, feature, datapack, count));
-                Separator separator = new Separator(Orientation.VERTICAL);
-                separator.getStyleClass().add("black");
-                separator.setMaxHeight(Double.MAX_VALUE);
-                feature_table.getChildren().add(separator);
+                feature_table.getChildren().add(createFeatureCard(role, feature, datapack, count));
+                addSeparator();
                 count++;
             }
         } catch (Exception e) {
@@ -61,7 +56,8 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
     }
 
-    private VBox createFeatureCard(Metadata metadata, Integer role, String nome, PackData datapack, int count) throws IOException {
+
+    private VBox createFeatureCard(Integer role, String nome, PackData datapack, int count) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/features-roles/feature-role-card.fxml"));
         VBox card = fxmlLoader.load();
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -73,20 +69,22 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         } else {
             card.getStyleClass().add("card-odd");
         }
-
-        cardController.setFields(datapack, metadata, role, nome, getAppState().getConfigManager());
+        cardController.setFields(role, nome, getConfigManager());
         cardController.setNav(getNav());
         card.getProperties().put("controller", cardController);
 
         return card;
     }
 
+    private void addSeparator() {
+        Separator separator = new Separator(Orientation.VERTICAL);
+        separator.getStyleClass().add("black");
+        separator.setMaxHeight(Double.MAX_VALUE);
+        feature_table.getChildren().add(separator);
+    }
 
     //todo: gestire casi si datapack o no datapack
-    private void refreshGui() {
 
-        if (!isScrollbehaviorActive) scrollBehaviour();
-    }
 
     //blocca lo scrolling verticale e abilita quello orizzontale
     private void scrollBehaviour() {

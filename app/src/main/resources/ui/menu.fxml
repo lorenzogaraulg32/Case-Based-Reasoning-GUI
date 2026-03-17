@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox stylesheets="@../styles/menu.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.cambio_scene.MenuController">
+<VBox stylesheets="@../styles/menu.css" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.cambio_scene.MenuController">
     <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="35.0" style="-fx-background-color: #2c2c2c;">
         <Button fx:id="files_upload_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onFilesBTNClicked" styleClass="menu_btn" text="Caricamento files">
         </Button>

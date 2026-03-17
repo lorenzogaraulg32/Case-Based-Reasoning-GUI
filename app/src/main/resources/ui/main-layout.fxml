@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.StackPane?>
 <BorderPane
         xmlns="http://javafx.com/javafx"
-        xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.MainLayoutController">
+        xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.ContainerLayoutController">
     <top>
         <fx:include fx:id="menu" source="menu.fxml"/>
     </top>

@@ -4,10 +4,9 @@ import cbr_multi.gui.cambio_scene.MenuController;
 import cbr_multi.gui.cambio_scene.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 
-public class MainLayoutController extends ControllerGUI {
+public class ContainerLayoutController extends ControllerGUI {
 
     @FXML
     private StackPane content;
@@ -16,6 +15,11 @@ public class MainLayoutController extends ControllerGUI {
 
     @Override
     public void init() {
+
+    }
+
+    @Override
+    public void refresh() {
 
     }
 

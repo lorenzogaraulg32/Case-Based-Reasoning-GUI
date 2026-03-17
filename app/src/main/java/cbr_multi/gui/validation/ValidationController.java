@@ -7,4 +7,9 @@ public class ValidationController extends ControllerGUI {
     public void init() {
 
     }
+
+    @Override
+    public void refresh() {
+
+    }
 }

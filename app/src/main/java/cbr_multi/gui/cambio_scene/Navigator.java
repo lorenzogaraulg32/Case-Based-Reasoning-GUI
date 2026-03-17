@@ -1,8 +1,8 @@
 package cbr_multi.gui.cambio_scene;
 
+import cbr_multi.gui.ContainerLayoutController;
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.MainLayoutController;
-import cbr_multi.gui.appState.AppState;
+import cbr_multi.gui.Manager.ConfigManager;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -19,10 +19,11 @@ import java.util.Map;
 public class Navigator {
 
     //orchestratore
-    private final AppState appState;
+    private final ConfigManager configManager;
+
 
     private final Stage stage;
-    private MainLayoutController mainLayoutController;
+    private ContainerLayoutController containerLayoutController;
 
 
     // Cache delle view
@@ -34,7 +35,7 @@ public class Navigator {
 
     public Navigator(Stage stage) {
         this.stage = stage;
-        this.appState = new AppState();
+        this.configManager = new ConfigManager(this);
     }
 
 
@@ -55,6 +56,9 @@ public class Navigator {
         }
     }
 
+    /**
+     * Inizializza il layout principale
+     */
     public void init() {
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -62,16 +66,18 @@ public class Navigator {
             );
 
             Scene scene = new Scene(loader.load());
-            mainLayoutController = loader.getController();
-            mainLayoutController.setNav(this);
-            mainLayoutController.setAppState(this.appState);
+            containerLayoutController = loader.getController();
+            containerLayoutController.setNav(this);
 
             stage.setScene(scene);
             stage.setMinHeight(HEIGHT);
             stage.setMinWidth(WIDTH);
             stage.show();
 
-            mainLayoutController.getMenuController().onFilesBTNClicked();
+            //inizializzo alcune scene principali per permettere di iniettare il config manager
+            containerLayoutController.getMenuController().onMetadataSettingsClicked();
+            containerLayoutController.getMenuController().onFeaturesRolesClicked();
+            containerLayoutController.getMenuController().onFilesBTNClicked();
 
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -91,17 +97,16 @@ public class Navigator {
                 Node node = loader.load();
                 ControllerGUI controller = loader.getController();
                 controller.setNav(this);
-                controller.setAppState(this.appState);
-
+                controller.setConfigManager(configManager);
                 cached = new CachedView(node, controller);
                 cache.put(fxmlPath, cached);
             }
 
-            mainLayoutController.setContent(cached.view);
+            containerLayoutController.setContent(cached.view);
             cached.getController().init();
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
         }
     }
 

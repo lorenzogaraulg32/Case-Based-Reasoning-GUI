@@ -7,4 +7,9 @@ public class ExperimentController extends ControllerGUI {
     public void init() {
 
     }
+
+    @Override
+    public void refresh() {
+
+    }
 }

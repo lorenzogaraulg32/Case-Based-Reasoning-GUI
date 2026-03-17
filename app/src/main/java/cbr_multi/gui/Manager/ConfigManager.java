@@ -1,7 +1,8 @@
-package cbr_multi.gui.appState;
+package cbr_multi.gui.Manager;
 
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.metadata_settings.MetadataSettingsController;
+import cbr_multi.gui.roles_settings.FeatureRolesSettingsController;
 import cbrlib.Loader;
 import cbrlib.caso.loader.CaseLoader;
 import cbrlib.caso.loader.CaseLoaderCSV;
@@ -20,14 +21,16 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cbr_multi.gui.cambio_scene.AlertCollection.infoAlert;
-import static cbr_multi.gui.cambio_scene.AlertCollection.warningOverride;
+import static cbr_multi.gui.cambio_scene.AlertFactory.infoAlert;
+import static cbr_multi.gui.cambio_scene.AlertFactory.overrideAlert;
 
 /**
  * Si occupa di gestire la validazione ed il salvataggio dei files
  */
 public class ConfigManager {
 
+
+    Navigator navigator;
 
     private File fileCSV;
     private File uploadedFileConfig;
@@ -41,7 +44,8 @@ public class ConfigManager {
     public ArrayList<String> errorsClassNames = new ArrayList<>();
 
 
-    public ConfigManager() {
+    public ConfigManager(Navigator navigator) {
+        this.navigator = navigator;
         fillErrorsClassNames();
     }
 
@@ -51,26 +55,26 @@ public class ConfigManager {
              SALVATAGGIO FILES
     /---------------------------------*/
 
-    public boolean modCurrentFile(Navigator nav) {
+    public boolean modCurrentFile() {
         try {
             if (uploadedFileConfig == null) return false;
             if (workingFileConfig == null) return false;
 
             //sull'uploaded file salvo tutti i metadati, anche quelli autogenerati o da ignorare.
-            List<MetadataProprieta> metadatiUploaded = getMetadataForUploadedFileSave(nav);
+            List<MetadataProprieta> metadatiUploaded = getMetadataForUploadedFileSave();
             if (metadatiUploaded == null || metadatiUploaded.isEmpty()) return false;
             List<String> payload = serializeToJson(metadatiUploaded);
             Files.write(uploadedFileConfig.toPath(), payload);
 
             //sul file working salvo solo i dati "validi" inclusi quelli autogenerati
-            List<MetadataProprieta> metadatiWorking = getMetadataForWorkingFileSave(nav);
+            List<MetadataProprieta> metadatiWorking = getMetadataForWorkingFileSave();
             if (metadatiWorking == null || metadatiWorking.isEmpty()) return false;
             payload = serializeToJson(metadatiWorking);
             Files.write(workingFileConfig.toPath(), payload);
 
 
             infoAlert("Salvataggio Completato!", "Il file e' stato aggiornato", "Percorso:" + uploadedFileConfig.getAbsolutePath());
-            checkDatapack(nav);
+            checkDatapack();
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -78,7 +82,7 @@ public class ConfigManager {
         }
     }
 
-    public boolean saveOnNewFile(Navigator nav) {
+    public boolean saveOnNewFile() {
         try {
             javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
             fc.setTitle("Salva configurazione metadati");
@@ -87,14 +91,14 @@ public class ConfigManager {
             );
             fc.setInitialFileName("metadata_config.json");
 
-            File target = fc.showSaveDialog(nav.getStage());
+            File target = fc.showSaveDialog(navigator.getStage());
             if (target == null) return false;
 
-            List<MetadataProprieta> metadatiUploaded = getMetadataForUploadedFileSave(nav);
+            List<MetadataProprieta> metadatiUploaded = getMetadataForUploadedFileSave();
             if (metadatiUploaded == null || metadatiUploaded.isEmpty()) return false;
             List<String> uploadedPayload = serializeToJson(metadatiUploaded);
 
-            List<MetadataProprieta> metadatiWorking = getMetadataForWorkingFileSave(nav);
+            List<MetadataProprieta> metadatiWorking = getMetadataForWorkingFileSave();
             if (metadatiWorking == null || metadatiWorking.isEmpty()) return false;
             List<String> workingPayload = serializeToJson(metadatiWorking);
 
@@ -122,7 +126,7 @@ public class ConfigManager {
                     "Percorso: " + target.getAbsolutePath()
             );
 
-            checkDatapack(nav);
+            checkDatapack();
             return true;
 
         } catch (Exception e) {
@@ -151,11 +155,7 @@ public class ConfigManager {
                     "Feature caricate: " + packData.getNomiFeature().size()
             );
 
-            System.out.println("Datapack generato correttamente");
-            System.out.println("Feature: " + packData.getNomiFeature());
-            System.out.println("Usage: " + packData.getAllFeaturesUsage());
-
-            System.out.println(this.packData);
+            updateFaturesRolesTable(navigator);
         } catch (Exception e) {
             //dovrebbe essere impossibile finire qua, se ci finiamo vuol dire che qualcosa è sbagliato nella validazione front-end
             e.printStackTrace();
@@ -163,13 +163,13 @@ public class ConfigManager {
     }
 
     //qua check che il config file sia corretto sintatticamente
-    public void checkDatapack(Navigator nav) {
+    public void checkDatapack() {
 
         setDataPackEnabled(false);
 
         if (!isUsableFile(this.fileCSV) || !isUsableFile(this.workingFileConfig)) return;
 
-        List<MetadataProprieta> metadati = getMetadataForCheck(nav);
+        List<MetadataProprieta> metadati = getMetadataForCheck();
         if (metadati == null || metadati.isEmpty()) return;
 
 
@@ -188,16 +188,14 @@ public class ConfigManager {
             }
         }
 
-
-        //se arriviamo qua non ci sono errori nel logger
+        //se arriviamo qua non ci sono errori nel logger, il datapack è generabile
         setDataPackEnabled(true);
     }
 
 
     //validazione del metadato per riempire il logger
     public void validateMetadata(MetadataProprieta metadataProprieta) {
-        //se non è nel csv non ha bisogno di validazione
-        //se è autogenerato sicuramente il datapack non è generabile, notifica all'utente di salvare prima il file
+
         Logger.clearWarnLogs();
         Logger.clearErrLogs();
         try {
@@ -227,7 +225,8 @@ public class ConfigManager {
             }
 
         } catch (Exception e) {
-            //non fare niente
+
+            //quando si presenta un eccezzione il metadato presenta un errore, non bisogna fare niente, l'errore viene messo nel logger e recuperato successivamente
         }
     }
 
@@ -238,13 +237,13 @@ public class ConfigManager {
                  UTILITY
     /---------------------------------*/
 
-    public void clearConfigState(Navigator nav) throws IOException {
+    public void resetConfiguration(Navigator nav) throws IOException {
         setUploadedFileConfig(null);
         deleteWorkingFile();
         setDefaultGenerated(false);
-        resetModified(nav);
         setDataPackEnabled(false);
         setPackData(null);
+        resetModified();
     }
 
     public void deleteWorkingFile() throws IOException {
@@ -295,12 +294,12 @@ public class ConfigManager {
         if (Files.mismatch(fileCSV.toPath(), newFile.toPath()) == -1) {
             return false;
         }
-        return warningOverride();
+        return overrideAlert();
     }
 
     public boolean canOverrideConfig() {
         if (uploadedFileConfig != null || isDefaultGenerated()) {
-            return warningOverride();
+            return overrideAlert();
         }
         return true;
     }
@@ -314,45 +313,6 @@ public class ConfigManager {
         return lines;
     }
 
-    private List<MetadataProprieta> getMetadataForUploadedFileSave(Navigator nav) {
-        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
-        if (cachedView != null) {
-            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            return metadataSettingsController.collectMetadataFromCardsForSaveUploadedFile();
-        } else {
-            return null;
-        }
-    }
-
-    private List<MetadataProprieta> getMetadataForWorkingFileSave(Navigator nav) {
-        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
-        if (cachedView != null) {
-            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            return metadataSettingsController.collectMetadataFromCardsForWorkingFile();
-        } else {
-            return null;
-        }
-    }
-
-    private List<MetadataProprieta> getMetadataForCheck(Navigator nav) {
-        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
-        if (cachedView != null) {
-            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            return metadataSettingsController.collectMetadataFromCardsForCheck();
-        } else {
-            return null;
-        }
-    }
-
-    private void resetModified(Navigator nav) {
-        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
-        if (cachedView != null) {
-            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            metadataSettingsController.setModified(false);
-        }
-    }
-
-    //utili per il parsing del logger
     private void fillErrorsClassNames() {
 
         //tipo Stringa
@@ -365,6 +325,64 @@ public class ConfigManager {
         errorsClassNames.add("CBRMetaDDouble");
         errorsClassNames.add("MetadataDouble");
     }
+
+    /*
+     * Metodi "Bridge" per il controller della view "Modifica ai metadati"
+     */
+    private List<MetadataProprieta> getMetadataForUploadedFileSave() {
+        Navigator.CachedView cachedView = navigator.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            return metadataSettingsController.collectMetadataFromCardsForSaveUploadedFile();
+        } else {
+            return null;
+        }
+    }
+
+    private List<MetadataProprieta> getMetadataForWorkingFileSave() {
+        Navigator.CachedView cachedView = navigator.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            return metadataSettingsController.collectMetadataFromCardsForWorkingFile();
+        } else {
+            return null;
+        }
+    }
+
+    private List<MetadataProprieta> getMetadataForCheck() {
+        Navigator.CachedView cachedView = navigator.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            return metadataSettingsController.collectMetadataFromCardsForCheck();
+        } else {
+            return null;
+        }
+    }
+
+    private void resetModified() {
+        Navigator.CachedView cachedView = navigator.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            metadataSettingsController.setModified(false);
+        }
+    }
+
+    /*
+     * Metodi "Bridge" per il controller della view "Definizione ruoli delle features"
+     */
+    private void updateFaturesRolesTable(Navigator nav) {
+        Navigator.CachedView cachedView = nav.getCache().get("/ui/features-roles/features-role.fxml");
+        if (cachedView != null) {
+            FeatureRolesSettingsController featureRolesSettingsController = (FeatureRolesSettingsController) cachedView.getController();
+            featureRolesSettingsController.loadTable();
+        } else {
+            nav.showFeaturesRoles();
+            nav.showFiles();
+            updateFaturesRolesTable(nav);
+        }
+    }
+
+
 
 
 

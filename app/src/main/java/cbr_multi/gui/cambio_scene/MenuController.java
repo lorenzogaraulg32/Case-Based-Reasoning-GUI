@@ -23,6 +23,11 @@ public class MenuController extends ControllerGUI {
 
     }
 
+    @Override
+    public void refresh() {
+
+    }
+
     public void onFilesBTNClicked() {
         getNav().showFiles();
         files_upload_btn.getStyleClass().add("active");

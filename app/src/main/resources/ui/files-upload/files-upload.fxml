@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="TOP_CENTER" spacing="6.0" stylesheets="@../../styles/file-upload.css, @../../styles/common.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.files.FilesUploadController">
+<VBox alignment="TOP_CENTER" spacing="6.0" stylesheets="@../../styles/file-upload.css, @../../styles/common.css" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.files.FilesUploadController">
 
         <HBox alignment="CENTER_LEFT" prefHeight="60.0" spacing="25.0">
             <Button fx:id="csv_btn" mnemonicParsing="false" onMouseClicked="#onNewCSVClick" styleClass="blue_btn" text="Carica Nuovo CSV" />

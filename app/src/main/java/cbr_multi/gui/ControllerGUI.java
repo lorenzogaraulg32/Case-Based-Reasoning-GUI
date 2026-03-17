@@ -1,17 +1,32 @@
 package cbr_multi.gui;
 
-import cbr_multi.gui.appState.AppState;
+import cbr_multi.gui.Manager.ConfigManager;
 import cbr_multi.gui.cambio_scene.Navigator;
 
 public abstract class ControllerGUI {
 
     private Navigator nav;
-    private AppState appState;
+    private ConfigManager configManager;
 
 
-    public abstract void init() ;
+
+    /*---------------------------------/
+               METODI ASTRATTI
+    /---------------------------------*/
+
+    public abstract void init();
+
+    public abstract void refresh();
 
 
+    /*---------------------------------/
+              METODI CONCRETI
+    /---------------------------------*/
+
+
+    /*---------------------------------/
+             GETTER E SETTER
+    /---------------------------------*/
 
     public void setNav(Navigator nav) {
         this.nav = nav;
@@ -21,11 +36,11 @@ public abstract class ControllerGUI {
         return this.nav;
     }
 
-    public AppState getAppState() {
-        return appState;
+    public ConfigManager getConfigManager() {
+        return configManager;
     }
 
-    public void setAppState(AppState appState) {
-        this.appState = appState;
+    public void setConfigManager(ConfigManager configManager) {
+        this.configManager = configManager;
     }
 }

@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" maxHeight="203.0" maxWidth="150.0" minHeight="203.0" minWidth="150.0" prefHeight="203.0" prefWidth="150.0" stylesheets="@../../styles/feature-role-card.css" HBox.hgrow="ALWAYS" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.FeatureRoleCardController">
+<VBox alignment="CENTER" maxHeight="203.0" maxWidth="150.0" minHeight="203.0" minWidth="150.0" prefHeight="203.0" prefWidth="150.0" stylesheets="@../../styles/feature-role-card.css" HBox.hgrow="ALWAYS" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.roles_settings.FeatureRoleCardController">
 
     <HBox alignment="CENTER" maxHeight="40.0" maxWidth="150.0" minHeight="40.0" prefHeight="40.0">
         <Label fx:id="feature_name" />

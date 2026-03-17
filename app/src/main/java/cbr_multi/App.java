@@ -8,8 +8,8 @@ import cbr_multi.gui.cambio_scene.Navigator;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
 
 public class App extends Application {
 

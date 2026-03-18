@@ -4,7 +4,7 @@ import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.managers.ConfigManager;
 import cbr_multi.gui.managers.MainManager;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.*;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;

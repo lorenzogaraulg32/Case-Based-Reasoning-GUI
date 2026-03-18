@@ -185,14 +185,13 @@ public class MetadataSettingsController extends ControllerGUI {
             warn_label.setVisible(true);
             this.warn_label.setStyle("-fx-font-size: 20px");
             return;
-        }else{
+        } else {
             warn_label.setText("Applicare le modifiche prima di continuare");
             warn_label.setVisible(true);
             this.warn_label.setStyle("-fx-font-size: 16px");
             mod_box.setDisable(false);
             modFileRadioButtonRefresh();
         }
-
 
 
         for (Node node : metadata_table.getChildren()) {
@@ -206,11 +205,7 @@ public class MetadataSettingsController extends ControllerGUI {
             }
         }
 
-        if (isModified()) warn_label.setVisible(true);
-        else {
-
-            warn_label.setVisible(false);
-        }
+        warn_label.setVisible(isModified());
     }
 
     private void modFileRadioButtonRefresh() {

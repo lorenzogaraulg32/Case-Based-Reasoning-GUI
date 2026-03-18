@@ -112,8 +112,7 @@
 
     </VBox>
     <VBox alignment="TOP_CENTER" VBox.vgrow="NEVER">
-        <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="info"
-               text="Le modifiche vengono applicate solo per un nuovo esperimento"/>
+        <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="info" text="Le modifiche vengono applicate solo per un nuovo esperimento" />
     </VBox>
     <stylesheets>
         <URL value="@../../styles/common.css" />

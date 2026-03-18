@@ -4,7 +4,7 @@ import cbr_multi.gui.cambio_scene.Navigator;
 import cbrlib.Loader;
 import cbrlib.caso.loader.CaseLoader;
 import cbrlib.caso.loader.CaseLoaderCSV;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.loader.MetadataLoader;

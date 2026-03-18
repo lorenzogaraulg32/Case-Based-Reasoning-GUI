@@ -1,18 +1,18 @@
 package cbr_multi.gui;
 
-import cbr_multi.gui.Manager.ConfigManager;
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.managers.MainManager;
+
+
+/**
+ * Superclasse per tutti i controller, definisce variabili comuni e comportamenti comuni da implementare
+ */
 
 public abstract class ControllerGUI {
 
     private Navigator nav;
-    private ConfigManager configManager;
+    private MainManager mainManager;
 
-
-
-    /*---------------------------------/
-               METODI ASTRATTI
-    /---------------------------------*/
 
     public abstract void init();
 
@@ -20,27 +20,22 @@ public abstract class ControllerGUI {
 
 
     /*---------------------------------/
-              METODI CONCRETI
-    /---------------------------------*/
-
-
-    /*---------------------------------/
              GETTER E SETTER
     /---------------------------------*/
-
-    public void setNav(Navigator nav) {
-        this.nav = nav;
-    }
 
     public Navigator getNav() {
         return this.nav;
     }
 
-    public ConfigManager getConfigManager() {
-        return configManager;
+    public void setNav(Navigator nav) {
+        this.nav = nav;
     }
 
-    public void setConfigManager(ConfigManager configManager) {
-        this.configManager = configManager;
+    public MainManager getMainManager() {
+        return mainManager;
+    }
+
+    public void setMainManager(MainManager mainManager) {
+        this.mainManager = mainManager;
     }
 }

@@ -5,7 +5,7 @@
 {"nome":"position","tipo":"stringa","range":"Defender;Midfielder;Forward","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"experience_years","tipo":"numero","range":"0;25","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"preferred_foot","tipo":"stringa","range":"left;right","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
-{"nome":"skills","tipo":"composito","range":"tackle;marking;heading;passing;vision;dribbling;finishing;speed;offball;longshot;control;agility;pressing;technique","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
+{"nome":"skills","tipo":"composito","range":"tackle;marking;heading;passing;vision;dribbling;finishing;speed;offball;longshot;control;agility;pressing;technique","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
 {"nome":"injury_history","tipo":"composito","range":"none;knee;ankle;hamstring;shoulder","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"speed","tipo":"numero","range":"0;10","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"stamina","tipo":"numero","range":"0;10","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
@@ -13,8 +13,8 @@
 {"nome":"nationality","tipo":"stringa","range":"Italy;Brazil;France;Spain;Portugal;Germany;Argentina;Netherlands;Serbia","opzionale":false,"strongRange":true,"funzionedistanza":"Levenshtein"}
 {"nome":"contract_years","tipo":"numero","range":"0;10","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"market_value","tipo":"numero","range":"0;100","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
-{"nome":"traits","tipo":"composito","range":"leader;aggressive;creative;calm;explosive;ambitious;fast;smart;balanced;disciplined;strong;solid","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
+{"nome":"traits","tipo":"composito","range":"leader;aggressive;creative;calm;explosive;ambitious;fast;smart;balanced;disciplined;strong;solid","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
 {"nome":"passing_accuracy","tipo":"numero","range":"0;100","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"goals_last_season","tipo":"numero","range":"0;50","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"assists_last_season","tipo":"numero","range":"0;50","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
-{"nome":"training_focus","tipo":"composito","range":"defense;positioning;playmaking;control;finishing;movement;dribbling;speed;pressing;passing;vision;strength","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
+{"nome":"training_focus","tipo":"composito","range":"defense;positioning;playmaking;control;finishing;movement;dribbling;speed;pressing;passing;vision;strength","opzionale":true,"strongRange":false,"funzionedistanza":"default"}

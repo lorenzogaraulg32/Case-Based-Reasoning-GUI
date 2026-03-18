@@ -2,7 +2,7 @@ package cbr_multi.gui.cambio_scene;
 
 import cbr_multi.gui.ContainerLayoutController;
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.Manager.ConfigManager;
+import cbr_multi.gui.managers.MainManager;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -18,42 +18,19 @@ import java.util.Map;
  */
 public class Navigator {
 
-    //orchestratore
-    private final ConfigManager configManager;
-
-
-    private final Stage stage;
-    private ContainerLayoutController containerLayoutController;
-
-
-    // Cache delle view
-    private final Map<String, CachedView> cache = new HashMap<>();
-
     final int WIDTH = 1250;
     final int HEIGHT = 900;
+    //orchestratore
+    private final MainManager mainManager;
+    private final Stage stage;
+    // Cache delle view
+    private final Map<String, CachedView> cache = new HashMap<>();
+    private ContainerLayoutController containerLayoutController;
 
 
     public Navigator(Stage stage) {
         this.stage = stage;
-        this.configManager = new ConfigManager(this);
-    }
-
-
-    /**
-     * Gestisce il salvataggio delle scene in memoria, per caricarle una sola volta e mantenere la configurazione attiva al cambio.
-     */
-    public static class CachedView {
-        final Node view;
-        final ControllerGUI controller;
-
-        CachedView(Node view, ControllerGUI controller) {
-            this.view = view;
-            this.controller = controller;
-        }
-
-        public ControllerGUI getController() {
-            return controller;
-        }
+        this.mainManager = new MainManager(this);
     }
 
     /**
@@ -80,7 +57,7 @@ public class Navigator {
             containerLayoutController.getMenuController().onFilesBTNClicked();
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
         }
     }
 
@@ -97,7 +74,7 @@ public class Navigator {
                 Node node = loader.load();
                 ControllerGUI controller = loader.getController();
                 controller.setNav(this);
-                controller.setConfigManager(configManager);
+                controller.setMainManager(mainManager);
                 cached = new CachedView(node, controller);
                 cache.put(fxmlPath, cached);
             }
@@ -109,7 +86,6 @@ public class Navigator {
             e.printStackTrace();
         }
     }
-
 
     public void showFiles() {
         show("/ui/files-upload/files-upload.fxml");
@@ -137,5 +113,22 @@ public class Navigator {
 
     public Map<String, CachedView> getCache() {
         return cache;
+    }
+
+    /**
+     * Gestisce il salvataggio delle scene in memoria, per caricarle una sola volta e mantenere la configurazione attiva al cambio.
+     */
+    public static class CachedView {
+        final Node view;
+        final ControllerGUI controller;
+
+        CachedView(Node view, ControllerGUI controller) {
+            this.view = view;
+            this.controller = controller;
+        }
+
+        public ControllerGUI getController() {
+            return controller;
+        }
     }
 }

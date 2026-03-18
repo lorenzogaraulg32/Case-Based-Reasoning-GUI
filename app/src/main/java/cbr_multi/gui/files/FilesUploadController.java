@@ -1,14 +1,13 @@
 package cbr_multi.gui.files;
 
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.Manager.ConfigManager;
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.managers.ConfigManager;
+import cbr_multi.gui.managers.FileManager;
 import cbr_multi.gui.metadata_settings.MetadataSettingsController;
-import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.input.MouseEvent;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -21,21 +20,20 @@ import static cbr_multi.gui.cambio_scene.AlertFactory.invalidFileAlert;
 public class FilesUploadController extends ControllerGUI {
 
 
-    public Label csv_label;
-    public Button csv_btn;
-
-    public Label config_label;
-    public Button config_btn;
-
-    public Label datapack_label;
     private final String DATAPACK_INVALID = "Non e' possibile generare il datapack, controllare di aver caricato i files, la loro correttezza e di aver salvato le modifiche";
     private final String DATAPACK_ALREADY_EXISTING = "Il dataPack e' stato generato, una nuova pressione sovrascrivera' l'attuale!";
     private final String DATAPACK_OK = "E' Possibile generare il dataPack";
 
+    public Label csv_label;
+    public Button csv_btn;
+    public Label config_label;
+    public Button config_btn;
+    public Label datapack_label;
     public Button datapack_btn;
 
     public Label default_conf_label;
     public Button default_conf_btn;
+
 
     @Override
     public void init() {
@@ -45,10 +43,14 @@ public class FilesUploadController extends ControllerGUI {
     @Override
     public void refresh() {
         updateMetadataConfigTable(getNav());
-        updateCsvSection(getConfigManager());
-        updateConfigSection(getConfigManager());
-        updateDatapackSection(getConfigManager());
+        updateCsvSection();
+        updateConfigSection();
+        updateDatapackSection();
     }
+
+
+
+
 
     /*---------------------------------/
               GESTIONE EVENTI
@@ -58,23 +60,22 @@ public class FilesUploadController extends ControllerGUI {
      * Caricamento del CSV
      */
     public void onNewCSVClick() {
+        FileManager fileManager = getMainManager().getFileManager();
         File file = fileSelector("csv");
-        if (!getConfigManager().isUsableFile(file)) return;
+        if (!fileManager.isUsableFile(file)) return;
 
         try {
-            if (!getConfigManager().canLoadNewCsv(file)) return;
-
-            //Mini validazione del csv, se CSV non valido: ECCEZIONE
-            CaseLoaderCSV loader = new CaseLoaderCSV(file);
-            loader.readHeaderANDFirstLineData();
-
-            getConfigManager().setFileCSV(file);
+            if (!fileManager.canLoadNewCsv(file)) return;
+            fileManager.setFileCSV(file);
+            fileManager.readAllCSV();
 
             //Al caricamento di un nuovo csv viene eliminata la configurazione precedente
-            getConfigManager().resetConfiguration(getNav());
+            getMainManager().resetConfiguration();
         } catch (Exception e) {
-            getConfigManager().setFileCSV(null);
-            getConfigManager().setDataPackEnabled(false);
+            e.printStackTrace();
+            fileManager.setFileCSV(null);
+            fileManager.getCSVRows().clear();
+            getMainManager().getConfigManager().setDataPackEnabled(false);
         }
         refresh();
     }
@@ -82,21 +83,25 @@ public class FilesUploadController extends ControllerGUI {
     /**
      * Caricamento file di configurazione
      */
-    public void onNewConfigClick(MouseEvent mouseEvent) {
-        if (getConfigManager().getFileCSV() == null) return;
-        if (!getConfigManager().canOverrideConfig()) return;
+    public void onNewConfigClick() {
+        FileManager fileManager = getMainManager().getFileManager();
+
+        if (fileManager.getFileCSV() == null) return;
+        if (!fileManager.canOverrideConfig()) return;
 
         File file = fileSelector("json");
-        if (!getConfigManager().isUsableFile(file)) return;
+        if (!fileManager.isUsableFile(file)) return;
 
         try {
+
             //Tentativo di caricamento metadati, se il file è malformato Eccezzione, caricamento non consentito per ora
             MetadataLoaderJson metaLoader = new MetadataLoaderJson(file);
             metaLoader.loadConfig();
-            getConfigManager().resetConfiguration(getNav());
-            getConfigManager().setUploadedFileConfig(file);
-            getConfigManager().generateWorkingFile(file);
-            getConfigManager().setDefaultGenerated(false);
+
+            getMainManager().resetConfiguration();
+            fileManager.setUploadedFileConfig(file);
+            fileManager.generateWorkingFile(file);
+            fileManager.setDefaultGenerated(false);
         } catch (Exception e) {
             //Eccezzione: JSON non valido / non leggibile / incompatibile con il CSV
             e.printStackTrace();
@@ -109,36 +114,39 @@ public class FilesUploadController extends ControllerGUI {
      * Generazione File di configurazione di default
      */
     public void onDefaultClicked() throws IOException {
-        if (getConfigManager().getFileCSV() == null) return;
-        if (!getConfigManager().canOverrideConfig()) return;
+        FileManager fileManager = getMainManager().getFileManager();
+
+        if (fileManager.getFileCSV() == null) return;
+        if (!fileManager.canOverrideConfig()) return;
 
         try {
-            getConfigManager().resetConfiguration(getNav());
-            getConfigManager().generateDefaultConfig();
+            getMainManager().resetConfiguration();
+            fileManager.generateDefaultConfig();
         } catch (Exception e) {
             e.printStackTrace();
         }
         refresh();
     }
 
+    /**
+     * Genera il datapack, se è possibile
+     */
+    public void onGenerateDataPackClick() {
+        ConfigManager configManager = getMainManager().getConfigManager();
+        FileManager fileManager = getMainManager().getFileManager();
 
-    public void onGenerateDataPackClick(MouseEvent mouseEvent) {
-        if (!getConfigManager().isDataPackEnabled()) return;
-        getConfigManager().loadDataPack();
+        if (!configManager.isDataPackEnabled()) return;
+        configManager.loadDataPack(fileManager, getNav());
         refresh();
     }
-
-
-
-
 
 
     /*---------------------------------/
               UPDATE GRAFICI
     /---------------------------------*/
 
-    private void updateCsvSection(ConfigManager configManager) {
-        File csvFile = configManager.getFileCSV();
+    private void updateCsvSection() {
+        File csvFile = getMainManager().getFileManager().getFileCSV();
         if (csvFile == null) {
             csv_label.setText("Selezionare CSV da caricare");
             return;
@@ -149,8 +157,11 @@ public class FilesUploadController extends ControllerGUI {
 
     }
 
-    private void updateDatapackSection(ConfigManager configManager) {
-        configManager.checkDatapack();
+    private void updateDatapackSection() {
+        ConfigManager configManager = getMainManager().getConfigManager();
+        FileManager fileManager = getMainManager().getFileManager();
+
+        configManager.checkDatapack(fileManager, getNav());
         if (configManager.isDataPackEnabled()) {
             datapack_label.getStyleClass().removeAll("good", "bad");
             datapack_label.getStyleClass().add("good");
@@ -168,9 +179,9 @@ public class FilesUploadController extends ControllerGUI {
         }
     }
 
-    private void updateConfigSection(ConfigManager configManager) {
-        File configFile = configManager.getUploadedFileConfig();
-        File csvFile = configManager.getFileCSV();
+    private void updateConfigSection() {
+        File configFile = getMainManager().getFileManager().getUploadedFileConfig();
+        File csvFile = getMainManager().getFileManager().getFileCSV();
         if (csvFile == null) {
             default_conf_btn.setDisable(true);
             config_btn.setDisable(true);
@@ -184,7 +195,7 @@ public class FilesUploadController extends ControllerGUI {
             return;
         }
 
-        if (configManager.isDefaultGenerated()) {
+        if (getMainManager().getFileManager().isDefaultGenerated()) {
             default_conf_btn.setDisable(true);
             default_conf_label.setText("File gia' creato");
             config_label.setText("Selezionare file di configurazione da caricare (Questo eliminera' il file di default!!)");

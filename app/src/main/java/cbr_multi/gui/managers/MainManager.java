@@ -1,0 +1,41 @@
+package cbr_multi.gui.managers;
+
+import cbr_multi.gui.cambio_scene.Navigator;
+
+import java.io.IOException;
+
+/**
+ * Manager principale che funziona da orchestratore per i vari manager
+ */
+public class MainManager implements ControllerBridge {
+
+    private final FileManager fileManager;
+    private final ConfigManager configManager;
+    private final Navigator navigator;
+
+    public MainManager(Navigator navigator) {
+        this.navigator = navigator;
+        this.fileManager = new FileManager();
+        this.configManager = new ConfigManager();
+    }
+
+
+    public void resetConfiguration() throws IOException {
+        fileManager.setUploadedFileConfig(null);
+        fileManager.deleteWorkingFile();
+        fileManager.setDefaultGenerated(false);
+        configManager.setDataPackEnabled(false);
+        configManager.setPackData(null);
+        resetModified(navigator);
+    }
+
+    public FileManager getFileManager() {
+        return fileManager;
+    }
+
+    public ConfigManager getConfigManager() {
+        return configManager;
+    }
+
+
+}

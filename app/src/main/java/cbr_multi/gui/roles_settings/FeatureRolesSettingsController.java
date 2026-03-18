@@ -4,6 +4,7 @@ import cbr_multi.gui.ControllerGUI;
 import cbrlib.packagedata.PackData;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Orientation;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.input.ScrollEvent;
@@ -20,6 +21,8 @@ public class FeatureRolesSettingsController extends ControllerGUI {
     public HBox feature_table;
     public ScrollPane feature_scroll;
     public boolean isScrollbehaviorActive = false;
+    public Label warn_label;
+    public VBox main_container;
 
     @Override
     public void init() {
@@ -29,13 +32,22 @@ public class FeatureRolesSettingsController extends ControllerGUI {
     @Override
     public void refresh() {
         if (!isScrollbehaviorActive) scrollBehaviour();
+        if (getMainManager().getConfigManager().getPackData() == null) {
+            warn_label.setText("Non e' stato generato alcun datapack");
+            warn_label.setStyle("-fx-font-size: 20px;");
+            main_container.setDisable(true);
+        } else {
+            warn_label.setText("Le modifiche vengono applicate solo per un nuovo esperimento");
+            warn_label.setStyle("-fx-font-size: 16px;");
+            main_container.setDisable(true);
+        }
     }
 
     /*
-    * Viene chiamata solo quando viene generato un nuovo datapack
+     * Viene chiamata solo quando viene generato un nuovo datapack
      */
     public void loadTable() {
-        PackData datapack = getConfigManager().getPackData();
+        PackData datapack = getMainManager().getConfigManager().getPackData();
         if (datapack == null) return;
         feature_table.getChildren().clear();
         ArrayList<String> nomiFeature = datapack.getNomiFeature();
@@ -45,7 +57,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         try {
             for (String feature : nomiFeature) {
                 Integer role = featureRoles.get(feature);
-                feature_table.getChildren().add(createFeatureCard(role, feature, datapack, count));
+                feature_table.getChildren().add(createFeatureCard(role, feature, count));
                 addSeparator();
                 count++;
             }
@@ -57,7 +69,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
     }
 
 
-    private VBox createFeatureCard(Integer role, String nome, PackData datapack, int count) throws IOException {
+    private VBox createFeatureCard(Integer role, String nome, int count) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/features-roles/feature-role-card.fxml"));
         VBox card = fxmlLoader.load();
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -69,7 +81,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         } else {
             card.getStyleClass().add("card-odd");
         }
-        cardController.setFields(role, nome, getConfigManager());
+        cardController.setFields(role, nome, getMainManager().getConfigManager());
         cardController.setNav(getNav());
         card.getProperties().put("controller", cardController);
 

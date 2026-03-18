@@ -1,8 +1,9 @@
 package cbr_multi.gui.metadata_settings;
 
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.Manager.ConfigManager;
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.managers.ConfigManager;
+import cbr_multi.gui.managers.MainManager;
 import cbrlib.logging.Logger;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
@@ -53,7 +54,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
     public void refresh() {
         resetStatus();
         addIcons();
-        validateMetadata();
+        getMainManager().getConfigManager().validateMetadata(this.metadataProprieta, getMainManager().getFileManager());
         parserLoggerToStatusLabel();
         colorCards();
     }
@@ -65,13 +66,13 @@ public class MetadataSettingsCardController extends ControllerGUI {
      * @param card              nodo grafico della card
      * @param status            stato iniziale del metadato (vedi enum {@link metadataStatus})
      */
-    public void setFields(MetadataProprieta metadataProprieta, Node card, EnumSet<metadataStatus> status, ConfigManager configManager) {
+    public void setFields(MetadataProprieta metadataProprieta, Node card, EnumSet<metadataStatus> status, MainManager mainManager) {
         this.card = card;
         this.status = status;
         this.metadataProprieta = metadataProprieta;
-        setConfigManager(configManager);
         this.nome_label.setText(metadataProprieta.nome);
         this.tipo_box.getItems().setAll(tipiConsentiti.keySet());
+        this.setMainManager(mainManager);
         tipo_box.getSelectionModel().select(metadataProprieta.tipo);
         initStrongRange();
         initOpzionale();
@@ -408,21 +409,20 @@ public class MetadataSettingsCardController extends ControllerGUI {
            DISPLAY STATO ED ERRORI
     /---------------------------------*/
 
-    //validazione del metadato per riempire il logger
-    private void validateMetadata() {
-        getConfigManager().validateMetadata(this.metadataProprieta);
-    }
-
     //parser del logger per recuperare il msg di errore
     private void parserLoggerToStatusLabel() {
+        ConfigManager configManager = getMainManager().getConfigManager();
+
         status.remove(WARNING);
         status.remove(ERROR);
+
 
         ArrayList<String> errori = Logger.getErrLogs();
         ArrayList<String> warning = Logger.getWarningLogs();
 
+        //errori (bloccanti)
         for (String err : errori) {
-            for (String classe : getConfigManager().errorsClassNames) {
+            for (String classe : configManager.errorsClassNames) {
                 if (err.contains(classe)) {
                     //errore 1: parsing, il tipo ed il range selezionati non sono compatibili
                     if (err.contains("ERRORE PARSING")) {
@@ -431,8 +431,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
                     }
                     //errore 2: value not in range, nel csv è presente un valore che non è rappresentato nel range del metadato
                     else if (err.contains("value not in range")) {
-                        Set<String> missing = getConfigManager().getMissingRangeValues(metadataProprieta.nome);
-                        System.out.println(missing);
+                        Set<String> missing = configManager.getMissingRangeValues(metadataProprieta.nome);
                         stato_label.setText("Range incompatibile");
                         if (!missing.isEmpty()) {
                             stato_label.setTooltip(new Tooltip("Valori mancanti nel range: " + String.join(", ", missing)));
@@ -442,12 +441,12 @@ public class MetadataSettingsCardController extends ControllerGUI {
                     }
                     //errore 3: valore nullo anche se richiesto ( non ho capito bene perchè si presenta, ma sostanzialmente so come si risolve.
                     else if (err.contains("valore nullo anche se richiesto")) {
-                        Set<String> missing = getConfigManager().getMissingRangeValues(metadataProprieta.nome);
+                        Set<String> missing = configManager.getMissingRangeValues(metadataProprieta.nome);
                         stato_label.setText("Fuori range e non opzionale");
                         String tooltip = "Il range non comprende tutti i valori presenti nel CSV e il metadato non e' opzionale. Aggiungi i valori mancanti al range oppure rendi il metadato opzionale.";
 
                         if (!missing.isEmpty()) {
-                            tooltip += " Valori mancanti nel range:" + String.join(", ", missing);
+                            tooltip += " Valori mancanti nel range: " + String.join(", ", missing);
                         }
                         stato_label.setTooltip(new Tooltip(tooltip));
                     }
@@ -462,9 +461,9 @@ public class MetadataSettingsCardController extends ControllerGUI {
                 }
             }
         }
-
+        //warnings (non bloccanti)
         for (String warn : warning) {
-            for (String classe : getConfigManager().errorsClassNames) {
+            for (String classe : configManager.errorsClassNames) {
                 if (warn.contains(classe)) {
                     if (warn.contains("range non è settato")) {
                         stato_label.setText("Range vuoto, verra' adattato");

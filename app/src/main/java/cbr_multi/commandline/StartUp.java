@@ -1,5 +1,28 @@
 package cbr_multi.commandline;
 
+
+import cbrlib.metadata.Metadata;
+import cbrlib.packagedata.PackData;
+
+/*public class StartUp
+{
+    public StartUp()
+    {
+
+
+
+        PackData pack = new PackData();
+
+        Metadata meta = pack.getMetadataByNome("pippo");
+
+
+        meta.setDistanceFnc();
+
+    }
+
+
+}*/
+
 /*
 public class StartUp {
 

@@ -2,7 +2,7 @@ package cbrlib.plugin_components.type_feature.feature;
 
 import cbrlib.feature.Feature;
 import cbrlib.feature.FeatureBase;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
 
 import java.util.ArrayList;

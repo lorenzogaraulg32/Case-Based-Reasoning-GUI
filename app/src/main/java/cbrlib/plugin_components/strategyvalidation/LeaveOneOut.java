@@ -1,23 +1,33 @@
 package cbrlib.plugin_components.strategyvalidation;
 
 import cbrlib.caso.Case;
-import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
+import cbrlib.packagedata.strategy.validation.ValidationStrategy;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Set;
 
 @PluginableItem(typeAddon = PluginableType.ValidationStrategy)
 @CommonName(name = "LeaveOneOut")
 public class LeaveOneOut extends ValidationStrategy {
 
-    public LeaveOneOut() {}
+    public LeaveOneOut() {super(); this.RequireParametersSet = true;}
+
+
+    /* ********************Load utility*************************** */
+    private static final Set<String> ACCEPTED_PARAMETERS = Collections.unmodifiableSet(
+            Set.of()
+
+    );
 
     @Override
-    public ArrayList<String> getParameter() {
-        return null;
+    public ArrayList<String> getParameter()
+    {
+        return new ArrayList<>(ACCEPTED_PARAMETERS);
     }
 
     @Override

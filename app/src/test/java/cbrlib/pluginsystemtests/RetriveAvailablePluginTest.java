@@ -2,10 +2,10 @@ package cbrlib.pluginsystemtests;
 
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
-import cbrlib.packagedata.Regression.Regression;
-import cbrlib.packagedata.classificazione.Classification;
-import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
-import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
+import cbrlib.packagedata.strategy.inference.Regression.Regression;
+import cbrlib.packagedata.strategy.inference.classificazione.Classification;
+import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.validation.ValidationStrategy;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -30,6 +30,7 @@ public class RetriveAvailablePluginTest {
     void testMetadata()
     {
         ArrayList<String> metadataTypes =Metadata.getAllSupportedTypes();
+        //System.out.println(metadataTypes);
 
         System.out.println(metadataTypes);
 

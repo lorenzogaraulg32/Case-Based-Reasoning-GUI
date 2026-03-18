@@ -1,9 +1,9 @@
 package cbrlib.plugin_components.strategyretrival;
 
 import cbrlib.caso.Case;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
-import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -52,11 +52,6 @@ public class RangeQuery extends RetrivalStrategy {
 
 
         this.RequireParametersSet = true;
-    }
-
-    @Override
-    public void setIgnoredCase(ArrayList<Integer> dataset) {
-
     }
 
 

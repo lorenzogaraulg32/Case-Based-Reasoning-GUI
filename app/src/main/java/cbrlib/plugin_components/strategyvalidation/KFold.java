@@ -1,8 +1,8 @@
 package cbrlib.plugin_components.strategyvalidation;
 
 import cbrlib.caso.Case;
-import cbrlib.logging.Logger;
-import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
+import cbrlib.logging_exception.logger.Logger;
+import cbrlib.packagedata.strategy.validation.ValidationStrategy;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;

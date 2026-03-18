@@ -8,7 +8,7 @@ import java.util.Set;
 
 import cbrlib.feature.Feature;
 import cbrlib.feature.FeatureBase;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
 
 public class FeatureComposit extends FeatureBase {

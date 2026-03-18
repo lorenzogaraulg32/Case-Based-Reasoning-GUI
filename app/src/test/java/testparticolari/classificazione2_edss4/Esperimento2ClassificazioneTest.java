@@ -6,13 +6,14 @@ import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.loader.MetadataLoader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import cbrlib.packagedata.PackData;
-import cbrlib.packagedata.classificazione.validation.MulticlassConfusionMatrix;
-import cbrlib.packagedata.classificazione.validation.ValidationClassificationFoldsResults;
-import cbrlib.packagedata.strategy.strategyretrival.RetrivalStrategy;
-import cbrlib.packagedata.strategy.strategyvalidation.ValidationStrategy;
-import cbrlib.plugin_components.analyze_result.classificazione.MajorityVoting;
-import cbrlib.plugin_components.analyze_result.classificazione.MajorityVotingPesata;
-import cbrlib.plugin_components.strategyretrival.knn;
+import cbrlib.packagedata.strategy.inference.classificazione.Classification;
+import cbrlib.packagedata.strategy.inference.classificazione.validation.MulticlassConfusionMatrix;
+import cbrlib.packagedata.strategy.inference.classificazione.validation.ValidationClassificationFoldsResults;
+import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
+import cbrlib.packagedata.strategy.validation.ValidationStrategy;
+import cbrlib.plugin_components.inference.classificazione.MajorityVoting;
+import cbrlib.plugin_components.inference.classificazione.MajorityVotingPesata;
+import cbrlib.plugin_components.strategyvalidation.KFold;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import org.junit.jupiter.api.Test;
 
@@ -81,18 +82,33 @@ public class Esperimento2ClassificazioneTest {
 
 
         //retrival Strategy
-        RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
-        //predispongo la classe per la k-nn e setto i parametri
-        HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
+        RetrivalStrategy RtvlStrtg = RetrivalStrategy.newRetrivalStrategy("knn");   //fare la k-nn con limite kNeighbors
+            //predispongo i parametri per la retrival Strategy
+            HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
+        //set parametri retrival
         RtvlStrtg.setParameter(paramRetrival);
+
+        //inference Strategy
+        Classification clsStrg =  new MajorityVotingPesata(); //Classification.newClassificationStrategy("Majority Voting");
+            //predispongo i parametri per la inference Strategy
+            HashMap<String, String> paramClsStrg = new HashMap<>();
+            //paramClsStrg.put("High_correlation",String.valueOf(0.8));
+            //paramClsStrg.put("Medium_correlation",String.valueOf(0.5));
+            //paramClsStrg.put("Low_correlation",String.valueOf(0.2));
+            //set parametri per il classificatore
+        clsStrg.setParameter(paramClsStrg);
 
 
         //Validation Strategy
         ValidationStrategy VldtnStrtg = new LeaveOneOut();
-        //HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
-        //VldtnStrtg.setParameter(paramValidation);
+        //predispongo i parametri per la Validation Strategy
+        HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("testSetSize",String.valueOf(80));
+        //set parametri Validation
+        VldtnStrtg.setParameter(paramValidation);
 
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVotingPesata());
+
+        //init
+        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");
@@ -188,18 +204,33 @@ public class Esperimento2ClassificazioneTest {
 
 
         //retrival Strategy
-        RetrivalStrategy RtvlStrtg = RetrivalStrategy.newRetrivalStrategy("knn"); //new knn();                         //fare la k-nn con limite kNeighbors
-        //predispongo la classe per la k-nn e setto i parametri
-        HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
+        RetrivalStrategy RtvlStrtg = RetrivalStrategy.newRetrivalStrategy("knn");   //fare la k-nn con limite kNeighbors
+            //predispongo i parametri per la retrival Strategy
+            HashMap<String, String> paramRetrival = new HashMap<>(); paramRetrival.put("K_Nearest",String.valueOf(10));
+        //set parametri retrival
         RtvlStrtg.setParameter(paramRetrival);
+
+        //inference Strategy
+        Classification clsStrg = new MajorityVoting(); //Classification.newClassificationStrategy("Majority Voting");
+            //predispongo i parametri per la inference Strategy
+            HashMap<String, String> paramClsStrg = new HashMap<>();
+            //paramClsStrg.put("High_correlation",String.valueOf(0.8));
+            //paramClsStrg.put("Medium_correlation",String.valueOf(0.5));
+            //paramClsStrg.put("Low_correlation",String.valueOf(0.2));
+        //set parametri per il classificatore
+        clsStrg.setParameter(paramClsStrg);
 
 
         //Validation Strategy
-        ValidationStrategy VldtnStrtg = ValidationStrategy.newValidationStrategy("KFold"); // new KFold();
-        HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("Kiteration",String.valueOf(76));
+        ValidationStrategy VldtnStrtg = new KFold();
+            //predispongo i parametri per la Validation Strategy
+            HashMap<String, String> paramValidation = new HashMap<>(); paramValidation.put("Kiteration",String.valueOf(80));
+        //set parametri Validation
         VldtnStrtg.setParameter(paramValidation);
 
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+
+        //init
+        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
         //MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");

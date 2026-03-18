@@ -1,7 +1,7 @@
 package cbrlib.metadata.distance;
 
 import cbrlib.feature.Feature;
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;

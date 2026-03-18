@@ -1,12 +1,16 @@
 package cbrlib.metadata.loader;
 
-import cbrlib.logging.ErrorMsg;
-import cbrlib.logging.Logger;
+
+import cbrlib.logging_exception.logger.ErrorMsg;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.default_type.MetadataString;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
+
+
+
 import com.google.gson.JsonSyntaxException;
 
 import java.io.*;
@@ -20,7 +24,7 @@ public class MetadataLoaderJson implements MetadataLoader {
 
     //dove sono i config file
     private final File ConfigFile;
-
+    
     private final Hashtable<String, Metadata> configElm;
 
     //utility
@@ -37,18 +41,21 @@ public class MetadataLoaderJson implements MetadataLoader {
         this.configElm = new Hashtable<>();
 
         //System.out.println(this.ConfigFile.getCanonicalPath());
-        if ((this.ConfigFile != null) && (this.ConfigFile.exists()) && (this.ConfigFile.length() > 0)) {
+        if ( (this.ConfigFile != null) && (this.ConfigFile.exists() )&& (this.ConfigFile.length() > 0))
+        {
             if (ConfigFile.isDirectory())   //( (ConfigFolder instanceof File) || (!ConfigFolder.isDirectory()) )
             {
-                Logger.writeLogsWarn("CBRChargeConfig", "il configfile è una cartella");
-                throw new IllegalArgumentException(ErrorMsg.ERRORE_FILE_NOT_FOUND + ": directory");
+                    Logger.writeLogsWarn("CBRChargeConfig", "il configfile è una cartella");
+                    throw new IllegalArgumentException(ErrorMsg.ERRORE_FILE_NOT_FOUND+": directory");
             }
         }
-
+        
     }
 
-    public void loadConfig() {
-        if ((this.ConfigFile != null) && (this.ConfigFile.exists()) && (this.ConfigFile.length() > 0)) {
+    public void loadConfig() throws Exception
+    {
+        if ( (this.ConfigFile != null) && (this.ConfigFile.exists() )&& (this.ConfigFile.length() > 0))
+        {
             try {
                 this.fromFileToCBRMetaFeature();
             } catch (Exception e) {
@@ -61,23 +68,29 @@ public class MetadataLoaderJson implements MetadataLoader {
     }
 
     /**
+     *
      * @return insieme dei config
      */
-    public Hashtable<String, Metadata> getConfig() {
-        if (this.confFileIsNull) {
+    public Hashtable<String, Metadata> getConfig()
+    {
+        if(this.confFileIsNull)
+        {
             Logger.writeLogsErr("CBRChargeConfig", "il file di configurazione è vuoto o non esiste");
             return null;
         }
 
-        if (this.checkHeader) {
+        if (this.checkHeader)
+        {
             return this.configElm;
         }
         return null;
     }
 
 
+
+
     /* *************************************************
-     *
+     * 
      * check/generate CSV Header
      *
      ***************************************************/
@@ -85,15 +98,16 @@ public class MetadataLoaderJson implements MetadataLoader {
 
     /**
      * Se questa funzione non solleva errori allora è possibile fare la get dei config "getConfig()"
-     *
+     * 
      * @param first2Line questo vettore deve contenere esattamente DUE ArrayList di String:
-     *                   <ul>
-     *                       <li> ogni posizione del primo array list deve contenere il nome di una Feature</li>
-     *                       <li>ogni posizione del secondo array list deve contenere un valore di una Feature</li>
-     *                   </ul>
+     *      <ul>
+     *          <li> ogni posizione del primo array list deve contenere il nome di una Feature</li>
+     *          <li>ogni posizione del secondo array list deve contenere un valore di una Feature</li>
+     *      </ul>
      */
-    public void checkHeader(ArrayList<ArrayList<String>> first2Line) throws IllegalArgumentException, IOException {
-        if (!this.confFileIsNull) //il file di configurazione è vuoto o non esiste
+    public void checkHeader(ArrayList<ArrayList<String>> first2Line) throws IllegalArgumentException, IOException
+    {
+        if(!this.confFileIsNull) //il file di configurazione è vuoto o non esiste
         {
             int keyPresent = 0;
             for (String key : first2Line.get(0)) //ciclo sul CSV header
@@ -101,9 +115,10 @@ public class MetadataLoaderJson implements MetadataLoader {
                 if (this.configElm.containsKey(key)) //tutte le feature nel config file devono essere presenti nel CSV header
                 {
                     keyPresent++;
-                } else //viene lanciato un warning se qualche feature non è presente nel Config
+                }
+                else //viene laciato un warning se quelche feature non è presente nel Config
                 {
-                    Logger.writeLogsWarn("CBRChargeConfig", "key: " + key + " not present in config");
+                    Logger.writeLogsWarn("CBRChargeConfig", "key: "+key+" not present in config");
                 }
             }
 
@@ -114,12 +129,13 @@ public class MetadataLoaderJson implements MetadataLoader {
             }
 
 
-        } else //il file di configurazione è vuoto o non esiste
+        }
+        else //il file di configurazione è vuoto o non esiste
         {
-
+            
             this.generateConfigByHeader(first2Line);
             Logger.writeLogsWarn("CBRChargeConfig", "il file e' stato inizializzato ora e' da completare");
-            throw new IllegalArgumentException(ErrorMsg.ERRORE_FILE_NOT_FOUND + ": il file è stato inizializzato");
+            throw new IllegalArgumentException(ErrorMsg.ERRORE_FILE_NOT_FOUND+": il file è stato inizializzato");
         }
 
         this.checkHeader = true;
@@ -127,14 +143,17 @@ public class MetadataLoaderJson implements MetadataLoader {
     }
 
 
-    private void generateConfigByHeader(ArrayList<ArrayList<String>> csvHeader) throws IOException {
+
+    private void generateConfigByHeader(ArrayList<ArrayList<String>> csvHeader) throws IOException
+    {
         //salva il default
         File dfFile = new File("default.json");
         FileWriter fw = new FileWriter(dfFile);
 
 
         //System.out.println(csvHeader.get(0).toString());
-        for (int i = 0; i < csvHeader.get(0).size(); i++) {
+        for (int i = 0; i < csvHeader.get(0).size(); i++) 
+        {
 
             MetadataProprieta mtdconf = MetadataProprieta.defaults();
             mtdconf.nome = csvHeader.get(0).get(i);
@@ -148,29 +167,37 @@ public class MetadataLoaderJson implements MetadataLoader {
     }
 
 
-    public Boolean isEmpty() {
+
+    public Boolean isEmpty()
+    {
         return this.configElm.isEmpty();
     }
 
-    public Boolean ContainsByName(String nomeElm) {
+    public Boolean ContainsByName(String nomeElm)
+    {
         return this.configElm.get(nomeElm) != null;
     }
 
-    public void printElmConf(String name, PrintStream out) {
+    public void printElmConf(String name, PrintStream out)
+    {
         Metadata elm = this.configElm.get(name);
         out.println(this.configElm.get(elm.toJsonObject().toString()));
-    }
 
-    public void printAllConf(PrintStream out) {
+        
+    }
+    public void printAllConf(PrintStream out)
+    {
         Set<String> keyS = this.configElm.keySet();
-        for (String key : keyS) {
+        for (String key : keyS) 
+        {
             //System.out.println(this.configElm.get(key));
             out.println(this.configElm.get(key).toJsonObject().toString());
         }
 
     }
 
-    /* ********************************************
+
+     /* ********************************************
      *
      *  READER CONFIG FROM FILE
      *
@@ -181,23 +208,30 @@ public class MetadataLoaderJson implements MetadataLoader {
      *
      * @throws Exception t
      */
-    private void fromFileToCBRMetaFeature() throws Exception {
+    private void fromFileToCBRMetaFeature() throws Exception
+    {
         //read config file
         ArrayList<String> config = this.readConfigFile(this.ConfigFile);
 
         //System.out.println(config.toString());
 
         //validate every line
-        for (String tmp : config) {
+        for (String tmp : config)
+        {
 
             //converto la stringa in MetadataConfiguration
             MetadataProprieta cfgLine;
             try {
+
                 cfgLine = new Gson().fromJson(tmp, MetadataProprieta.class);
-            } catch (IllegalStateException e) {
+            }
+            catch (IllegalStateException e)
+            {
                 Logger.writeLogsErr("MetadataLoaderJson", "il formato del file non è valido");
                 throw new IllegalArgumentException("il formato del file non è valido");
-            } catch (JsonSyntaxException e) {
+            }
+            catch (JsonSyntaxException e)
+            {
                 Logger.writeLogsErr("MetadataLoaderJson", "il formato di un JsonObject non è valido");
                 throw new IllegalArgumentException("il formato di un JsonObject non è valido");
             }
@@ -219,44 +253,51 @@ public class MetadataLoaderJson implements MetadataLoader {
     }
 
     /**
+     *
      * @param FileWork file dove ci sono i config
      * @return ArrayList<String> ogni stringa è un config file
      * @throws Exception t
      */
-    private ArrayList<String> readConfigFile(File FileWork) throws Exception {
+    private ArrayList<String> readConfigFile(File FileWork) throws Exception
+    {
         ArrayList<String> ogg = new ArrayList<String>();
         BufferedReader br = null;
 
-        try {
-            Reader isr = new InputStreamReader(new FileInputStream(FileWork));
-            br = new BufferedReader(isr);
-            String tmpStr = br.readLine();
+            try  {
+                Reader isr = new InputStreamReader(new FileInputStream(FileWork));
+                br = new BufferedReader(isr);
+                String tmpStr = br.readLine();
 
-            while (tmpStr != null) {
-                ogg.add(tmpStr);
+                while(tmpStr != null)
+                {
+                    ogg.add(tmpStr);
 
-                tmpStr = br.readLine();
+                    tmpStr = br.readLine();
+                }
+
             }
-
-        } catch (FileNotFoundException e) {
-            //non fare nulla
-        } finally {
-            if (br != null)
-                br.close();
-        }
+            catch (FileNotFoundException e)
+            {
+                //non fare nulla
+            }
+            finally
+            {
+                if(br != null)
+                    br.close();
+            }
 
 
         return ogg;
     }
 
-    private ArrayList<MetadataProprieta> readConfigFile2() throws IOException {
-        final Type listType = new TypeToken<ArrayList<MetadataProprieta>>() {
-        }.getType();
+    private ArrayList<MetadataProprieta> readConfigFile2() throws IOException
+    {
+        final Type listType = new TypeToken< ArrayList<MetadataProprieta> >() {}.getType();
         Gson pp = new Gson();
 
-        Reader rdr = Files.newBufferedReader(this.ConfigFile.toPath());
+        Reader rdr = Files.newBufferedReader( this.ConfigFile.toPath());
 
-        return pp.fromJson(rdr, listType);
+        return pp.fromJson( rdr , listType);
     }
 
     public File getConfigFile() {

@@ -4,7 +4,7 @@ import cbrlib.feature.Feature;
 import cbrlib.feature.FeatureBase;
 import cbrlib.metadata.Metadata;
 
-import cbrlib.logging.Logger;
+import cbrlib.logging_exception.logger.Logger;
 
 import java.util.ArrayList;
 import java.util.Objects;

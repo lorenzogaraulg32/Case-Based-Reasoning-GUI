@@ -1,0 +1,21 @@
+.sub_title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: black;
+}
+
+.info_label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #9f9f9f;
+    -fx-underline: true;
+}
+
+.separator.black {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.separator.black .line {
+    -fx-border-color: black;
+    -fx-border-width: 0 1 0 0;
+}

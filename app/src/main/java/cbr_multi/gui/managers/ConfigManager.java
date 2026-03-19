@@ -53,9 +53,8 @@ public class ConfigManager implements ControllerBridge {
                     "Il datapack e' stato caricato correttamente",
                     "Feature caricate: " + packData.getNomiFeature().size()
             );
-            //tesitng
-            //fine testing
             updateFeaturesRolesTable(navigator);
+            updateExperimentNewCVaseTable(navigator);
         } catch (Exception e) {
             //dovrebbe essere impossibile finire qua, se ci finiamo vuol dire che qualcosa è sbagliato nella validazione front-end
             e.printStackTrace();

@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="TOP_CENTER" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentController">
-    <Label text="Nuovo caso" />
-   <Label text="settaggio del tipo di retrivalStrategy (k o range) CON SETTAGGIO VALORI " />
-   <Label text="settaggio del tipo di inferenza(classificazione/regressione)  CON SETTAGGIO VALORI " />
-   <Label text="lancio esperimento" />
-   <Label text="Dispaly risultati esperimento con i casi correlati (CORRELAZIONE NON DISTANZA)" />
+<VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" prefWidth="1118.0" spacing="10.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentController">
+    <VBox fx:id="new_case_section" spacing="10.0" VBox.vgrow="NEVER">
+        <padding>
+            <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
+        </padding>
+        <Label styleClass="sub_title" text="Nuovo Caso" />
+        <Separator prefWidth="200.0">
+            <VBox.margin>
+                <Insets top="-10.0" />
+            </VBox.margin>
+        </Separator>
+        <ScrollPane fx:id="new_case_scroll" fitToHeight="true" hbarPolicy="ALWAYS" maxHeight="150.0" minHeight="150.0" prefHeight="150.0" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+            <HBox fx:id="new_case_table" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" />
+        </ScrollPane>
+        <Label styleClass="info_label" text="Le features escluse e soluzioni non sono mostrate" />
+
+    </VBox>
+     <VBox alignment="TOP_CENTER" VBox.vgrow="NEVER">
+         <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="info" text="Datapack non caricato, impossibile effettuare esperimenti" />
+     </VBox>
+    <stylesheets>
+        <URL value="@../../styles/common.css" />
+        <URL value="@../../styles/experiment/experiment.css" />
+    </stylesheets>
 </VBox>

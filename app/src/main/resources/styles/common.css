@@ -1,4 +1,13 @@
 /* Bottoni */
+
+.info {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: red;
+    -fx-underline: true;
+}
+
+
 .blue_btn {
     -fx-background-color: #0b0b64;
     -fx-font-size: 15px;

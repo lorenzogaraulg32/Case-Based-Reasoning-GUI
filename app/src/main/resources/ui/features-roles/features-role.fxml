@@ -116,6 +116,6 @@
     </VBox>
     <stylesheets>
         <URL value="@../../styles/common.css" />
-        <URL value="@../../styles/feature-role.css" />
+        <URL value="@../../styles/features-role/feature-role.css" />
     </stylesheets>
 </VBox>

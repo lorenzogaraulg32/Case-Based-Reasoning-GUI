@@ -1,6 +1,7 @@
 package cbr_multi.gui.managers;
 
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.experiment.ExperimentController;
 import cbr_multi.gui.metadata_settings.MetadataSettingsController;
 import cbr_multi.gui.roles_settings.FeatureRolesSettingsController;
 import cbrlib.metadata.MetadataProprieta;
@@ -75,6 +76,22 @@ public interface ControllerBridge {
             navigator.showFeaturesRoles();
             navigator.showFiles();
             refreshFeaturesViewFromCard(navigator);
+        }
+    }
+
+
+    /*
+     * Metodi "Bridge" per il controller della view "Esperimento"
+     */
+    default void updateExperimentNewCVaseTable(Navigator navigator) {
+        Navigator.CachedView cachedView = navigator.getCache().get("/ui/experiment/experiment.fxml");
+        if (cachedView != null) {
+            ExperimentController experimentController = (ExperimentController) cachedView.getController();
+            experimentController.loadNewCaseTable();
+        } else {
+            navigator.showExperiment();
+            navigator.showFiles();
+            updateExperimentNewCVaseTable(navigator);
         }
     }
 }

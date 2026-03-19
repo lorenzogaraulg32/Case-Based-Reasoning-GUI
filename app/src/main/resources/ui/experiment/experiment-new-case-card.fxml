@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" maxHeight="140.0" maxWidth="150.0" minHeight="140.0" minWidth="150.0" prefHeight="140.0" prefWidth="150.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentNewCaseCardController">
+
+    <stylesheets>
+        <URL value="@../../styles/common.css" />
+        <URL value="@../../styles/experiment/experiment-card.css" />
+    </stylesheets>
+    <Label fx:id="feature_name" alignment="CENTER" maxWidth="1.7976931348623157E308" text="unset" VBox.vgrow="ALWAYS">
+        <font>
+          <Font size="14.0" />
+        </font>
+        <padding>
+          <Insets bottom="15.0" top="15.0" />
+        </padding>
+    </Label>
+    <Separator prefWidth="200.0">
+      <VBox.margin>
+         <Insets bottom="15.0" />
+      </VBox.margin></Separator>
+   <VBox fx:id="value_container" alignment="CENTER" maxHeight="30.0" minHeight="30.0" prefHeight="30.0" VBox.vgrow="NEVER">
+      <VBox.margin>
+         <Insets bottom="15.0" />
+      </VBox.margin>
+   </VBox>
+   <Label fx:id="warning_label" styleClass="warning_label" text="Eventuale warning in caso il valore non è nel range definito dal metadato" textAlignment="CENTER">
+      <VBox.margin>
+         <Insets left="5.0" right="5.0" />
+      </VBox.margin>
+   </Label>
+</VBox>

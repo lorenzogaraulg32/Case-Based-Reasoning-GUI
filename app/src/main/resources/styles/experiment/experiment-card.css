@@ -1,0 +1,36 @@
+.text-field {
+    -fx-pref-width: 135px;
+    -fx-min-width: 135px;
+    -fx-max-width: 135px;
+    -fx-max-height: 30px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+}
+
+.choice-box {
+    -fx-pref-width: 135px;
+    -fx-min-width: 135px;
+    -fx-max-width: 135px;
+    -fx-max-height: 30px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+}
+
+.spinner {
+    -fx-pref-width: 80px;
+    -fx-min-width: 80px;
+    -fx-max-width: 80px;
+}
+
+.warning_label{
+    -fx-font-size: 10px;
+    -fx-text-fill: red;
+}
+
+.card-even {
+    -fx-background-color: #e8eafd;
+}
+
+.card-odd {
+    -fx-background-color: #d7dcff;
+}

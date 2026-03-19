@@ -11,12 +11,14 @@ public class MainManager implements ControllerBridge {
 
     private final FileManager fileManager;
     private final ConfigManager configManager;
+    private final ExperimentManager experimentManager;
     private final Navigator navigator;
 
     public MainManager(Navigator navigator) {
         this.navigator = navigator;
         this.fileManager = new FileManager();
         this.configManager = new ConfigManager();
+        this.experimentManager = new ExperimentManager();
     }
 
 
@@ -37,5 +39,11 @@ public class MainManager implements ControllerBridge {
         return configManager;
     }
 
+    public ExperimentManager getExperimentManager() {
+        return experimentManager;
+    }
 
+    public Navigator getNavigator() {
+        return navigator;
+    }
 }

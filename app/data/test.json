@@ -16,5 +16,5 @@
 {"nome":"traits","tipo":"composito","range":"leader;aggressive;creative;calm;explosive;ambitious;fast;smart;balanced;disciplined;strong;solid","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
 {"nome":"passing_accuracy","tipo":"numero","range":"0;100","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"goals_last_season","tipo":"numero","range":"0;50","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
-{"nome":"assists_last_season","tipo":"numero","range":"0;50","opzionale":false,"strongRange":true,"funzionedistanza":"default"}
 {"nome":"training_focus","tipo":"composito","range":"defense;positioning;playmaking;control;finishing;movement;dribbling;speed;pressing;passing;vision;strength","opzionale":true,"strongRange":false,"funzionedistanza":"default"}
+{"nome":"assists_last_season","tipo":"stringa","range":"","opzionale":true,"strongRange":false,"funzionedistanza":"default","customProprieta":{}}

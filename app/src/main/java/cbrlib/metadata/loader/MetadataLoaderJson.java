@@ -116,7 +116,7 @@ public class MetadataLoaderJson implements MetadataLoader {
                 {
                     keyPresent++;
                 }
-                else //viene laciato un warning se quelche feature non è presente nel Config
+                else //viene lanciato un warning se qualche feature non è presente nel Config
                 {
                     Logger.writeLogsWarn("CBRChargeConfig", "key: "+key+" not present in config");
                 }

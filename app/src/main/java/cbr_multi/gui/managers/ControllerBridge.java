@@ -65,4 +65,16 @@ public interface ControllerBridge {
             updateFeaturesRolesTable(navigator);
         }
     }
+
+    default void refreshFeaturesViewFromCard(Navigator navigator) {
+        Navigator.CachedView cachedView = navigator.getCache().get("/ui/features-roles/features-role.fxml");
+        if (cachedView != null) {
+            FeatureRolesSettingsController featureRolesSettingsController = (FeatureRolesSettingsController) cachedView.getController();
+            featureRolesSettingsController.refresh();
+        } else {
+            navigator.showFeaturesRoles();
+            navigator.showFiles();
+            refreshFeaturesViewFromCard(navigator);
+        }
+    }
 }

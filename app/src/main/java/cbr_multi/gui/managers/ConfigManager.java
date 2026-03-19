@@ -53,6 +53,8 @@ public class ConfigManager implements ControllerBridge {
                     "Il datapack e' stato caricato correttamente",
                     "Feature caricate: " + packData.getNomiFeature().size()
             );
+            //tesitng
+            //fine testing
             updateFeaturesRolesTable(navigator);
         } catch (Exception e) {
             //dovrebbe essere impossibile finire qua, se ci finiamo vuol dire che qualcosa è sbagliato nella validazione front-end
@@ -105,9 +107,9 @@ public class ConfigManager implements ControllerBridge {
             ArrayList<String> header = CSVRows.get(0);
             //colonna del metadato corrente
             int columnIndex = header.indexOf(metadataProprieta.nome);
-            if (columnIndex == -1) return;
 
             Set<String> allowedValues = new HashSet<>();
+
             if (metadataProprieta.range != null && !metadataProprieta.range.isBlank()) {
                 allowedValues.addAll(Arrays.asList(metadataProprieta.range.split(";")));
             }
@@ -144,7 +146,7 @@ public class ConfigManager implements ControllerBridge {
             for (int i = 1; i < CSVRows.size(); i++) {
 
                 ArrayList<String> row = CSVRows.get(i);
-                if (columnIndex >= row.size()) continue;
+                //if (columnIndex >= row.size()) continue;
 
                 String value = row.get(columnIndex);
                 if (value == null || value.isBlank()) continue;

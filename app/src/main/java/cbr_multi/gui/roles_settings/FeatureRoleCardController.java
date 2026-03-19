@@ -2,6 +2,7 @@ package cbr_multi.gui.roles_settings;
 
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ConfigManager;
+import cbr_multi.gui.managers.ControllerBridge;
 import cbrlib.metadata.Metadata;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
@@ -14,37 +15,30 @@ import javafx.scene.control.Spinner;
 import java.util.List;
 import java.util.Map;
 
-public class FeatureRoleCardController extends ControllerGUI {
+public class FeatureRoleCardController extends ControllerGUI implements ControllerBridge {
 
 
-    private Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
-    private Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
-
-    private ConfigManager configManager;
-
-    //valori della feature
-    private Metadata metadata;
-    private Integer role;
-    private String nome;
-
-
+    private static final String ESCLUSA = "Esclusa";
+    private static final String DESCRIZIONE = "Descrizione";
+    private static final String SOLUZIONE = "Soluzione";
+    private final double minValue = 0.1;
+    private final double maxValue = 10.0;
+    private final double step = 0.1;
     public Label feature_name;
 
     //ruolo
     public ChoiceBox<String> role_box;
-    private static final String ESCLUSA = "Esclusa";
-    private static final String DESCRIZIONE = "Descrizione";
-    private static final String SOLUZIONE = "Soluzione";
-
     //distanza
     public ChoiceBox<String> dist_box;
-
     //peso
     public Spinner<Double> weight;
-    private final double minValue = 0.1;
-    private final double maxValue = 10.0;
-    private final double step = 0.1;
-
+    private final Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
+    private final Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
+    private ConfigManager configManager;
+    //valori della feature
+    private Metadata metadata;
+    private Integer role;
+    private String nome;
 
     @Override
     public void init() {
@@ -125,7 +119,8 @@ public class FeatureRoleCardController extends ControllerGUI {
                 case "Soluzione" -> this.role = 2;
                 default -> this.role = 0;
             }
-            configManager.getPackData().getAllFeaturesUsage().put(this.nome, this.role);
+            configManager.getPackData().setUsageFeature(this.nome, this.role);
+            refreshFeaturesViewFromCard(getNav());
         });
     }
 

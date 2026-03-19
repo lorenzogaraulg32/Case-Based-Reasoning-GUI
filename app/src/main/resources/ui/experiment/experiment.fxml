@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="cbr_multi.gui.experiment.ExperimentController"
-            prefHeight="400.0" prefWidth="600.0">
-    <Label text="ExperimentLayout"/>
-</AnchorPane>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="TOP_CENTER" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentController">
+    <Label text="Nuovo caso" />
+   <Label text="settaggio del tipo di retrivalStrategy (k o range) CON SETTAGGIO VALORI " />
+   <Label text="settaggio del tipo di inferenza(classificazione/regressione)  CON SETTAGGIO VALORI " />
+   <Label text="lancio esperimento" />
+   <Label text="Dispaly risultati esperimento con i casi correlati (CORRELAZIONE NON DISTANZA)" />
+</VBox>

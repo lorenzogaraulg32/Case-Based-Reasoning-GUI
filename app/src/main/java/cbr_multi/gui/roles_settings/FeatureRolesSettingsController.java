@@ -32,18 +32,18 @@ public class FeatureRolesSettingsController extends ControllerGUI {
     @Override
     public void refresh() {
         if (!isScrollbehaviorActive) scrollBehaviour();
-        if (getMainManager().getConfigManager().getPackData() == null) {
-            warn_label.setText("Non e' stato generato alcun datapack");
-            warn_label.setStyle("-fx-font-size: 20px;");
-            main_container.setDisable(true);
-        } else {
-            warn_label.setText("Le modifiche vengono applicate solo per un nuovo esperimento");
-            warn_label.setStyle("-fx-font-size: 16px;");
-            main_container.setDisable(true);
-        }
+        warningTextRefresh();
+
     }
 
-    /*
+
+
+
+    /*---------------------------------/
+              GESTIONE TABELLA
+    /---------------------------------*/
+
+    /**
      * Viene chiamata solo quando viene generato un nuovo datapack
      */
     public void loadTable() {
@@ -68,7 +68,6 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
     }
 
-
     private VBox createFeatureCard(Integer role, String nome, int count) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/features-roles/feature-role-card.fxml"));
         VBox card = fxmlLoader.load();
@@ -88,6 +87,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         return card;
     }
 
+
     private void addSeparator() {
         Separator separator = new Separator(Orientation.VERTICAL);
         separator.getStyleClass().add("black");
@@ -95,7 +95,59 @@ public class FeatureRolesSettingsController extends ControllerGUI {
         feature_table.getChildren().add(separator);
     }
 
-    //todo: gestire casi si datapack o no datapack
+    /*---------------------------------/
+              UPDATE GRAFICI
+    /---------------------------------*/
+
+    private void warningTextRefresh() {
+        //caso 1 : packdata è null
+        if (getMainManager().getConfigManager().getPackData() == null) {
+            warn_label.setText("Non e' stato generato alcun datapack");
+            warn_label.setStyle("-fx-font-size: 20px;");
+            main_container.setDisable(true);
+            return;
+        }
+        //se il dapack non è null abilito la schermata per permettere modifiche alle features
+
+        main_container.setDisable(false);
+
+        //Importante: L' engine non solleva errore se ci sono più features soluzione, però gli esperimenti ne prevedono una sola,
+        //Per rispecchiare l'esperimento, permetto solo una features soluzione.
+        Hashtable<String, Integer> featureRoles = getMainManager().getConfigManager().getPackData().getAllFeaturesUsage();
+
+        int countExcluded = 0;
+        int countDescription = 0;
+        int countSolution = 0;
+
+        for (Integer role : featureRoles.values()) {
+            if (role == null) continue;
+
+            switch (role) {
+                case 0 -> countExcluded++;
+                case 1 -> countDescription++;
+                case 2 -> countSolution++;
+            }
+        }
+
+        if (countSolution == 0) {
+            warn_label.setText("Errore: deve essere presente una feature soluzione");
+            warn_label.setStyle("-fx-font-size: 16px;");
+            getMainManager().getExperimentManager().setCanRunExperiment(false);
+            return;
+        }
+
+        if (countSolution > 1) {
+            warn_label.setText("Errore: e' consentita una sola feature soluzione per esperimento");
+            warn_label.setStyle("-fx-font-size: 16px;");
+            getMainManager().getExperimentManager().setCanRunExperiment(false);
+            return;
+        }
+
+        getMainManager().getExperimentManager().setCanRunExperiment(true);
+        warn_label.setText("Impostazione acccettabile, eventuali modifiche verranno applicate solo ad un nuovo esperimento");
+        warn_label.setStyle("-fx-font-size: 16px; -fx-text-fill: green");
+
+    }
 
 
     //blocca lo scrolling verticale e abilita quello orizzontale

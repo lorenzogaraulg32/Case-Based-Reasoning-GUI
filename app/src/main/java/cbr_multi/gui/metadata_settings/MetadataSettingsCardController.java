@@ -4,7 +4,7 @@ import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.managers.ConfigManager;
 import cbr_multi.gui.managers.MainManager;
-import cbrlib.logging_exception.logger.*;
+import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
@@ -20,6 +20,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import java.util.*;
 
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
+import static cbrlib.logging_exception.logger.ErrorMsg.ERRORE_OUT_OF_RANGE;
 
 
 public class MetadataSettingsCardController extends ControllerGUI {
@@ -153,7 +154,8 @@ public class MetadataSettingsCardController extends ControllerGUI {
    /---------------------------------*/
 
     private void rangeApplyMod(String newValue) {
-        metadataProprieta.range = newValue;
+        if (newValue.equals("unset")) metadataProprieta.range = null;
+        else metadataProprieta.range = newValue;
         range_label.setText(newValue);
         range_label.setTooltip(new Tooltip(newValue));
         oldRange = null;
@@ -335,7 +337,9 @@ public class MetadataSettingsCardController extends ControllerGUI {
         // dovrebbe essere impossibile questo caso, messo solo per sicurezza
         if (tipo == null) return "Tipo non selezionato";
 
-        if (range == null || range.isBlank() || range.equals("unset")) return "Range non impostato";
+        if (range == null || range.isBlank()) return "Range non impostato, usare 'unset' per lasciarlo vuoto";
+
+        if (range.equals("unset")) return null;
 
         // recupero i valori del range
         String[] raw = range.split(";");
@@ -410,6 +414,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
     /---------------------------------*/
 
     //parser del logger per recuperare il msg di errore
+    //Da toccare solo se per qualche strana ragione viene modificato il logger, si rompe tutto
     private void parserLoggerToStatusLabel() {
         ConfigManager configManager = getMainManager().getConfigManager();
 
@@ -417,80 +422,110 @@ public class MetadataSettingsCardController extends ControllerGUI {
         status.remove(ERROR);
 
 
-        ArrayList<String> errori = Logger.getErrLogs();
-        ArrayList<String> warning = Logger.getWarningLogs();
-
-        //errori (bloccanti)
-        for (String err : errori) {
-            for (String classe : configManager.errorsClassNames) {
-                if (err.contains(classe)) {
-                    //errore 1: parsing, il tipo ed il range selezionati non sono compatibili
-                    if (err.contains("ERRORE PARSING")) {
-                        stato_label.setText("Tipo incompatibile");
-                        stato_label.setTooltip(new Tooltip("Il tipo non e' compatibile con il range"));
-                    }
-                    //errore 2: value not in range, nel csv è presente un valore che non è rappresentato nel range del metadato
-                    else if (err.contains("value not in range")) {
-                        Set<String> missing = configManager.getMissingRangeValues(metadataProprieta.nome);
-                        stato_label.setText("Range incompatibile");
-                        if (!missing.isEmpty()) {
-                            stato_label.setTooltip(new Tooltip("Valori mancanti nel range: " + String.join(", ", missing)));
-                        } else {
-                            stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CSV"));
-                        }
-                    }
-                    //errore 3: valore nullo anche se richiesto ( non ho capito bene perchè si presenta, ma sostanzialmente so come si risolve.
-                    else if (err.contains("valore nullo anche se richiesto")) {
-                        Set<String> missing = configManager.getMissingRangeValues(metadataProprieta.nome);
-                        stato_label.setText("Fuori range e non opzionale");
-                        String tooltip = "Il range non comprende tutti i valori presenti nel CSV e il metadato non e' opzionale. Aggiungi i valori mancanti al range oppure rendi il metadato opzionale.";
-
-                        if (!missing.isEmpty()) {
-                            tooltip += " Valori mancanti nel range: " + String.join(", ", missing);
-                        }
-                        stato_label.setTooltip(new Tooltip(tooltip));
-                    }
-                    //fallback per errori non gestiti
-                    else {
-                        stato_label.setText("Errore Sconosciuto");
-                        stato_label.setTooltip(new Tooltip(err));
-                        System.out.println("LOG NON MAPPATO: " + err);
-                    }
-                    if (!status.contains(ERROR)) status.add(ERROR);
-                    return;
-                }
-            }
-        }
-        //warnings (non bloccanti)
-        for (String warn : warning) {
-            for (String classe : configManager.errorsClassNames) {
-                if (warn.contains(classe)) {
-                    if (warn.contains("range non è settato")) {
-                        stato_label.setText("Range vuoto, verra' adattato");
-                        stato_label.setTooltip(new Tooltip("Il range vuoto viene adattato automaticamente"));
-                    } else if (warn.contains("value not in range")) {
-                        stato_label.setText("Il range verra' adattato");
-                        stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CVS, verra' adattato"));
-                    } else {
-                        stato_label.setText("Warning");
-                        stato_label.setTooltip(new Tooltip(warn));
-                    }
-                    if (!status.contains(WARNING)) status.add(WARNING);
-                    return;
-                }
-            }
-        }
-
         if (status.contains(DUPLICATE)) {
             stato_label.setText("Duplicato, verra' ignorato");
             stato_label.setTooltip(new Tooltip("Duplicato, verra' ignorato"));
+            return;
         } else if (status.contains(MISSING)) {
-            stato_label.setText("Mancante, verra' ignorato");
+            stato_label.setText("Mancante nel CSV, verra' ignorato");
             stato_label.setTooltip(new Tooltip("Mancante, verra' ignorato"));
-        } else {
-            stato_label.setText("Valido");
-            stato_label.setTooltip(new Tooltip("Valido"));
+            return;
         }
+
+        ArrayList<String> errori = Logger.getErrLogs();
+        String err = "";
+        if (!errori.isEmpty()) {
+            err = errori.get(0);
+        }
+
+        String warn = "";
+        ArrayList<String> warning = Logger.getWarningLogs();
+        if (!warning.isEmpty()) {
+            warn = warning.get(0);
+        }
+
+        //errori (bloccanti)
+        for (String classe : configManager.errorsClassNames) {
+            if (err.contains(classe)) {
+                //*errore 1: parsing, il tipo ed il range selezionati non sono compatibili
+                if (err.contains("ERRORE PARSING")) {
+                    stato_label.setText("Tipo incompatibile");
+                    stato_label.setTooltip(new Tooltip("Il tipo non e' compatibile con il range"));
+                }
+                //*errore 2: value not in range, nel csv è presente un valore che non è rappresentato nel range del metadato
+                else if (err.contains(ERRORE_OUT_OF_RANGE)) {
+                    Set<String> missing = configManager.getMissingRangeValues(metadataProprieta.nome);
+                    stato_label.setText("Range incompatibile");
+                    if (!missing.isEmpty()) {
+                        stato_label.setTooltip(new Tooltip("Valori mancanti nel range: " + String.join(", ", missing)));
+                    } else {
+                        stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CSV!"));
+                    }
+                }
+                /*
+                 *  errore 3: valore nullo anche se richiesto
+                 *
+                 *   per i tipi compositi c'è un trattamento diverso, si rientra qui in due casi :
+                 *          1) se il valore è davvero nullo, e opzionale è false -> caso base ramo else
+                 *          2) se ci sono dei valori fuori range, a causa della logica interna della classe vengono creati con null e viene lanciato un errore bloccante -> caso if
+                 *  Per questo motivo risulterà comunque un errore da risolvere, però, seocondo me, toglie un po di senso a strongRange nel caso in cui Opzionale è falso.
+                 *  Viene trattato come un errore comunque e viene richiesto di mettere tutti i valori nel range, come errore 2
+                 *
+                 */
+                else if (err.contains("valore nullo anche se richiesto")) {
+                    if (classe.equals("MetadataComposit") || metadataProprieta.opzionale) {
+                        Set<String> missing = configManager.getMissingRangeValues(metadataProprieta.nome);
+                        stato_label.setText("Range incompatibile");
+                        if (!missing.isEmpty()) {
+                            stato_label.setTooltip(new Tooltip("Valori mancanti nel range: " + String.join(", ", missing) + ". Il tipo 'Composito' richiede un range completo"));
+                        } else {
+                            stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CSV! Il tipo 'Composito' richiede un range completo"));
+                        }
+                    } else {
+                        stato_label.setText("Non opzionale");
+                        stato_label.setTooltip(new Tooltip("Il metadato non è opzionale e richiede un range valorizzato"));
+                    }
+                }
+                //*errore 4 - se il tipo è composito allora range null non è accettabile -> fonte classe MetadataComposit
+                //In caso la parte "Da commentare" venga modificata questo errore può essere rimosso, ma lasciarlo non dovrebbe creare problemi
+                else if (err.contains("il range deve essere settato")) {
+                    stato_label.setText("Range Obbligatorio");
+                    stato_label.setTooltip(new Tooltip("Per i tipi Compositi il range e' obbligatorio"));
+                }
+
+                //fallback per errori non gestiti -> non dovremmo mai finire qua
+                else {
+                    stato_label.setText("Errore Sconosciuto");
+                    stato_label.setTooltip(new Tooltip(err));
+                    System.out.println("LOG NON MAPPATO: " + err);
+                }
+                if (!status.contains(ERROR)) status.add(ERROR);
+                return;
+            }
+        }
+
+        //warnings (non bloccanti)
+
+        for (String classe : configManager.errorsClassNames) {
+            if (warn.contains(classe)) {
+                if (warn.contains("range non è settato")) {
+                    stato_label.setText("Range vuoto, verra' adattato");
+                    stato_label.setTooltip(new Tooltip("Il range vuoto viene adattato automaticamente"));
+                } else if (warn.contains("value not in range")) {
+                    stato_label.setText("Il range verra' adattato");
+                    stato_label.setTooltip(new Tooltip("Il range non comprende tutti i valori del CSV, verra' adattato"));
+                } else {
+                    stato_label.setText("Warning");
+                    stato_label.setTooltip(new Tooltip(warn));
+                }
+                if (!status.contains(WARNING)) status.add(WARNING);
+                return;
+            }
+        }
+
+        stato_label.setText("Valido");
+        stato_label.setTooltip(new Tooltip("Valido"));
+
     }
 
     //colorazione della card in base allo stato

@@ -5,6 +5,7 @@ import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.managers.ConfigManager;
 import cbr_multi.gui.managers.FileManager;
 import cbr_multi.gui.metadata_settings.MetadataSettingsController;
+import cbrlib.Loader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -96,6 +97,7 @@ public class FilesUploadController extends ControllerGUI {
 
             //Tentativo di caricamento metadati, se il file è malformato Eccezzione, caricamento non consentito per ora
             MetadataLoaderJson metaLoader = new MetadataLoaderJson(file);
+
             metaLoader.loadConfig();
 
             getMainManager().resetConfiguration();
@@ -103,7 +105,7 @@ public class FilesUploadController extends ControllerGUI {
             fileManager.generateWorkingFile(file);
             fileManager.setDefaultGenerated(false);
         } catch (Exception e) {
-            //Eccezzione: JSON non valido / non leggibile / incompatibile con il CSV
+            //Eccezzione: JSON non valido / non leggibile
             e.printStackTrace();
             incompatibleFileAlert();
         }

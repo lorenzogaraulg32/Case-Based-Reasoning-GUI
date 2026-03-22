@@ -71,9 +71,9 @@ public class VarianzaCampionaria extends Regression {
     }
 
     @Override
-    public Double getResult()
+    public InferenceResult<Double> getResult()
     {
-        return this.Calcolate().getResult();
+        return this.Calcolate();
     }
 
     @Override

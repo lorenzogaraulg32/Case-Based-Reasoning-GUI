@@ -80,9 +80,9 @@ public class DeviazioneStandard extends Regression {
 
 
     @Override
-    public Double getResult()
+    public InferenceResult<Double> getResult()
     {
-        return this.Calcolate().getResult();
+        return this.Calcolate();
     }
 
     @Override

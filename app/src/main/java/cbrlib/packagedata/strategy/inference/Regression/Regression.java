@@ -35,7 +35,7 @@ public abstract class Regression extends InferenceBase {
     }
 
 
-    public abstract Double getResult();
+    public abstract InferenceResult<Double> getResult();
     public abstract InferenceResult<Double> getResultWithInfo();
 
 

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
@@ -353,7 +354,7 @@ public class Esperimento1ClassificazioneTest {
 
 
         //init
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVotingPesata());
+        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
         //MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");

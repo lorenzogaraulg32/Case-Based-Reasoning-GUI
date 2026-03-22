@@ -102,9 +102,9 @@ public class MediaCampionaria extends Regression {
 
 
     @Override
-    public Double getResult()
+    public InferenceResult<Double> getResult()
     {
-        return this.Calcolate(false).getResult();
+        return this.Calcolate(false);
     }
 
 

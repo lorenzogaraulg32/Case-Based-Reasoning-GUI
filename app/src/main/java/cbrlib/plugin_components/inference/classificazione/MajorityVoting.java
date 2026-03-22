@@ -83,7 +83,7 @@ public class MajorityVoting extends Classification {
 
     /* ************************* Result and Correlation *************************** */
     @Override
-    public String getResult()
+    public InferenceResult<String> getResult()
     {
         Hashtable<String,Integer> countedCaseValues = this.calcolate();
         //cerca chi al valore massimo
@@ -107,7 +107,7 @@ public class MajorityVoting extends Classification {
 
 
 
-        return maxVolteValue;
+        return new InferenceResult<>(maxVolteValue, null, this.AnalyzedCases);
     }
 
 

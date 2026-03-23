@@ -85,7 +85,7 @@ public class MajorityVotingPesata extends Classification {
 
 
     @Override
-    public String getResult()
+    public InferenceResult<String> getResult()
     {
         Hashtable<String,Double> countedCaseValues = this.calcolate();
         //cerco il valore che compare più volte
@@ -106,7 +106,7 @@ public class MajorityVotingPesata extends Classification {
             }
         }
 
-        return maxVolteValue;
+        return new InferenceResult<>(maxVolteValue, null, this.AnalyzedCases);
     }
 
 

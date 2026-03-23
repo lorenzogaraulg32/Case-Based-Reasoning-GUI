@@ -9,6 +9,7 @@ import cbrlib.feature.default_type.FeatureString;
 import cbrlib.feature.Feature;
 import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
+import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.Regression.validation.RegressionFold;
 import cbrlib.packagedata.strategy.inference.Regression.validation.ValidationRegressionFoldsResults;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
@@ -279,7 +280,7 @@ public class PackData {
      * @param regCalc which method this function needs to use to calcolate the resutl
      * @return the result from regression
      */
-    public Double RegressionValue(ArrayList<CaseResult> CaseResult, String nomeFeature, Regression regCalc)
+    public InferenceResult<Double> RegressionValue(ArrayList<CaseResult> CaseResult, String nomeFeature, Regression regCalc, boolean enableCorrelation)
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(nomeFeature);
@@ -304,7 +305,14 @@ public class PackData {
         }
 
         regCalc.load(CaseResult, nomeFeature);
-        return regCalc.getResult();
+        if (enableCorrelation)
+        {
+            return regCalc.getResultWithInfo();
+        }
+        else
+        {
+            return regCalc.getResult();
+        }
     }
 
 
@@ -353,7 +361,7 @@ public class PackData {
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la Regressione con l'algoritmo specificato
-                Double InferenceResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf);
+                Double InferenceResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf, false).getResult();
 
                 // confrontare il risultato con il suo actuale
                 Double RealValue = (Double) TestCase.getFeature(nomeFeature).getValore();
@@ -393,7 +401,7 @@ public class PackData {
      * @param nomeFeature quale feature è da valutare
      * @return il valore toString che compare più volte
      */
-    public String ClassificationValue(ArrayList<CaseResult> caseResults, String nomeFeature , Classification algo_clf )
+    public InferenceResult<String> ClassificationValue(ArrayList<CaseResult> caseResults, String nomeFeature , Classification algo_clf, boolean enableCorrelation )
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(nomeFeature);
@@ -418,7 +426,14 @@ public class PackData {
         }
 
         algo_clf.load(caseResults,nomeFeature);
-        return algo_clf.getResult();
+        if (enableCorrelation)
+        {
+            return algo_clf.getResultWithInfo();
+        }
+        else
+        {
+            return algo_clf.getResult();
+        }
     }
 
     public ValidationClassificationFoldsResults ValidationForClassification(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
@@ -463,7 +478,7 @@ public class PackData {
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la classificazione con l'algoritmo specificato
-                String ClassificationResult = this.ClassificationValue(ConvertedCase, nomeFeature, algo_clf);
+                String ClassificationResult = this.ClassificationValue(ConvertedCase, nomeFeature, algo_clf, false).getResult();
 
                 MatrixTemp.addValue(TestCase.getFeature(nomeFeature).getValoreToString(),ClassificationResult);
 

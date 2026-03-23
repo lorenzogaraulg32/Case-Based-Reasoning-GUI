@@ -17,7 +17,7 @@ public abstract class Classification extends InferenceBase {
 
 
 
-    public abstract String getResult();
+    public abstract InferenceResult<String> getResult();
     public abstract InferenceResult<String> getResultWithInfo();
 
 

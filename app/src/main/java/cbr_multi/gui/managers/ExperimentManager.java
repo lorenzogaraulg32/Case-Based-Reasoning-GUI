@@ -2,12 +2,9 @@ package cbr_multi.gui.managers;
 
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
-import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
-import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 import javafx.scene.control.TextField;
-
 import java.util.HashMap;
-import java.util.Map;
+
 
 
 public class ExperimentManager {

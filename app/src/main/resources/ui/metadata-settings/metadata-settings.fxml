@@ -35,7 +35,7 @@
             </HBox>
 
             <Separator orientation="VERTICAL"/>
-
+ 
             <HBox alignment="CENTER" styleClass="table-column" HBox.hgrow="ALWAYS">
                 <Label text="Range"/>
             </HBox>

@@ -2,16 +2,21 @@
 
 <?import java.net.URL?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" prefWidth="1118.0" spacing="10.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentController">
+<VBox maxWidth="1.7976931348623157E308" prefHeight="865.0" prefWidth="1118.0" spacing="20.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentController">
+
     <VBox fx:id="new_case_section" spacing="10.0" VBox.vgrow="NEVER">
         <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
+            <Insets top="10.0" />
         </padding>
         <Label styleClass="sub_title" text="Nuovo Caso" />
         <Separator prefWidth="200.0">
@@ -25,11 +30,80 @@
         <Label styleClass="info_label" text="Le features escluse e soluzioni non sono mostrate" />
 
     </VBox>
-     <VBox alignment="TOP_CENTER" VBox.vgrow="NEVER">
-         <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="info" text="Datapack non caricato, impossibile effettuare esperimenti" />
-     </VBox>
+
+    <Separator prefWidth="200.0" styleClass="blue" />
+
+    <VBox fx:id="retrival_section" maxWidth="1.7976931348623157E308" minHeight="200.0" prefWidth="100.0" spacing="10.0">
+        <VBox.margin>
+            <Insets />
+        </VBox.margin>
+        <Label styleClass="sub_title" text="Strategia di recupero" />
+        <Separator prefWidth="200.0">
+           <VBox.margin>
+               <Insets top="-10.0" />
+           </VBox.margin>
+        </Separator>
+        <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
+            <VBox.margin>
+                <Insets top="10.0" />
+            </VBox.margin>
+            <VBox alignment="CENTER" spacing="10.0">
+                <ChoiceBox fx:id="retrival_strategy_choiche_box" prefHeight="30.0" prefWidth="200.0" />
+            <Label fx:id="warn_label_retrival_strategy" styleClass="strategy_settings_warn_label" text="Label">
+               <VBox.margin>
+                  <Insets />
+               </VBox.margin>
+            </Label>
+                <Button fx:id="retrival_conf_btn" mnemonicParsing="false" onMouseClicked="#onSaveRetrival" styleClass="strategy_settings_card_save_btn" text="Salva" />
+            </VBox>
+            <VBox fx:id="retrival_param_container" maxWidth="1.7976931348623157E308" prefWidth="100.0" spacing="20.0" HBox.hgrow="ALWAYS" />
+        </HBox>
+    </VBox>
+
+    <Separator prefWidth="200.0" styleClass="blue" />
+
+    <VBox fx:id="inference_section" maxWidth="1.7976931348623157E308" minHeight="200.0" prefWidth="100.0" spacing="10.0">
+        <Label styleClass="sub_title" text="Inferenza" />
+        <Separator prefWidth="200.0">
+           <VBox.margin>
+               <Insets top="-10.0" />
+           </VBox.margin>
+        </Separator>
+        <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="40.0" VBox.vgrow="NEVER">
+            <RadioButton fx:id="radio_classificazione" mnemonicParsing="false" onMouseClicked="#onClassificazioneSelected" text="Classificazione">
+                <font>
+                    <Font size="14.0" />
+                </font>
+            </RadioButton>
+            <RadioButton fx:id="radio_regressione" mnemonicParsing="false" onMouseClicked="#onRegressioneSelected" text="Regressione">
+                <font>
+                    <Font size="14.0" />
+                </font>
+            </RadioButton>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
+            <VBox.margin>
+                <Insets top="10.0" />
+            </VBox.margin>
+            <VBox alignment="CENTER" spacing="10.0">
+                <ChoiceBox fx:id="inference_choiche_box" prefHeight="30.0" prefWidth="200.0" />
+                <Label fx:id="warn_label_inference_strategy" styleClass="strategy_settings_warn_label" text="Label">
+                    <VBox.margin>
+                        <Insets />
+                    </VBox.margin>
+                </Label>
+                <Button fx:id="inference_conf_btn" mnemonicParsing="false" onMouseClicked="#onSaveInference" styleClass="strategy_settings_card_save_btn" text="Salva" />
+            </VBox>
+            <VBox fx:id="inference_param_container" maxWidth="1.7976931348623157E308" prefWidth="100.0" spacing="20.0" HBox.hgrow="ALWAYS" />
+        </HBox>
+    </VBox>
+     <VBox alignment="TOP_CENTER" VBox.vgrow="NEVER" />
+      <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="info" text="Datapack non caricato, impossibile effettuare esperimenti" />
     <stylesheets>
         <URL value="@../../styles/common.css" />
         <URL value="@../../styles/experiment/experiment.css" />
     </stylesheets>
+   <padding>
+      <Insets left="20.0" right="20.0" />
+   </padding>
 </VBox>

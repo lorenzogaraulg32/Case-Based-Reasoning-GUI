@@ -7,7 +7,6 @@ import cbr_multi.gui.managers.MainManager;
 /**
  * Superclasse per tutti i controller, definisce variabili comuni e comportamenti comuni da implementare
  */
-
 public abstract class ControllerGUI {
 
     private Navigator nav;

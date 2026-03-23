@@ -4,7 +4,7 @@ import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import javafx.scene.control.TextField;
 import java.util.HashMap;
-
+import java.util.Map;
 
 
 public class ExperimentManager {
@@ -22,6 +22,22 @@ public class ExperimentManager {
 
     boolean canRunExperiment = false;
 
+
+
+
+    public String checkExperiment(HashMap<String, String> caso) {
+        this.canRunExperiment = false;
+        if(retrivalStrategy == null) {
+            return "Nessuna strategia di recupero selezionata";
+        }
+        if(inference == null) {
+            return "Nessuna inferenza selezionata";
+        }
+        for(Map.Entry<String, String> entry : caso.entrySet()) {
+
+        }
+        return null;
+    }
 
 
 
@@ -64,4 +80,6 @@ public class ExperimentManager {
     public HashMap<String, TextField> getInferenceParameterFields() {
         return inferenceParameterFields;
     }
+
+
 }

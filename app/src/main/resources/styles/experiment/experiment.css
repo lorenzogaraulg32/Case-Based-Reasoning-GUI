@@ -1,3 +1,17 @@
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .corner {
+    -fx-background-color: transparent;
+}
+
 .sub_title {
     -fx-font-size: 16px;
     -fx-font-weight: bold;
@@ -74,4 +88,15 @@
 
 .strategy_settings_card_save_btn:hover {
     -fx-background-color: #FF5B61;
+}
+
+.experiment-btn {
+    -fx-pref-width: 200px;
+    -fx-background-color: darkgreen;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+}
+
+.experiment-btn:hover{
+    -fx-background-color: #95c799;
 }

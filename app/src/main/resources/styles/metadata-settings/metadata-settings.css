@@ -29,6 +29,22 @@
 
 }
 
+.apply_btn {
+    -fx-background-color: red;
+    -fx-font-size: 14px;
+    -fx-text-fill: white;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+    -fx-pref-height: 30px;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+
+.apply_btn:hover {
+    -fx-background-color: #FF5B61;
+}
+
 .separator.black {
     -fx-padding: 0;
     -fx-background-color: transparent;

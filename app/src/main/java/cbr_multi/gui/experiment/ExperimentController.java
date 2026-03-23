@@ -8,6 +8,7 @@ import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Orientation;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
@@ -31,6 +32,7 @@ public class ExperimentController extends ControllerGUI {
 
 
     public Label warn_label;
+
     //gestione nuovo caso
     public VBox new_case_section;
     public HBox new_case_table;
@@ -51,7 +53,17 @@ public class ExperimentController extends ControllerGUI {
     public Label warn_label_inference_strategy;
     public VBox inference_param_container;
     public Button inference_conf_btn;
+    public Button experiment_btn;
 
+
+    private HashMap<String, String> getNewCaseFromTable() {
+        HashMap<String, String> newCaseValues = new HashMap<String, String>();
+        for (Node card : new_case_table.getChildren()) {
+            ExperimentNewCaseCardController cardController = (ExperimentNewCaseCardController) card.getProperties().get("controller");
+            newCaseValues.put(cardController.getFeature_name(), cardController.getFeatureValue().toString());
+        }
+        return newCaseValues;
+    }
 
     @Override
     public void init() {
@@ -62,6 +74,12 @@ public class ExperimentController extends ControllerGUI {
     }
 
 
+
+
+    /*---------------------------------/
+        GESTIONE TABELLA "NUOVO CASO"
+    /---------------------------------*/
+
     @Override
     public void refresh() {
         if (getMainManager().getConfigManager().getPackData() == null) {
@@ -70,17 +88,15 @@ public class ExperimentController extends ControllerGUI {
             new_case_section.setDisable(true);
             retrival_section.setDisable(true);
             inference_section.setDisable(true);
+            experiment_btn.setDisable(true);
         } else {
             warn_label.setVisible(false);
             new_case_section.setDisable(false);
             retrival_section.setDisable(false);
             inference_section.setDisable(false);
+            experiment_btn.setDisable(false);
         }
     }
-
-    /*---------------------------------/
-        GESTIONE TABELLA "NUOVO CASO"
-    /---------------------------------*/
 
     public void loadNewCaseTable() {
         //mappa con nume feature - rulo
@@ -117,17 +133,19 @@ public class ExperimentController extends ControllerGUI {
         return card;
     }
 
+
+
+
+    /*---------------------------------/
+        GESTIONE RETRIVAL STRATEGY
+    /---------------------------------*/
+
     private void addSeparatorToNewCaseTable() {
         Separator separator = new Separator(Orientation.VERTICAL);
         separator.getStyleClass().add("black");
         separator.setMaxHeight(Double.MAX_VALUE);
         new_case_table.getChildren().add(separator);
     }
-
-
-    /*---------------------------------/
-        GESTIONE RETRIVAL STRATEGY
-    /---------------------------------*/
 
     /**
      * init del choichebox con i valori all'interno + listener per aggiornare la retrival strategy
@@ -220,7 +238,6 @@ public class ExperimentController extends ControllerGUI {
         }
     }
 
-
     /**
      * Salva i parametri impostati dall'utente se validi, warning text altrimenti
      */
@@ -237,7 +254,6 @@ public class ExperimentController extends ControllerGUI {
             warn_label_retrival_strategy.setText("Valori invalidi");
         }
     }
-
 
     /*---------------------------------/
             GESTIONE INFERENZA
@@ -372,6 +388,19 @@ public class ExperimentController extends ControllerGUI {
         }
     }
 
+    public void onExperimentClick() {
+
+        HashMap<String, String> caso = getNewCaseFromTable();
+        String result = getMainManager().getExperimentManager().checkExperiment(caso);
+
+        if (result == null) {
+            warn_label.setText("");
+           // getMainManager().getExperimentManager().runExperiment();
+        } else {
+            //showError();
+        }
+
+    }
 
 
 

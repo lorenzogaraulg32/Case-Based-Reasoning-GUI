@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="TOP_CENTER" maxHeight="140.0" maxWidth="150.0" minHeight="140.0" minWidth="150.0" prefHeight="140.0" prefWidth="150.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentNewCaseCardController">
+<VBox alignment="TOP_CENTER" maxHeight="140.0" maxWidth="130.0" minHeight="140.0" minWidth="130.0" prefHeight="140.0" prefWidth="130.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentNewCaseCardController">
 
     <stylesheets>
         <URL value="@../../styles/common.css" />

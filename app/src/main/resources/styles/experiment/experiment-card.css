@@ -1,25 +1,25 @@
 .text-field {
-    -fx-pref-width: 135px;
-    -fx-min-width: 135px;
-    -fx-max-width: 135px;
+    -fx-pref-width: 115px;
+    -fx-min-width: 115px;
+    -fx-max-width: 115px;
     -fx-max-height: 30px;
     -fx-min-height: 30px;
     -fx-pref-height: 30px;
 }
 
 .choice-box {
-    -fx-pref-width: 135px;
-    -fx-min-width: 135px;
-    -fx-max-width: 135px;
+    -fx-pref-width: 115px;
+    -fx-min-width: 115px;
+    -fx-max-width: 115px;
     -fx-max-height: 30px;
     -fx-min-height: 30px;
     -fx-pref-height: 30px;
 }
 
 .spinner {
-    -fx-pref-width: 80px;
-    -fx-min-width: 80px;
-    -fx-max-width: 80px;
+    -fx-pref-width: 60px;
+    -fx-min-width: 60px;
+    -fx-max-width: 60px;
 }
 
 .warning_label{

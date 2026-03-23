@@ -16,6 +16,7 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
 
     public Label feature_name;
     public VBox value_container;
+
     public Label warning_label;
     private Object featureValue = null;
     private ConfigManager configManager;
@@ -205,5 +206,14 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         });
 
         return choiceBox;
+    }
+
+    public Object getFeatureValue() {
+        return featureValue;
+    }
+
+
+    public String getFeature_name() {
+        return feature_name.getText();
     }
 }

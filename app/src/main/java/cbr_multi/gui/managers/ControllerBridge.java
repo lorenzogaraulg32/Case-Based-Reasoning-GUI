@@ -83,7 +83,7 @@ public interface ControllerBridge {
     /*
      * Metodi "Bridge" per il controller della view "Esperimento"
      */
-    default void updateExperimentNewCVaseTable(Navigator navigator) {
+    default void updateExperimentNewCaseTable(Navigator navigator) {
         Navigator.CachedView cachedView = navigator.getCache().get("/ui/experiment/experiment.fxml");
         if (cachedView != null) {
             ExperimentController experimentController = (ExperimentController) cachedView.getController();
@@ -91,7 +91,7 @@ public interface ControllerBridge {
         } else {
             navigator.showExperiment();
             navigator.showFiles();
-            updateExperimentNewCVaseTable(navigator);
+            updateExperimentNewCaseTable(navigator);
         }
     }
 }

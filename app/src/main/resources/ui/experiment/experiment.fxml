@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentController">
+<AnchorPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentController">
     <ScrollPane fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="865.0" prefWidth="1118.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <VBox spacing="20.0">
 
@@ -101,11 +101,10 @@
                     <VBox fx:id="inference_param_container" maxWidth="1.7976931348623157E308" prefWidth="100.0" spacing="20.0" HBox.hgrow="ALWAYS" />
                 </HBox>
             </VBox>
+         <Separator prefWidth="200.0" styleClass="blue" />
             <VBox alignment="TOP_CENTER" spacing="20.0" VBox.vgrow="NEVER">
-                <Label fx:id="warn_label" alignment="CENTER" styleClass="info"
-                       text="Datapack non caricato, impossibile effettuare esperimenti"/>
-                <Button mnemonicParsing="false" styleClass="experiment-btn" fx:id="experiment_btn"
-                        onMouseClicked="#onExperimentClick" text="Esegui Esperimento"/>
+                <Label fx:id="warn_label" alignment="CENTER" styleClass="info" text="Datapack non caricato, impossibile effettuare esperimenti" />
+                <Button fx:id="experiment_btn" mnemonicParsing="false" onMouseClicked="#onExperimentClick" styleClass="experiment-btn" text="Esegui Esperimento" />
             </VBox>
 
             <padding>

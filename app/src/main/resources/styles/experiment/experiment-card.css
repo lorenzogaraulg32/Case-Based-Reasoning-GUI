@@ -17,9 +17,9 @@
 }
 
 .spinner {
-    -fx-pref-width: 60px;
-    -fx-min-width: 60px;
-    -fx-max-width: 60px;
+    -fx-pref-width: 80px;
+    -fx-min-width: 80px;
+    -fx-max-width: 80px;
 }
 
 .warning_label{

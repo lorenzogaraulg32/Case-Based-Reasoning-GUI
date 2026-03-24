@@ -68,8 +68,12 @@
 }
 
 
-.strategy_settings_warn_label {
+.strategy_settings_warn_label.bad {
     -fx-text-fill: red;
+}
+
+.strategy_settings_warn_label.good {
+    -fx-text-fill: green;
 }
 
 

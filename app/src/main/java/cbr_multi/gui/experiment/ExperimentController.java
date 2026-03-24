@@ -1,6 +1,7 @@
 package cbr_multi.gui.experiment;
 
 import cbr_multi.gui.ControllerGUI;
+import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
@@ -56,15 +57,6 @@ public class ExperimentController extends ControllerGUI {
     public Button experiment_btn;
 
 
-    private HashMap<String, String> getNewCaseFromTable() {
-        HashMap<String, String> newCaseValues = new HashMap<String, String>();
-        for (Node card : new_case_table.getChildren()) {
-            ExperimentNewCaseCardController cardController = (ExperimentNewCaseCardController) card.getProperties().get("controller");
-            newCaseValues.put(cardController.getFeature_name(), cardController.getFeatureValue().toString());
-        }
-        return newCaseValues;
-    }
-
     @Override
     public void init() {
         scrollBehaviour();
@@ -72,13 +64,6 @@ public class ExperimentController extends ControllerGUI {
         inferenceSectionInit();
         refresh();
     }
-
-
-
-
-    /*---------------------------------/
-        GESTIONE TABELLA "NUOVO CASO"
-    /---------------------------------*/
 
     @Override
     public void refresh() {
@@ -98,11 +83,17 @@ public class ExperimentController extends ControllerGUI {
         }
     }
 
+
+    /*---------------------------------/
+    GESTIONE TABELLA "NUOVO CASO"
+/---------------------------------*/
     public void loadNewCaseTable() {
         //mappa con nume feature - rulo
+        new_case_table.getChildren().clear();
         Hashtable<String, Integer> featureRoles = getMainManager().getConfigManager().getPackData().getAllFeaturesUsage();
+        ArrayList<String> nomiFeature = getMainManager().getConfigManager().getPackData().getNomiFeature();
         int count = 0;
-        for (String feature : featureRoles.keySet()) {
+        for (String feature : nomiFeature) {
             if (featureRoles.get(feature) == 1) {
                 try {
                     new_case_table.getChildren().add(createNewCaseCard(feature, count));
@@ -133,6 +124,63 @@ public class ExperimentController extends ControllerGUI {
         return card;
     }
 
+    /**
+     * @return Mappa contenente le feature descrizione impostate dall'utente
+     */
+    private HashMap<String, String> getNewCaseFromTable() {
+        HashMap<String, String> newCaseValues = new HashMap<>();
+
+        for (Node card : new_case_table.getChildren()) {
+            Object controllerObj = card.getProperties().get("controller");
+
+            //se non è una card skippo
+            if (!(controllerObj instanceof ExperimentNewCaseCardController cardController)) {
+                continue;
+            }
+
+            Object value = cardController.getFeatureValue();
+            if (value == null) {
+                warn_label.setText("Il valore della feature: " + cardController.getFeature_name() + " è nullo");
+                return null;
+            }
+
+            newCaseValues.put(
+                    cardController.getFeature_name(),
+                    value.toString()
+            );
+        }
+
+        return newCaseValues;
+    }
+
+    /**
+     * @param newCaseValues valori recuperati dalla gui
+     * @return array di stringhe ordinato in base al datapack, per la creazione del nuovo caso
+     */
+    private String[] buildOrderedCaseValues(HashMap<String, String> newCaseValues) {
+        PackData packData = getMainManager().getConfigManager().getPackData();
+        ArrayList<String> nomiFeature = packData.getNomiFeature();
+        Hashtable<String, Integer> featureRoles = packData.getAllFeaturesUsage();
+
+        String[] orderedValues = new String[nomiFeature.size()];
+
+        for (int i = 0; i < nomiFeature.size(); i++) {
+            String featureName = nomiFeature.get(i);
+            Integer role = featureRoles.get(featureName);
+
+            if (role != null && role == 1) {
+                orderedValues[i] = newCaseValues.get(featureName);
+            } else {
+                orderedValues[i] = "";
+            }
+        }
+
+        return orderedValues;
+    }
+
+
+
+
 
 
 
@@ -140,24 +188,16 @@ public class ExperimentController extends ControllerGUI {
         GESTIONE RETRIVAL STRATEGY
     /---------------------------------*/
 
-    private void addSeparatorToNewCaseTable() {
-        Separator separator = new Separator(Orientation.VERTICAL);
-        separator.getStyleClass().add("black");
-        separator.setMaxHeight(Double.MAX_VALUE);
-        new_case_table.getChildren().add(separator);
-    }
-
     /**
      * init del choichebox con i valori all'interno + listener per aggiornare la retrival strategy
      */
     private void retrivalStrategySectionInit() {
         retrival_strategy_choiche_box.getItems().clear();
         retrival_strategy_choiche_box.getItems().addAll(getAllSupportedTypes());
-        warn_label_retrival_strategy.setVisible(false);
         warn_label_retrival_strategy.setText("");
+        setBadLabel(warn_label_retrival_strategy);
 
         if (retrival_strategy_choiche_box.getItems().isEmpty()) {
-            warn_label_retrival_strategy.setVisible(true);
             warn_label_retrival_strategy.setText("Nessuna retrieval strategy disponibile");
             retrival_conf_btn.setDisable(true);
             return;
@@ -169,7 +209,6 @@ public class ExperimentController extends ControllerGUI {
         //check in caso di null, ma non dovrebbe mai succedere
 
         if (getMainManager().getExperimentManager().getRetrivalStrategy() == null) {
-            warn_label_retrival_strategy.setVisible(true);
             warn_label_retrival_strategy.setText("Errore selezione retrival strategy");
             return;
         }
@@ -182,7 +221,6 @@ public class ExperimentController extends ControllerGUI {
                 if (getMainManager().getExperimentManager().getRetrivalStrategy() == null) {
                     retrival_param_container.getChildren().clear();
                     getMainManager().getExperimentManager().getRetrivalParameterFields().clear();
-                    warn_label_retrival_strategy.setVisible(true);
                     warn_label_retrival_strategy.setText("Errore selezione retrival strategy");
                     return;
                 }
@@ -214,15 +252,21 @@ public class ExperimentController extends ControllerGUI {
         retrival_param_container.getChildren().clear();
         getMainManager().getExperimentManager().getRetrivalParameterFields().clear();
 
+
         //recupero parametri
         ArrayList<String> parametri = getMainManager().getExperimentManager().getRetrivalStrategy().getParameter();
 
         if (parametri.isEmpty()) {
             retrival_param_container.getChildren().clear();
             retrival_param_container.getChildren().add(new Label("Non ci sono valori da impostare!"));
+            getMainManager().getExperimentManager().setRetrivalParametersSaved(true);
+            warn_label_retrival_strategy.setText("Strategia di recupero salvata!");
+            setGoodLabel(warn_label_retrival_strategy);
             return;
         }
-
+        getMainManager().getExperimentManager().setRetrivalParametersSaved(false);
+        setBadLabel(warn_label_retrival_strategy);
+        warn_label_retrival_strategy.setText("Salvare prima di continuare!");
 
         //creazione container parametri e aggiornamento mappa
         for (String parametro : parametri) {
@@ -233,6 +277,13 @@ public class ExperimentController extends ControllerGUI {
                 System.out.println("RETRIVAL | il recupero del textField non è andato a buon fine");
                 return;
             }
+            tf.textProperty().addListener((obs, oldVal, newVal) -> {
+                if (!newVal.equals(oldVal)) {
+                    setBadLabel(warn_label_retrival_strategy);
+                    warn_label_retrival_strategy.setText("Salvare prima di continuare");
+                    getMainManager().getExperimentManager().setRetrivalParametersSaved(false);
+                }
+            });
             getMainManager().getExperimentManager().getRetrivalParameterFields().put(parametro, tf);
             retrival_param_container.getChildren().add(hbox);
         }
@@ -248,23 +299,25 @@ public class ExperimentController extends ControllerGUI {
         }
         try {
             getMainManager().getExperimentManager().getRetrivalStrategy().setParameter(values);
-            warn_label_retrival_strategy.setVisible(false);
+            warn_label_retrival_strategy.setText("Strategia di recupero salvata!");
+            getMainManager().getExperimentManager().setRetrivalParametersSaved(true);
+            setGoodLabel(warn_label_retrival_strategy);
         } catch (Exception e) {
-            warn_label_retrival_strategy.setVisible(true);
             warn_label_retrival_strategy.setText("Valori invalidi");
+            getMainManager().getExperimentManager().setRetrivalParametersSaved(false);
+            setBadLabel(warn_label_retrival_strategy);
         }
     }
 
+
     /*---------------------------------/
             GESTIONE INFERENZA
-   /---------------------------------*/
+    /---------------------------------*/
     private void inferenceSectionInit() {
-
-        warn_label_inference_strategy.setVisible(false);
         warn_label_inference_strategy.setText("");
         onClassificazioneSelected();
+        setBadLabel(warn_label_inference_strategy);
         if (inference_choiche_box.getItems().isEmpty()) {
-            warn_label_inference_strategy.setVisible(true);
             warn_label_inference_strategy.setText("Nessuna inference strategy disponibile");
             inference_conf_btn.setDisable(true);
             return;
@@ -288,15 +341,22 @@ public class ExperimentController extends ControllerGUI {
         //pulizia stato precedente
         inference_param_container.getChildren().clear();
         getMainManager().getExperimentManager().getInferenceParameterFields().clear();
-
+        setBadLabel(warn_label_inference_strategy);
 
         //recupero parametri
         ArrayList<String> parametri = getMainManager().getExperimentManager().getInference().getParameter();
         if (parametri.isEmpty()) {
             inference_param_container.getChildren().clear();
             inference_param_container.getChildren().add(new Label("Non ci sono valori da impostare!"));
+            // se non ci sono parametri allora il salvataggio va bene!
+            warn_label_inference_strategy.setText("Strategia di inferenza salvata!");
+            setGoodLabel(warn_label_inference_strategy);
+            getMainManager().getExperimentManager().setInferenceParametersSaved(true);
             return;
         }
+
+        getMainManager().getExperimentManager().setInferenceParametersSaved(false);
+        warn_label_inference_strategy.setText("Salvare prima di continuare!");
         //creazione container parametri e aggiornamento mappa
         for (String parametro : parametri) {
             HBox hbox = createParameterSetter(parametro, warn_label_inference_strategy);
@@ -306,6 +366,13 @@ public class ExperimentController extends ControllerGUI {
                 System.out.println("INFERENCE | il recupero del textField non è andato a buon fine");
                 return;
             }
+            tf.textProperty().addListener((obs, oldVal, newVal) -> {
+                if (!newVal.equals(oldVal)) {
+                    setBadLabel(warn_label_inference_strategy);
+                    warn_label_inference_strategy.setText("Salvare prima di continuare");
+                    getMainManager().getExperimentManager().setInferenceParametersSaved(false);
+                }
+            });
             getMainManager().getExperimentManager().getInferenceParameterFields().put(parametro, tf);
             inference_param_container.getChildren().add(hbox);
 
@@ -335,7 +402,6 @@ public class ExperimentController extends ControllerGUI {
         if (!inference_choiche_box.getItems().isEmpty()) {
             inference_choiche_box.getSelectionModel().select(0);
         } else {
-            warn_label_inference_strategy.setVisible(true);
             warn_label_inference_strategy.setText("Errore selezione inferenza");
         }
     }
@@ -343,7 +409,6 @@ public class ExperimentController extends ControllerGUI {
     private void setInference() {
         InferenceBase inference = safeNewInference();
         if (inference == null) {
-            warn_label_inference_strategy.setVisible(true);
             warn_label_inference_strategy.setText("Errore selezione inferenza");
             return;
         }
@@ -381,26 +446,49 @@ public class ExperimentController extends ControllerGUI {
         }
         try {
             getMainManager().getExperimentManager().getInference().setParameter(values);
-            warn_label_inference_strategy.setVisible(false);
+            getMainManager().getExperimentManager().setInferenceParametersSaved(true);
+            warn_label_inference_strategy.setText("Strategia di inferenza salvata!");
+            setGoodLabel(warn_label_inference_strategy);
         } catch (Exception e) {
-            warn_label_inference_strategy.setVisible(true);
             warn_label_inference_strategy.setText("Valori invalidi");
+            setBadLabel(warn_label_inference_strategy);
+            getMainManager().getExperimentManager().setInferenceParametersSaved(false);
         }
     }
+
+
+
+
+
+
+    /*---------------------------------/
+        GESTIONE EVENTO ESPERIMENTO
+    /---------------------------------*/
 
     public void onExperimentClick() {
-
+        warn_label.setVisible(true);
         HashMap<String, String> caso = getNewCaseFromTable();
-        String result = getMainManager().getExperimentManager().checkExperiment(caso);
-
-        if (result == null) {
-            warn_label.setText("");
-           // getMainManager().getExperimentManager().runExperiment();
+        if (caso == null) {
+            warn_label.setText("Il nuovo caso e' incompleto!");
+            return;
+        }
+        String[] orderedValues = buildOrderedCaseValues(caso);
+        String result = getMainManager().getExperimentManager().checkExperiment(orderedValues, getMainManager().getConfigManager().getPackData());
+        System.out.println("Result: " + result);
+        //se il result è null la validazione è andata abuon fine, altrimenti mostro il msg di errore
+        if (result == null && getMainManager().getExperimentManager().canRunExperiment()) {
+            warn_label.setText("Validazione dati esperimento superata");
+            getMainManager().getExperimentManager().runExperiment(orderedValues, getMainManager().getConfigManager().getPackData());
         } else {
-            //showError();
+
+            warn_label.setText(result);
         }
 
+
     }
+
+
+
 
 
 
@@ -425,12 +513,10 @@ public class ExperimentController extends ControllerGUI {
 
         field.textProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal == null || newVal.isEmpty()) {
-                warningLabel.setVisible(true);
                 warningLabel.setText("Parametro vuoto");
                 return;
             }
             if (!newVal.equals(oldVal)) {
-                warningLabel.setVisible(true);
                 warningLabel.setText("Salvare prima di continuare");
             }
 
@@ -470,5 +556,21 @@ public class ExperimentController extends ControllerGUI {
         });
     }
 
+    private void setGoodLabel(Label label) {
+        label.getStyleClass().removeAll("good", "bad");
+        label.getStyleClass().add("good");
+    }
+
+    private void setBadLabel(Label label) {
+        label.getStyleClass().removeAll("good", "bad");
+        label.getStyleClass().add("bad");
+    }
+
+    private void addSeparatorToNewCaseTable() {
+        Separator separator = new Separator(Orientation.VERTICAL);
+        separator.getStyleClass().add("black");
+        separator.setMaxHeight(Double.MAX_VALUE);
+        new_case_table.getChildren().add(separator);
+    }
 
 }

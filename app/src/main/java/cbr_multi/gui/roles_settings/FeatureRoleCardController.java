@@ -24,16 +24,15 @@ public class FeatureRoleCardController extends ControllerGUI implements Controll
     private final double minValue = 0.1;
     private final double maxValue = 10.0;
     private final double step = 0.1;
+    private final Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
+    private final Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
     public Label feature_name;
-
     //ruolo
     public ChoiceBox<String> role_box;
     //distanza
     public ChoiceBox<String> dist_box;
     //peso
     public Spinner<Double> weight;
-    private final Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
-    private final Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
     private ConfigManager configManager;
     //valori della feature
     private Metadata metadata;
@@ -121,6 +120,7 @@ public class FeatureRoleCardController extends ControllerGUI implements Controll
             }
             configManager.getPackData().setUsageFeature(this.nome, this.role);
             refreshFeaturesViewFromCard(getNav());
+            updateExperimentNewCaseTable(getNav());
         });
     }
 

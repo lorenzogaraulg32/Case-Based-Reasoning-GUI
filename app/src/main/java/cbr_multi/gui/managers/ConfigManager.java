@@ -54,7 +54,7 @@ public class ConfigManager implements ControllerBridge {
                     "Feature caricate: " + packData.getNomiFeature().size()
             );
             updateFeaturesRolesTable(navigator);
-            updateExperimentNewCVaseTable(navigator);
+            updateExperimentNewCaseTable(navigator);
         } catch (Exception e) {
             //dovrebbe essere impossibile finire qua, se ci finiamo vuol dire che qualcosa è sbagliato nella validazione front-end
             e.printStackTrace();

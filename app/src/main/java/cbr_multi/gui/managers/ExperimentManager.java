@@ -31,7 +31,12 @@ public class ExperimentManager {
 
     boolean canRunExperiment = false;
 
-
+    /**
+     *
+     * @param casoValues Array ordinato dei valori del caso
+     * @param packData   il datapck caricato precedentemente
+     * @return {@code null} se il check passa, stringa di errore altrimenti
+     */
     public String checkExperiment(String[] casoValues, PackData packData) {
 
         this.canRunExperiment = false;
@@ -56,10 +61,12 @@ public class ExperimentManager {
         if (checkNuovoCaso != null) {
             return checkNuovoCaso;
         }
+        //se arriviamo fin qua tutti i check sono passati possiamo eseguire l'esperimento
         canRunExperiment = true;
         return null;
     }
 
+    //per essere corretto deve esserci almeno ed un solo target. Potenzialmente da apostare qua il check se il target è compatibile con il tipo di inferenza
     private String checkTarget(PackData packData) {
         Hashtable<String, Integer> roles = packData.getAllFeaturesUsage();
         int countSolution = 0;
@@ -80,6 +87,7 @@ public class ExperimentManager {
         return null;
     }
 
+    //basta che la retrival strategy sia selezionata e salvata, validazione frontend avviene nel controller
     private String checkretrival() {
         if (retrivalStrategy == null) {
             return "Nessuna strategia di recupero selezionata";
@@ -92,7 +100,22 @@ public class ExperimentManager {
         return null;
     }
 
+    //basta che l'innferenza sia selezionata e salvata, validazione frontend nel controller
     private String checkInference() {
+        //todo devo capire se metterli qua oppure nel check della target feature, ma anche qua dovrebbe andare
+        /*todo: se la scelta è classificazione tirare errore se il target non è categorico
+        boolean isCategorical = tipo.equals("stringa") || tipo.equals("composito");
+        if (inference instanceof Classification && !isCategorical) {
+            errore
+        }
+        */
+
+        /*todo: se la scelta è regressione tirare errore se il target non è categorico
+        boolean isNumeric = tipo.equals("double");
+        if (inference instanceof Regression && !isNumeric) {
+            errore
+        }
+        */
         if (inference == null) {
             return "Nessuna strategia di inferenza selezionata";
         }
@@ -104,6 +127,12 @@ public class ExperimentManager {
         return null;
     }
 
+    /*
+     * Il nuovo caso deve:
+     * 1) non essere null
+     * 2) le feature che sono descrizione devono avere dei valori validi ( in teoria controllato anche nella card, ma non di tutti i campi, vedi todo)
+     * Potenzialmente tramite la catch dovrei poter recuperare gli errori specifici, ma meglio validazione front end per evitare eventuale parsing
+     */
     private String checkNewCase(String[] casoValues, PackData packData) {
         if (casoValues == null || casoValues.length == 0) {
             return "Nuovo caso vuoto";
@@ -141,6 +170,13 @@ public class ExperimentManager {
 
     }
 
+    /*
+     * Questo metodo dovrebbe riuscire a far partire l'esperimento con un nuovo caso, se tutto è corretto.
+     * Devo trovare un modo di mostrare la correlazione tramite il controller, quindi potenzialmente questo metodo potrebbe ritornare la mappa che ricevo
+     * quando tento di recuperare la correlazione tramite "InferenceResult"
+     * Quindi showCorrelationResult va spostato nel controller, e questo metodo devo ritornare la mappa
+     * (sempre se è come penso io)
+    */
     public void runExperiment(String[] casoValues, PackData packData) {
 
         //controllo ridondante, non dovrebbe mai essere null se siamo qua!
@@ -176,6 +212,8 @@ public class ExperimentManager {
          *   goals_last_season = 7
          *   assists_last_season = 8
          *   training_focus = passing-control
+         *
+         * Tagert Position, expected result = Midfielder
          */
 
         Case newCase = new Case();
@@ -210,11 +248,14 @@ public class ExperimentManager {
         /*
          * Inferenza
          */
+
+        //converto i retrival result perchè il metodo di packdata vuole dei CaseResult
         ArrayList<CaseResult> converted = packData.fromCaseToCaseResult(retrivalresult);
 
         System.out.println("===== RISULTATO INFERENZA =====");
         System.out.println("Target: " + targetFeature);
 
+        //potrebbe essere necessario un try - catch, ma dovrei bloccare tutti gli errori prima una volta aggiunto il check sulla feature risultato
         if (inference instanceof Classification classification) {
             //caso classificazione
             InferenceResult<String> result = packData.ClassificationValue(converted, targetFeature, classification, true);
@@ -222,7 +263,7 @@ public class ExperimentManager {
             System.out.println("Predizione: " + result.getResult());
             System.out.println("Popolazione analizzata: " + result.AnalyzedPopulationInc);
             showCorrelation(result);
-            showFeatureCorrelationTable(newCase, retrivalresult, packData, nomiFeature, roles);
+            //showFeatureCorrelationTable(newCase, retrivalresult, packData, nomiFeature, roles);
         } else if (inference instanceof Regression regression) {
             //caso regressione
             InferenceResult<Double> result = packData.RegressionValue(converted, targetFeature, regression, true);
@@ -230,8 +271,9 @@ public class ExperimentManager {
             System.out.println("Valore predetto: " + result.getResult());
             System.out.println("Popolazione analizzata: " + result.AnalyzedPopulationInc);
             showCorrelation(result);
-            showFeatureCorrelationTable(newCase, retrivalresult, packData, nomiFeature, roles);
+            //showFeatureCorrelationTable(newCase, retrivalresult, packData, nomiFeature, roles);
         } else {
+            //ramo in teoria irragiungibile
             System.out.println("Tipo inferenza non supportato");
         }
 
@@ -240,6 +282,7 @@ public class ExperimentManager {
 
     }
 
+    //stampa la mappa di correlazione, da capire se è questa da far mostrare oppure no
     private void showCorrelation(InferenceResult<?> result) {
         if (result.getCorrelationLevel() != null) {
             System.out.println("----- Correlazioni -----");
@@ -249,6 +292,7 @@ public class ExperimentManager {
         }
     }
 
+    //todo questo metodo è potenzialmente sbagliato e non serve, in realtà calcola le distanze
     private void showFeatureCorrelationTable(Case newCase, ArrayList<Pair<Double, Case>> retrivalResult, PackData packData, ArrayList<String> nomiFeature, Hashtable<String, Integer> roles) {
         System.out.println("===== CORRELAZIONE FEATURE PER CASO =====");
 
@@ -275,6 +319,10 @@ public class ExperimentManager {
         }
     }
 
+    //devo fare vedere l'omogeneità dei casi evidenziando le feature che sono simili fra tutti i casi ( es. età tutti a 18 allora verde, viceversa rosso o giallo)
+    //calcolare la media e lo scarto quadratico, se basso verde, se alto rosso, poi nel caso "esempio" riportare le medie
+
+    //metodo accessorio di quello subito sopra che potenzialmente è da eliminare
     private InferenceResult.CorrelationType mapDistanceToCorrelation(double distance) {
         //normalizzazione distanza
         double normalized = distance;

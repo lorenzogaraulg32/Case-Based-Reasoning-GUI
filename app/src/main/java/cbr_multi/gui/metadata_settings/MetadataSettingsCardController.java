@@ -505,7 +505,6 @@ public class MetadataSettingsCardController extends ControllerGUI {
         }
 
         //warnings (non bloccanti)
-
         for (String classe : configManager.errorsClassNames) {
             if (warn.contains(classe)) {
                 if (warn.contains("range non è settato")) {

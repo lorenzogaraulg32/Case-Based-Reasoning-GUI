@@ -26,8 +26,9 @@ import static cbrlib.packagedata.strategy.retrival.RetrivalStrategy.getAllSuppor
 import static cbrlib.packagedata.strategy.retrival.RetrivalStrategy.newRetrivalStrategy;
 
 
-//! PackData contiene il ruolo della feature
-//! Metadata contiene le proprietà della feature
+//TODO: AGGIUNGERE DELLE ICONE CON TOOLTIP PER I VARI CAMPI, IN MANIERA DA NOTIFICARE AD UN UTENETE MENO ESPERTO COSA VOGLIO DIRE TERMINOLOGIE TECNICHE
+//TODO: REVISIONE GRAFICA EVENTUALI MIGLIORAMENTI
+//TODO: AGGIUNGERE SEZIONE PER MOSTARE LA CORRELAZIONE NON APPENA CAPISCO COSA DEVO FARE VEDERE
 
 public class ExperimentController extends ControllerGUI {
 

@@ -2,6 +2,7 @@ package cbrlib.packagedata.strategy.inference;
 
 import java.util.HashMap;
 
+//valore di raccomandazione
 public class InferenceResult<T> {
 
     public enum CorrelationType

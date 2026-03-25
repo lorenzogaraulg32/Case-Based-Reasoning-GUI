@@ -31,6 +31,9 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         //do nothing
     }
 
+    //TODO: AGGIUNGERE WARNING TEXT PER I CAMPI CHE NE SONO SPROVVISTI, PER AGGIUNTIVA VALIDAZIONE FRONT-END E NOTIFICA
+
+
     public void setFields(String feature, ConfigManager configManager) {
         warning_label.setVisible(false);
         feature_name.setText(feature);

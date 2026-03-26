@@ -2,7 +2,6 @@ package cbr_multi.gui.experiment;
 
 import cbr_multi.gui.ControllerGUI;
 import cbrlib.packagedata.PackData;
-import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
@@ -20,9 +19,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Hashtable;
-import java.util.Map;
 
-import static cbrlib.packagedata.strategy.retrival.RetrivalStrategy.getAllSupportedTypes;
 import static cbrlib.packagedata.strategy.retrival.RetrivalStrategy.newRetrivalStrategy;
 
 
@@ -42,14 +39,14 @@ public class ExperimentController extends ControllerGUI {
 
     //gestione retrival strategy
     public VBox retrival_section;
-    public ChoiceBox<String> retrival_strategy_choiche_box;
+    public ChoiceBox<String> retrival_strategy_choice_box;
     public VBox retrival_param_container;
     public Button retrival_conf_btn;
     public Label warn_label_retrival_strategy;
 
     //gestione inferenza
     public VBox inference_section;
-    public ChoiceBox<String> inference_choiche_box;
+    public ChoiceBox<String> inference_choice_box;
     public RadioButton radio_classificazione;
     public RadioButton radio_regressione;
     public Label warn_label_inference_strategy;
@@ -66,6 +63,7 @@ public class ExperimentController extends ControllerGUI {
         refresh();
     }
 
+    //controlla se packdata è null o meno
     @Override
     public void refresh() {
         if (getMainManager().getConfigManager().getPackData() == null) {
@@ -84,10 +82,9 @@ public class ExperimentController extends ControllerGUI {
         }
     }
 
-
     /*---------------------------------/
-    GESTIONE TABELLA "NUOVO CASO"
-/---------------------------------*/
+          GESTIONE "NUOVO CASO"
+    /---------------------------------*/
     public void loadNewCaseTable() {
         //mappa con nume feature - rulo
         new_case_table.getChildren().clear();
@@ -193,121 +190,41 @@ public class ExperimentController extends ControllerGUI {
      * init del choichebox con i valori all'interno + listener per aggiornare la retrival strategy
      */
     private void retrivalStrategySectionInit() {
-        retrival_strategy_choiche_box.getItems().clear();
-        retrival_strategy_choiche_box.getItems().addAll(getAllSupportedTypes());
-        warn_label_retrival_strategy.setText("");
-        setBadLabel(warn_label_retrival_strategy);
-
-        if (retrival_strategy_choiche_box.getItems().isEmpty()) {
-            warn_label_retrival_strategy.setText("Nessuna retrieval strategy disponibile");
-            retrival_conf_btn.setDisable(true);
-            return;
-        }
-
-        retrival_strategy_choiche_box.getSelectionModel().select(0);
-        getMainManager().getExperimentManager().setRetrivalStrategy(safeNewRetrivalStrategy(retrival_strategy_choiche_box.getValue()));
-
-        //check in caso di null, ma non dovrebbe mai succedere
-
-        if (getMainManager().getExperimentManager().getRetrivalStrategy() == null) {
-            warn_label_retrival_strategy.setText("Errore selezione retrival strategy");
-            return;
-        }
-        retrivalStrategyParameterSectionRefresh();
-
-        retrival_strategy_choiche_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        retrival_strategy_choice_box.getItems().clear();
+        retrival_strategy_choice_box.getItems().addAll(RetrivalStrategy.getAllSupportedTypes());
+        retrival_strategy_choice_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
-                getMainManager().getExperimentManager().setRetrivalStrategy(safeNewRetrivalStrategy(newValue));
-                // anche in questo caso controllo ridondante per sicurezza, non dovrebbe mai succedere
-                if (getMainManager().getExperimentManager().getRetrivalStrategy() == null) {
-                    retrival_param_container.getChildren().clear();
-                    getMainManager().getExperimentManager().getRetrivalParameterFields().clear();
-                    warn_label_retrival_strategy.setText("Errore selezione retrival strategy");
-                    return;
+                if (!newValue.equals(oldValue)) {
+                    //imposto la nuova strategia
+                    try {
+                        getMainManager().getExperimentManager().setRetrivalStrategy(newRetrivalStrategy(newValue));
+                        showSettings(retrival_param_container,
+                                warn_label_retrival_strategy,
+                                retrival_conf_btn,
+                                getMainManager().getExperimentManager().getRetrivalParametersSaved(),
+                                getMainManager().getExperimentManager().getRetrivalParameterFields(),
+                                getMainManager().getExperimentManager().getRetrivalStrategy());
+                    } catch (Exception e) {
+                        System.out.println("La strategia di retrival è nulla!");
+                        e.printStackTrace();
+                    }
+
+
                 }
-                retrivalStrategyParameterSectionRefresh();
             }
         });
-    }
-
-    /**
-     * Crea la nuova retrivbal strategy in base a quella scelta nel choiche box
-     * in teoria recuperando i tipi direttamente qua non dovrei mai trovarmi
-     */
-    private RetrivalStrategy safeNewRetrivalStrategy(String tipo) {
-        try {
-            return newRetrivalStrategy(tipo);
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println(("Errore nella creazione della retrieval strategy"));
-            return null;
-        }
-    }
-
-    /**
-     * Aggiunge i campi "parametri" in base al tipo di retrival strategy selezionata
-     * I parametri sono salvati globalmente nel manager
-     */
-    private void retrivalStrategyParameterSectionRefresh() {
-        //pulizia stato precedente
-        retrival_param_container.getChildren().clear();
-        getMainManager().getExperimentManager().getRetrivalParameterFields().clear();
-
-
-        //recupero parametri
-        ArrayList<String> parametri = getMainManager().getExperimentManager().getRetrivalStrategy().getParameter();
-
-        if (parametri.isEmpty()) {
-            retrival_param_container.getChildren().clear();
-            retrival_param_container.getChildren().add(new Label("Non ci sono valori da impostare!"));
-            getMainManager().getExperimentManager().setRetrivalParametersSaved(true);
-            warn_label_retrival_strategy.setText("Strategia di recupero salvata!");
-            setGoodLabel(warn_label_retrival_strategy);
-            return;
-        }
-        getMainManager().getExperimentManager().setRetrivalParametersSaved(false);
-        setBadLabel(warn_label_retrival_strategy);
-        warn_label_retrival_strategy.setText("Salvare prima di continuare!");
-
-        //creazione container parametri e aggiornamento mappa
-        for (String parametro : parametri) {
-            HBox hbox = createParameterSetter(parametro, warn_label_retrival_strategy);
-            TextField tf = getTextFieldFromHBox(hbox);
-            if (tf == null) {
-                //non dovremmo mai essere qua
-                System.out.println("RETRIVAL | il recupero del textField non è andato a buon fine");
-                return;
-            }
-            tf.textProperty().addListener((obs, oldVal, newVal) -> {
-                if (!newVal.equals(oldVal)) {
-                    setBadLabel(warn_label_retrival_strategy);
-                    warn_label_retrival_strategy.setText("Salvare prima di continuare");
-                    getMainManager().getExperimentManager().setRetrivalParametersSaved(false);
-                }
-            });
-            getMainManager().getExperimentManager().getRetrivalParameterFields().put(parametro, tf);
-            retrival_param_container.getChildren().add(hbox);
-        }
+        retrival_strategy_choice_box.getSelectionModel().select(0);
     }
 
     /**
      * Salva i parametri impostati dall'utente se validi, warning text altrimenti
      */
     public void onSaveRetrival() {
-        HashMap<String, String> values = new HashMap<>();
-        for (Map.Entry<String, TextField> entry : getMainManager().getExperimentManager().getRetrivalParameterFields().entrySet()) {
-            values.put(entry.getKey(), entry.getValue().getText());
-        }
-        try {
-            getMainManager().getExperimentManager().getRetrivalStrategy().setParameter(values);
-            warn_label_retrival_strategy.setText("Strategia di recupero salvata!");
-            getMainManager().getExperimentManager().setRetrivalParametersSaved(true);
-            setGoodLabel(warn_label_retrival_strategy);
-        } catch (Exception e) {
-            warn_label_retrival_strategy.setText("Valori invalidi");
-            getMainManager().getExperimentManager().setRetrivalParametersSaved(false);
-            setBadLabel(warn_label_retrival_strategy);
-        }
+        onSaveStrategy(getMainManager().getExperimentManager().getRetrivalStrategy(),
+                getMainManager().getExperimentManager().getRetrivalParameterFields(),
+                getMainManager().getExperimentManager().getRetrivalParametersSaved(),
+                warn_label_retrival_strategy,
+                retrival_conf_btn);
     }
 
 
@@ -315,146 +232,61 @@ public class ExperimentController extends ControllerGUI {
             GESTIONE INFERENZA
     /---------------------------------*/
     private void inferenceSectionInit() {
-        warn_label_inference_strategy.setText("");
+
+        //di default selezioniamo la classificazione
         onClassificazioneSelected();
-        setBadLabel(warn_label_inference_strategy);
-        if (inference_choiche_box.getItems().isEmpty()) {
-            warn_label_inference_strategy.setText("Nessuna inference strategy disponibile");
-            inference_conf_btn.setDisable(true);
-            return;
-        }
 
-        inference_choiche_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            //gestisce l'eccezzione quando si fa il .clear()
-            if (newValue == null) {
-                return;
-            }
-            setInference();
-            inferenceStrategyParameterSectionRefresh();
-        });
-    }
+        inference_choice_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                if (!newValue.equals(oldValue)) {
+                    try {
+                        if (radio_classificazione.isSelected()) {
+                            getMainManager().getExperimentManager().setInferenceStrategy(Classification.newClassificationStrategy(newValue));
+                        } else if (radio_regressione.isSelected()) {
+                            getMainManager().getExperimentManager().setInferenceStrategy(Regression.newRegressionStrategy(newValue));
+                        }
+                        showSettings(inference_param_container,
+                                warn_label_inference_strategy,
+                                inference_conf_btn,
+                                getMainManager().getExperimentManager().getInferenceParametersSaved(),
+                                getMainManager().getExperimentManager().getInferenceParameterFields(),
+                                getMainManager().getExperimentManager().getInferenceStrategy()
+                        );
 
-    /**
-     * Aggiunge i campi "parametri" in base al tipo di inference strategy selezionata
-     * I parametri sono salvati globalmente nel manager
-     */
-    private void inferenceStrategyParameterSectionRefresh() {
-        //pulizia stato precedente
-        inference_param_container.getChildren().clear();
-        getMainManager().getExperimentManager().getInferenceParameterFields().clear();
-        setBadLabel(warn_label_inference_strategy);
-
-        //recupero parametri
-        ArrayList<String> parametri = getMainManager().getExperimentManager().getInference().getParameter();
-        if (parametri.isEmpty()) {
-            inference_param_container.getChildren().clear();
-            inference_param_container.getChildren().add(new Label("Non ci sono valori da impostare!"));
-            // se non ci sono parametri allora il salvataggio va bene!
-            warn_label_inference_strategy.setText("Strategia di inferenza salvata!");
-            setGoodLabel(warn_label_inference_strategy);
-            getMainManager().getExperimentManager().setInferenceParametersSaved(true);
-            return;
-        }
-
-        getMainManager().getExperimentManager().setInferenceParametersSaved(false);
-        warn_label_inference_strategy.setText("Salvare prima di continuare!");
-        //creazione container parametri e aggiornamento mappa
-        for (String parametro : parametri) {
-            HBox hbox = createParameterSetter(parametro, warn_label_inference_strategy);
-            TextField tf = getTextFieldFromHBox(hbox);
-            if (tf == null) {
-                //non dovremmo mai essere qua
-                System.out.println("INFERENCE | il recupero del textField non è andato a buon fine");
-                return;
-            }
-            tf.textProperty().addListener((obs, oldVal, newVal) -> {
-                if (!newVal.equals(oldVal)) {
-                    setBadLabel(warn_label_inference_strategy);
-                    warn_label_inference_strategy.setText("Salvare prima di continuare");
-                    getMainManager().getExperimentManager().setInferenceParametersSaved(false);
+                    } catch (Exception e) {
+                        System.out.println("La strategia di inferenza è nulla!");
+                        e.printStackTrace();
+                    }
                 }
-            });
-            getMainManager().getExperimentManager().getInferenceParameterFields().put(parametro, tf);
-            inference_param_container.getChildren().add(hbox);
-
-        }
+            }
+        });
+        inference_choice_box.getSelectionModel().select(0);
     }
+
 
     @FXML
     public void onClassificazioneSelected() {
         radio_classificazione.setSelected(true);
         radio_regressione.setSelected(false);
-        inference_choiche_box.getItems().clear();
-        inference_choiche_box.getItems().addAll(Classification.getAllSupportedTypes());
-        inferenceSelectFirst();
+        inference_choice_box.getItems().clear();
+        inference_choice_box.getItems().addAll(Classification.getAllSupportedTypes());
     }
 
     @FXML
     public void onRegressioneSelected() {
         radio_classificazione.setSelected(false);
         radio_regressione.setSelected(true);
-        inference_choiche_box.getItems().clear();
-        inference_choiche_box.getItems().addAll(Regression.getAllSupportedTypes());
-        inferenceSelectFirst();
+        inference_choice_box.getItems().clear();
+        inference_choice_box.getItems().addAll(Regression.getAllSupportedTypes());
     }
 
-    //seleziona la prima scelta nel choichebox delle inferenza, aggiorna la warning label altrimenti
-    private void inferenceSelectFirst() {
-        if (!inference_choiche_box.getItems().isEmpty()) {
-            inference_choiche_box.getSelectionModel().select(0);
-        } else {
-            warn_label_inference_strategy.setText("Errore selezione inferenza");
-        }
-    }
-
-    private void setInference() {
-        InferenceBase inference = safeNewInference();
-        if (inference == null) {
-            warn_label_inference_strategy.setText("Errore selezione inferenza");
-            return;
-        }
-        getMainManager().getExperimentManager().setInference(inference);
-    }
-
-    private InferenceBase safeNewInference() {
-        String tipo = inference_choiche_box.getValue();
-
-        if (tipo == null) {
-            return null;
-        }
-
-        try {
-            if (radio_classificazione.isSelected()) {
-                return Classification.newClassificationStrategy(tipo);
-            }
-
-            if (radio_regressione.isSelected()) {
-                return Regression.newRegressionStrategy(tipo);
-            }
-
-            return null;
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Errore nella creazione dell'inferenza");
-            return null;
-        }
-    }
 
     public void onSaveInference() {
-        HashMap<String, String> values = new HashMap<>();
-        for (Map.Entry<String, TextField> entry : getMainManager().getExperimentManager().getInferenceParameterFields().entrySet()) {
-            values.put(entry.getKey(), entry.getValue().getText());
-        }
-        try {
-            getMainManager().getExperimentManager().getInference().setParameter(values);
-            getMainManager().getExperimentManager().setInferenceParametersSaved(true);
-            warn_label_inference_strategy.setText("Strategia di inferenza salvata!");
-            setGoodLabel(warn_label_inference_strategy);
-        } catch (Exception e) {
-            warn_label_inference_strategy.setText("Valori invalidi");
-            setBadLabel(warn_label_inference_strategy);
-            getMainManager().getExperimentManager().setInferenceParametersSaved(false);
-        }
+        onSaveStrategy(getMainManager().getExperimentManager().getInferenceStrategy(),
+                getMainManager().getExperimentManager().getInferenceParameterFields(),
+                getMainManager().getExperimentManager().getInferenceParametersSaved(),
+                warn_label_inference_strategy,
+                inference_conf_btn);
     }
 
 
@@ -484,8 +316,6 @@ public class ExperimentController extends ControllerGUI {
 
             warn_label.setText(result);
         }
-
-
     }
 
 
@@ -497,44 +327,6 @@ public class ExperimentController extends ControllerGUI {
     /*---------------------------------/
                   GRAFICA
     /---------------------------------*/
-
-    /**
-     * @return L'hbox che contiene gli elementi grafici utili per impostare i settings di tipo inferenza/retrival
-     */
-    private HBox createParameterSetter(String parametro, Label warningLabel) {
-        HBox hbox = new HBox();
-        hbox.getStyleClass().add("strategy_settings_card");
-
-        Label label = new Label(parametro);
-        label.getStyleClass().add("strategy_settings_card_label");
-
-        TextField field = new TextField();
-        field.getStyleClass().add("strategy_settings_card_field");
-
-
-        field.textProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal == null || newVal.isEmpty()) {
-                warningLabel.setText("Parametro vuoto");
-                return;
-            }
-            if (!newVal.equals(oldVal)) {
-                warningLabel.setText("Salvare prima di continuare");
-            }
-
-        });
-
-        hbox.getChildren().add(label);
-        hbox.getChildren().add(field);
-        return hbox;
-    }
-
-    private TextField getTextFieldFromHBox(HBox hbox) {
-        return hbox.getChildren().stream()
-                .filter(node -> node instanceof TextField)
-                .map(node -> (TextField) node)
-                .findFirst()
-                .orElse(null);
-    }
 
     //blocca lo scrolling verticale e abilita quello orizzontale
     private void scrollBehaviour() {
@@ -555,16 +347,6 @@ public class ExperimentController extends ControllerGUI {
 
             event.consume();
         });
-    }
-
-    private void setGoodLabel(Label label) {
-        label.getStyleClass().removeAll("good", "bad");
-        label.getStyleClass().add("good");
-    }
-
-    private void setBadLabel(Label label) {
-        label.getStyleClass().removeAll("good", "bad");
-        label.getStyleClass().add("bad");
     }
 
     private void addSeparatorToNewCaseTable() {

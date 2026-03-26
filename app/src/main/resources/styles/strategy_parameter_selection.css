@@ -1,0 +1,50 @@
+
+.strategy_card {
+    -fx-min-height: 30px;
+    -fx-max-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-spacing: 15;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.strategy_card_label {
+    -fx-font-size: 14px;
+    -fx-text-fill: black;
+    -fx-max-width: 140px;
+    -fx-min-width: 140px;
+    -fx-pref-width: 140px
+}
+
+
+.strategy_card_field {
+    -fx-max-width: 150px;
+    -fx-min-width: 150px;
+    -fx-pref-width: 150px
+}
+
+
+.strategy_warn_label.bad {
+    -fx-text-fill: red;
+}
+
+.strategy_warn_label.good {
+    -fx-text-fill: green;
+}
+
+
+.strategy-save-btn {
+    -fx-background-color: red;
+    -fx-font-size: 15px;
+    -fx-text-fill: white;
+    -fx-min-width: 150px;
+    -fx-max-width: 150px;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+
+.strategy_save_btn:hover {
+    -fx-background-color: #FF5B61;
+}

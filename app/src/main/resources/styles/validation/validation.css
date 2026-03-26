@@ -1,0 +1,23 @@
+.info-header{
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-underline: true;
+}
+
+.info-text{
+    -fx-font-size: 14px;
+}
+
+.actual_selections_section .label{
+    -fx-font-size: 14px;
+}
+
+.actual_selections_section .label.good{
+    -fx-text-fill: green;
+}
+
+.actual_selections_section .label.bad{
+    -fx-text-fill: red;
+}
+
+

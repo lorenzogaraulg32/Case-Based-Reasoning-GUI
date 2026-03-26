@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class ExperimentManager {
@@ -22,17 +23,16 @@ public class ExperimentManager {
     //gestione retrival strategy
     private RetrivalStrategy retrivalStrategy;
     private final HashMap<String, TextField> retrivalParameterFields = new HashMap<>();
-    private boolean retrivalParametersSaved = false;
+    private final AtomicBoolean retrivalParametersSaved = new AtomicBoolean(false);
 
     //gestione inferenza
-    private InferenceBase inference;
+    private InferenceBase inferenceStrategy;
     private final HashMap<String, TextField> inferenceParameterFields = new HashMap<>();
-    private boolean inferenceParametersSaved = false;
+    private final AtomicBoolean inferenceParametersSaved = new AtomicBoolean(false);
 
     boolean canRunExperiment = false;
 
     /**
-     *
      * @param casoValues Array ordinato dei valori del caso
      * @param packData   il datapck caricato precedentemente
      * @return {@code null} se il check passa, stringa di errore altrimenti
@@ -93,7 +93,7 @@ public class ExperimentManager {
             return "Nessuna strategia di recupero selezionata";
         }
 
-        if (!isRetrivalParametersSaved()) {
+        if (!retrivalParametersSaved.get()) {
             return "Valori strategia di recupero non salvati";
         }
 
@@ -116,11 +116,11 @@ public class ExperimentManager {
             errore
         }
         */
-        if (inference == null) {
+        if (inferenceStrategy == null) {
             return "Nessuna strategia di inferenza selezionata";
         }
 
-        if (!isInferenceParametersSaved()) {
+        if (!inferenceParametersSaved.get()) {
             return "Valori strategia di inferenza non salvati";
         }
 
@@ -176,7 +176,7 @@ public class ExperimentManager {
      * quando tento di recuperare la correlazione tramite "InferenceResult"
      * Quindi showCorrelationResult va spostato nel controller, e questo metodo devo ritornare la mappa
      * (sempre se è come penso io)
-    */
+     */
     public void runExperiment(String[] casoValues, PackData packData) {
 
         //controllo ridondante, non dovrebbe mai essere null se siamo qua!
@@ -256,7 +256,7 @@ public class ExperimentManager {
         System.out.println("Target: " + targetFeature);
 
         //potrebbe essere necessario un try - catch, ma dovrei bloccare tutti gli errori prima una volta aggiunto il check sulla feature risultato
-        if (inference instanceof Classification classification) {
+        if (inferenceStrategy instanceof Classification classification) {
             //caso classificazione
             InferenceResult<String> result = packData.ClassificationValue(converted, targetFeature, classification, true);
             System.out.println("Tipo: CLASSIFICATION");
@@ -264,7 +264,7 @@ public class ExperimentManager {
             System.out.println("Popolazione analizzata: " + result.AnalyzedPopulationInc);
             showCorrelation(result);
             //showFeatureCorrelationTable(newCase, retrivalresult, packData, nomiFeature, roles);
-        } else if (inference instanceof Regression regression) {
+        } else if (inferenceStrategy instanceof Regression regression) {
             //caso regressione
             InferenceResult<Double> result = packData.RegressionValue(converted, targetFeature, regression, true);
             System.out.println("Tipo: REGRESSION");
@@ -319,8 +319,7 @@ public class ExperimentManager {
         }
     }
 
-    //devo fare vedere l'omogeneità dei casi evidenziando le feature che sono simili fra tutti i casi ( es. età tutti a 18 allora verde, viceversa rosso o giallo)
-    //calcolare la media e lo scarto quadratico, se basso verde, se alto rosso, poi nel caso "esempio" riportare le medie
+    //devo fare vedere l'omogeneità dei casi evidenziando le feature che sono simili fra tutti i casi ( es. età tutti a 18 allora verde, viceversa rosso o giallo se solo in parte)
 
     //metodo accessorio di quello subito sopra che potenzialmente è da eliminare
     private InferenceResult.CorrelationType mapDistanceToCorrelation(double distance) {
@@ -381,31 +380,31 @@ public class ExperimentManager {
         return retrivalParameterFields;
     }
 
-    public InferenceBase getInference() {
-        return inference;
+    public InferenceBase getInferenceStrategy() {
+        return inferenceStrategy;
     }
 
-    public void setInference(InferenceBase inference) {
-        this.inference = inference;
+    public void setInferenceStrategy(InferenceBase inference) {
+        this.inferenceStrategy = inference;
     }
 
     public HashMap<String, TextField> getInferenceParameterFields() {
         return inferenceParameterFields;
     }
 
-    public boolean isRetrivalParametersSaved() {
+    public AtomicBoolean getRetrivalParametersSaved() {
         return retrivalParametersSaved;
     }
 
     public void setRetrivalParametersSaved(boolean retrivalParametersSaved) {
-        this.retrivalParametersSaved = retrivalParametersSaved;
+        this.retrivalParametersSaved.set(retrivalParametersSaved);
     }
 
-    public boolean isInferenceParametersSaved() {
+    public AtomicBoolean getInferenceParametersSaved() {
         return inferenceParametersSaved;
     }
 
     public void setInferenceParametersSaved(boolean inferenceParametersSaved) {
-        this.inferenceParametersSaved = inferenceParametersSaved;
+        this.inferenceParametersSaved.set(inferenceParametersSaved);
     }
 }

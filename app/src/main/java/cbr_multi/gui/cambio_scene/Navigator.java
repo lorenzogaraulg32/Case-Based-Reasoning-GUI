@@ -7,6 +7,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -75,11 +76,12 @@ public class Navigator {
                 controller.setNav(this);
                 controller.setMainManager(mainManager);
                 cached = new CachedView(node, controller);
+                cached.getController().init();
                 cache.put(fxmlPath, cached);
             }
-
+            cached.getController().refresh();
             containerLayoutController.setContent(cached.view);
-            cached.getController().init();
+
 
         } catch (IOException e) {
             e.printStackTrace();

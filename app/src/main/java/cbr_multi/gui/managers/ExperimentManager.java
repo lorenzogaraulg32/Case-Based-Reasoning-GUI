@@ -2,6 +2,7 @@ package cbr_multi.gui.managers;
 
 import cbrlib.caso.Case;
 import cbrlib.caso.CaseResult;
+import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
@@ -22,15 +23,18 @@ public class ExperimentManager {
 
     //gestione retrival strategy
     private RetrivalStrategy retrivalStrategy;
+    private String retrivalStrategyName = "";
     private final HashMap<String, TextField> retrivalParameterFields = new HashMap<>();
     private final AtomicBoolean retrivalParametersSaved = new AtomicBoolean(false);
 
     //gestione inferenza
     private InferenceBase inferenceStrategy;
+    private String inferenceStrategyName = "";
     private final HashMap<String, TextField> inferenceParameterFields = new HashMap<>();
     private final AtomicBoolean inferenceParametersSaved = new AtomicBoolean(false);
 
     boolean canRunExperiment = false;
+    boolean isSolutionSelected = false;
 
     /**
      * @param casoValues Array ordinato dei valori del caso
@@ -52,7 +56,7 @@ public class ExperimentManager {
             return checkRetrival;
         }
         //check 3 -> deve essere stato scelto il tipo di inferenza
-        String checkInference = checkInference();
+        String checkInference = checkInference(packData);
         if (checkInference != null) {
             return checkInference;
         }
@@ -101,27 +105,29 @@ public class ExperimentManager {
     }
 
     //basta che l'innferenza sia selezionata e salvata, validazione frontend nel controller
-    private String checkInference() {
-        //todo devo capire se metterli qua oppure nel check della target feature, ma anche qua dovrebbe andare
-        /*todo: se la scelta è classificazione tirare errore se il target non è categorico
-        boolean isCategorical = tipo.equals("stringa") || tipo.equals("composito");
-        if (inference instanceof Classification && !isCategorical) {
-            errore
-        }
-        */
+    private String checkInference(PackData packData) {
+        String targetFeatureName = getTargetFeature(packData);
+        Metadata targetFeatureMetadata = packData.getMetadataByNome(targetFeatureName);
+        String tipo = targetFeatureMetadata.getTipo();
 
-        /*todo: se la scelta è regressione tirare errore se il target non è categorico
-        boolean isNumeric = tipo.equals("double");
-        if (inference instanceof Regression && !isNumeric) {
-            errore
-        }
-        */
+        System.out.println(tipo);
+
         if (inferenceStrategy == null) {
             return "Nessuna strategia di inferenza selezionata";
         }
 
         if (!inferenceParametersSaved.get()) {
             return "Valori strategia di inferenza non salvati";
+        }
+
+        boolean isCategorical = tipo.equalsIgnoreCase("stringa") || tipo.equalsIgnoreCase("composito");
+        if (inferenceStrategy instanceof Classification && !isCategorical) {
+            return "Il tipo \"" + tipo + "\" non e'compatibile con la Classificazione";
+        }
+
+        boolean isNumeric = tipo.equalsIgnoreCase("double");
+        if (inferenceStrategy instanceof Regression && !isNumeric) {
+            return "Il tipo \"" + tipo + "\" non e'compatibile con la Regressione";
         }
 
         return null;
@@ -140,14 +146,13 @@ public class ExperimentManager {
         ArrayList<String> nomiFeature = packData.getNomiFeature();
         Hashtable<String, Integer> roles = packData.getAllFeaturesUsage();
 
-        if (casoValues.length != nomiFeature.size()) {
-            return "Numero di valori del nuovo caso non coerente con il datapack";
-        }
-
         try {
             for (int i = 0; i < nomiFeature.size(); i++) {
+
+
                 String featureName = nomiFeature.get(i);
                 Integer role = roles.get(featureName);
+                Metadata metadata = packData.getMetadataByNome(featureName);
 
                 // valido solo le feature descrizione
                 if (role == null || role != 1) {
@@ -156,7 +161,7 @@ public class ExperimentManager {
 
                 String value = casoValues[i];
 
-                if (value == null || value.isBlank()) {
+                if ((value == null || value.isBlank()) && !metadata.opzionale()) {
                     return "Valore nullo o vuoto per la feature: " + featureName;
                 }
                 packData.newFeature(featureName, value);
@@ -167,7 +172,6 @@ public class ExperimentManager {
         } catch (Exception e) {
             return "Valori nuovo caso incorretti";
         }
-
     }
 
     /*
@@ -178,7 +182,10 @@ public class ExperimentManager {
      * (sempre se è come penso io)
      */
     public void runExperiment(String[] casoValues, PackData packData) {
-
+        if (!canRunExperiment) {
+            System.out.println("ExperimentManager | Errore in runExperiment() sconosciuto");
+            return;
+        }
         //controllo ridondante, non dovrebbe mai essere null se siamo qua!
         String targetFeature = getTargetFeature(packData);
         if (targetFeature == null) {
@@ -406,5 +413,29 @@ public class ExperimentManager {
 
     public void setInferenceParametersSaved(boolean inferenceParametersSaved) {
         this.inferenceParametersSaved.set(inferenceParametersSaved);
+    }
+
+    public boolean isSolutionSelected() {
+        return isSolutionSelected;
+    }
+
+    public void setSolutionSelected(boolean solutionSelected) {
+        isSolutionSelected = solutionSelected;
+    }
+
+    public void setRetrivalStrategyName(String retrivalStrategyName) {
+        this.retrivalStrategyName = retrivalStrategyName;
+    }
+
+    public String getRetrivalStrategyName() {
+        return retrivalStrategyName;
+    }
+
+    public String getInferenceStrategyName() {
+        return inferenceStrategyName;
+    }
+
+    public void setInferenceStrategyName(String inferenceStrategyName) {
+        this.inferenceStrategyName = inferenceStrategyName;
     }
 }

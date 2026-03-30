@@ -1,35 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.Spinner?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-
-<VBox alignment="CENTER" maxHeight="203.0" maxWidth="150.0" minHeight="203.0" minWidth="150.0" prefHeight="203.0" prefWidth="150.0" stylesheets="@../../styles/features-role/feature-role-card.css" HBox.hgrow="ALWAYS" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.roles_settings.FeatureRoleCardController">
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox alignment="CENTER" maxHeight="203.0" maxWidth="150.0" minHeight="203.0" minWidth="150.0" prefHeight="203.0"
+      prefWidth="150.0" stylesheets="@../../styles/features-role/feature-role-card.css" HBox.hgrow="ALWAYS"
+      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="cbr_multi.gui.roles_settings.FeatureRoleCardController">
 
     <HBox alignment="CENTER" maxHeight="40.0" maxWidth="150.0" minHeight="40.0" prefHeight="40.0">
-        <Label fx:id="feature_name" />
+        <Label fx:id="feature_name"/>
     </HBox>
-    <Separator />
+    <Separator styleClass="horizontal_black"/>
     <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0">
-        <ChoiceBox fx:id="role_box" maxHeight="28.0" maxWidth="120.0" minHeight="28.0" minWidth="120.0" prefHeight="28.0" prefWidth="120.0" />
+        <ChoiceBox fx:id="role_box" maxHeight="28.0" maxWidth="120.0" minHeight="28.0" minWidth="120.0"
+                   prefHeight="28.0" prefWidth="120.0"/>
     </HBox>
-    <Separator />
+    <Separator styleClass="horizontal_black"/>
     <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0">
-        <ChoiceBox fx:id="dist_box" maxHeight="28.0" maxWidth="120.0" minHeight="28.0" minWidth="120.0" prefHeight="28.0" prefWidth="120.0" HBox.hgrow="ALWAYS" />
+        <ChoiceBox fx:id="dist_box" maxHeight="28.0" maxWidth="120.0" minHeight="28.0" minWidth="120.0"
+                   prefHeight="28.0" prefWidth="120.0" HBox.hgrow="ALWAYS"/>
     </HBox>
-    <Separator />
+    <Separator styleClass="horizontal_black"/>
     <HBox alignment="TOP_CENTER" maxHeight="60.0" minHeight="60.0" prefHeight="60.0" VBox.vgrow="ALWAYS">
         <Spinner fx:id="weight" maxWidth="60.0" minWidth="60.0" prefWidth="60.0">
-         <HBox.margin>
-            <Insets />
-         </HBox.margin></Spinner>
-      <padding>
-         <Insets top="10.0" />
-      </padding>
+            <HBox.margin>
+                <Insets/>
+            </HBox.margin>
+        </Spinner>
+        <padding>
+            <Insets top="10.0"/>
+        </padding>
     </HBox>
 
 </VBox>

@@ -64,11 +64,15 @@ public class ConfigManager implements ControllerBridge {
     //qua check che il config file sia corretto sintatticamente
     public void checkDatapack(FileManager fileManager, Navigator navigator) {
         setDataPackEnabled(false);
-        if (!fileManager.isUsableFile(fileManager.getFileCSV()) || !fileManager.isUsableFile(fileManager.getWorkingFileConfig()))
+        if (!fileManager.isUsableFile(fileManager.getFileCSV()) || !fileManager.isUsableFile(fileManager.getWorkingFileConfig())) {
             return;
+        }
 
         List<MetadataProprieta> metadati = getMetadataForCheck(navigator);
-        if (metadati == null || metadati.isEmpty()) return;
+
+        if (metadati == null || metadati.isEmpty()) {
+            return;
+        }
 
         //ciclo tutti i metadati, ed al primo che mi da errore blocco e ritorno, non è generabile il datapack
         for (MetadataProprieta metadato : metadati) {
@@ -78,6 +82,7 @@ public class ConfigManager implements ControllerBridge {
                 for (String errore : errori) {
                     for (String classe : errorsClassNames) {
                         if (errore.contains(classe)) {
+                            System.out.println("Errore metadati: " + errore);
                             return;
                         }
                     }

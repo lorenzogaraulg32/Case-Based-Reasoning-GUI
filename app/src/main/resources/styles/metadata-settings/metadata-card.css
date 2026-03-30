@@ -12,15 +12,6 @@
     -fx-alignment: center;
 }
 
-.separator {
-    -fx-padding: 0;
-    -fx-background-color: transparent;
-}
-
-.separator .line {
-    -fx-border-color: black;
-    -fx-border-width: 0 1 0 0;
-}
 
 .meta.ok {
     -fx-background-color: #ADEBB3;
@@ -33,7 +24,6 @@
 .meta.war {
     -fx-background-color: #FFFFC4;
 }
-
 
 .edit-button {
     -fx-background-color: transparent;

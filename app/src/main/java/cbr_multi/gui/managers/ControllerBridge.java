@@ -13,6 +13,21 @@ public interface ControllerBridge {
     /*
      * Metodi "Bridge" per il controller della view "Modifica ai metadati"
      */
+
+    default void updateMetadataConfigTable(Navigator nav) {
+        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
+        if (cachedView != null) {
+            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
+            metadataSettingsController.loadTable();
+            metadataSettingsController.refresh();
+        } else {
+            nav.showMetadataSettings();
+            nav.showFiles();
+            updateMetadataConfigTable(nav);
+        }
+
+    }
+
     default List<MetadataProprieta> getMetadataForUploadedFileSave(Navigator navigator) {
         Navigator.CachedView cachedView = navigator.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
         if (cachedView != null) {

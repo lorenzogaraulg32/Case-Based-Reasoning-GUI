@@ -22,11 +22,6 @@
     -fx-max-width: 80px;
 }
 
-.warning_label{
-    -fx-font-size: 10px;
-    -fx-text-fill: red;
-}
-
 .card-even {
     -fx-background-color: #e8eafd;
 }

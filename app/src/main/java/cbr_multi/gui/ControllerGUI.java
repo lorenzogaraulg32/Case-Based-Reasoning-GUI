@@ -2,15 +2,17 @@ package cbr_multi.gui;
 
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.managers.MainManager;
+import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.Strategy;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.geometry.Orientation;
+import javafx.scene.control.*;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Hashtable;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -23,10 +25,14 @@ public abstract class ControllerGUI {
     private Navigator nav;
     private MainManager mainManager;
 
-
+    //viene eseguito dal navigator una sola volta qunado carica la scena
     public abstract void init();
 
     public abstract void refresh();
+
+
+
+
 
 
     /*------------------------------------------------------/
@@ -163,7 +169,7 @@ public abstract class ControllerGUI {
 
 
     /*---------------------------------/
-        GESTIONE CLASSI STATO LABEL
+              GESTIONE GRAFICA
     /---------------------------------*/
 
     protected void setGoodLabel(Label label) {
@@ -176,7 +182,40 @@ public abstract class ControllerGUI {
         label.getStyleClass().add("bad");
     }
 
+    protected void addVerticalBlackSeparator(HBox table) {
+        Separator separator = new Separator(Orientation.VERTICAL);
+        separator.getStyleClass().add("vertical_black");
+        separator.setMaxHeight(Double.MAX_VALUE);
+        table.getChildren().add(separator);
+    }
 
+    protected void addHorizontalBlackSeparator(VBox table) {
+        Separator separator = new Separator(Orientation.HORIZONTAL);
+        separator.getStyleClass().add("horizontal_black");
+        table.getChildren().add(separator);
+    }
+
+    //blocca lo scrolling verticale e abilita quello orizzontale
+    protected void horizontalScrollingEnabler(ScrollPane scroll) {
+        scroll.addEventFilter(ScrollEvent.SCROLL, event -> {
+            double delta = event.getDeltaY();
+            if (delta == 0) return;
+
+            double current = scroll.getHvalue();
+            double range = scroll.getHmax() - scroll.getHmin();
+
+            if (range <= 0) return;
+
+            double step = 0.05;
+            double newValue = current - Math.signum(delta) * step;
+
+            newValue = Math.max(scroll.getHmin(), Math.min(scroll.getHmax(), newValue));
+            scroll.setHvalue(newValue);
+
+            event.consume();
+        });
+
+    }
 
 
 

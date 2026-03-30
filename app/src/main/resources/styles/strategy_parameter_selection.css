@@ -8,11 +8,8 @@
 }
 
 .strategy_card_label {
-    -fx-font-size: 14px;
     -fx-text-fill: black;
-    -fx-max-width: 140px;
-    -fx-min-width: 140px;
-    -fx-pref-width: 140px
+    -fx-min-width: 110px;
 }
 
 
@@ -23,16 +20,7 @@
 }
 
 
-.strategy_warn_label.bad {
-    -fx-text-fill: red;
-}
-
-.strategy_warn_label.good {
-    -fx-text-fill: green;
-}
-
-
-.strategy-save-btn {
+.strategy_save_btn {
     -fx-background-color: red;
     -fx-font-size: 15px;
     -fx-text-fill: white;

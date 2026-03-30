@@ -1,11 +1,9 @@
 package cbr_multi.gui.files;
 
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.managers.ConfigManager;
+import cbr_multi.gui.managers.ControllerBridge;
 import cbr_multi.gui.managers.FileManager;
-import cbr_multi.gui.metadata_settings.MetadataSettingsController;
-import cbrlib.Loader;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -18,7 +16,7 @@ import java.io.IOException;
 import static cbr_multi.gui.cambio_scene.AlertFactory.incompatibleFileAlert;
 import static cbr_multi.gui.cambio_scene.AlertFactory.invalidFileAlert;
 
-public class FilesUploadController extends ControllerGUI {
+public class FilesUploadController extends ControllerGUI implements ControllerBridge {
 
 
     private final String DATAPACK_INVALID = "Non e' possibile generare il datapack, controllare di aver caricato i files, la loro correttezza e di aver salvato le modifiche";
@@ -38,12 +36,14 @@ public class FilesUploadController extends ControllerGUI {
 
     @Override
     public void init() {
-        refresh();
+        updateCsvSection();
+        updateConfigSection();
+        updateDatapackSection();
     }
 
+    //viene eseguito a seguito del caricamento di un qualsiasi file oppure alla generazione del default
     @Override
     public void refresh() {
-        updateMetadataConfigTable(getNav());
         updateCsvSection();
         updateConfigSection();
         updateDatapackSection();
@@ -78,7 +78,9 @@ public class FilesUploadController extends ControllerGUI {
             fileManager.getCSVRows().clear();
             getMainManager().getConfigManager().setDataPackEnabled(false);
         }
+        updateMetadataConfigTable(getNav());
         refresh();
+
     }
 
     /**
@@ -109,6 +111,7 @@ public class FilesUploadController extends ControllerGUI {
             e.printStackTrace();
             incompatibleFileAlert();
         }
+        updateMetadataConfigTable(getNav());
         refresh();
     }
 
@@ -127,6 +130,7 @@ public class FilesUploadController extends ControllerGUI {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        updateMetadataConfigTable(getNav());
         refresh();
     }
 
@@ -139,6 +143,7 @@ public class FilesUploadController extends ControllerGUI {
 
         if (!configManager.isDataPackEnabled()) return;
         configManager.loadDataPack(fileManager, getNav());
+        updateMetadataConfigTable(getNav());
         refresh();
     }
 
@@ -211,18 +216,7 @@ public class FilesUploadController extends ControllerGUI {
     /**
      * Si occupa di aggiornare la view "Impostazione dei metadati" dall'esterno
      */
-    private void updateMetadataConfigTable(Navigator nav) {
-        Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
-        if (cachedView != null) {
-            MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            metadataSettingsController.loadTable();
-        } else {
-            nav.showMetadataSettings();
-            nav.showFiles();
-            updateMetadataConfigTable(nav);
-        }
 
-    }
 
     /**
      * Si occupa di aprire la finestra di dialogo per permettere all'utente di selezionare il file che gli serve

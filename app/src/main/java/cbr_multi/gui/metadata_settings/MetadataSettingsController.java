@@ -11,7 +11,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
-import javafx.scene.control.Separator;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -35,6 +34,7 @@ public class MetadataSettingsController extends ControllerGUI {
 
     public RadioButton new_file_radio;
     public RadioButton mod_file_radio;
+    public VBox table_container;
 
 
     //utile solo per il display del label per il warning di salvataggio modifiche
@@ -42,8 +42,33 @@ public class MetadataSettingsController extends ControllerGUI {
 
     @Override
     public void init() {
-        refresh();
+        warn_label.setVisible(true);
+        disableOrEnableView();
     }
+
+    @Override
+    public void refresh() {
+        //1 abilita/disabilita la schermata in base alla disponibilità del datapack
+        disableOrEnableView();
+        if (getMainManager().getFileManager().getWorkingFileConfig() == null) return;
+        modFileRadioButtonRefresh();
+
+        for (Node node : metadata_table.getChildren()) {
+            Object c = node.getProperties().get("controller");
+            if (c instanceof MetadataSettingsCardController controller) {
+                if (controller.getStatus().contains(AUTO_GENERATED) || controller.getStatus().contains(MISSING) || controller.getStatus().contains(DUPLICATE)) {
+                    warn_label.setText("E' necessario salvare il file per aggiornare i campi mancanti,autogenerati o duplicati prima delle creazione del datapack");
+                    warn_label.setVisible(true);
+                    return;
+                }
+            }
+        }
+
+        warn_label.setVisible(isModified());
+    }
+
+
+
 
 
 
@@ -95,7 +120,7 @@ public class MetadataSettingsController extends ControllerGUI {
                 }
             }
             metadata_table.getChildren().add(createMetadataCard(metadata, status));
-            addSeparator();
+            addHorizontalBlackSeparator(metadata_table);
         }
     }
 
@@ -106,7 +131,7 @@ public class MetadataSettingsController extends ControllerGUI {
             MetadataProprieta metadata = MetadataProprieta.defaults();
             metadata.nome = csvHeader.get(i);
             metadata_table.getChildren().add(createMetadataCard(metadata, status));
-            addSeparator();
+            addHorizontalBlackSeparator(metadata_table);
         }
     }
 
@@ -144,8 +169,8 @@ public class MetadataSettingsController extends ControllerGUI {
         if (new_file_radio.isSelected()) {
             if (fileManager.saveOnNewFile(getNav())) {
                 setModified(false);
-                configManager.checkDatapack(fileManager, getNav());
                 loadTable();
+                configManager.checkDatapack(fileManager, getNav());
             } else {
                 infoAlert("Errore Salvataggio",
                         "Salvataggio Fallito",
@@ -157,8 +182,8 @@ public class MetadataSettingsController extends ControllerGUI {
         else if (mod_file_radio.isSelected()) {
             if (fileManager.modCurrentFile(getNav())) {
                 setModified(false);
-                configManager.checkDatapack(fileManager, getNav());
                 loadTable();
+                configManager.checkDatapack(fileManager, getNav());
             } else {
                 infoAlert("Errore Salvataggio", "Salvataggio Fallito", "Il salvataggio del file non e' andato a buon fine");
             }
@@ -171,45 +196,23 @@ public class MetadataSettingsController extends ControllerGUI {
     }
 
 
-
-
-
     /*---------------------------------/
-              UPDATE GRAFICI
+                   GRAFICA
     /---------------------------------*/
-
-    public void refresh() {
-        if (getMainManager().getFileManager().getWorkingFileConfig() == null) {
-            mod_box.setDisable(true);
-            warn_label.setText("Caricare un file di configurazione!");
-            warn_label.setVisible(true);
-            this.warn_label.setStyle("-fx-font-size: 20px");
-            return;
-        } else {
-            warn_label.setText("Applicare le modifiche prima di continuare");
-            warn_label.setVisible(true);
-            this.warn_label.setStyle("-fx-font-size: 16px");
-            mod_box.setDisable(false);
-            modFileRadioButtonRefresh();
-        }
-
-
-        for (Node node : metadata_table.getChildren()) {
-            Object c = node.getProperties().get("controller");
-            if (c instanceof MetadataSettingsCardController controller) {
-                if (controller.getStatus().contains(AUTO_GENERATED) || controller.getStatus().contains(MISSING) || controller.getStatus().contains(DUPLICATE)) {
-                    warn_label.setText("E' necessario salvare il file per aggiornare i campi mancanti,autogenerati o duplicati prima delle creazione del datapack");
-                    warn_label.setVisible(true);
-                    return;
-                }
-            }
-        }
-
-        warn_label.setVisible(isModified());
-    }
-
     private void modFileRadioButtonRefresh() {
         mod_file_radio.setDisable(getMainManager().getFileManager().isDefaultGenerated());
+    }
+
+    private void disableOrEnableView() {
+        if (getMainManager().getFileManager().getWorkingFileConfig() == null) {
+            mod_box.setDisable(true);
+            table_container.setDisable(true);
+            warn_label.setText("Caricare un file di configurazione!");
+        } else {
+            mod_box.setDisable(false);
+            table_container.setDisable(false);
+            warn_label.setText("Applicare le modifiche prima di continuare");
+        }
     }
 
     @FXML
@@ -224,11 +227,8 @@ public class MetadataSettingsController extends ControllerGUI {
         mod_file_radio.setSelected(true);
     }
 
-    private void addSeparator() {
-        Separator separator = new Separator();
-        separator.getStyleClass().add("black");
-        metadata_table.getChildren().add(separator);
-    }
+
+
 
 
 
@@ -290,6 +290,7 @@ public class MetadataSettingsController extends ControllerGUI {
                     metadataCollection.add(metadata);
                 } else {
                     //ci sono dei metadati con stato MISSING, DUPLICATE o AUTOGENERATED ritorno null per simboleggiare validazione fallita
+                    System.out.println("contiene gli stati missing duplicated o autogenerated");
                     return null;
                 }
             }

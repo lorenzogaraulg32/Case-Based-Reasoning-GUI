@@ -3,11 +3,8 @@ package cbr_multi.gui.roles_settings;
 import cbr_multi.gui.ControllerGUI;
 import cbrlib.packagedata.PackData;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Orientation;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Separator;
-import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -26,14 +23,14 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
     @Override
     public void init() {
+        horizontalScrollingEnabler(feature_scroll);
         refresh();
     }
 
     @Override
     public void refresh() {
-        if (!isScrollbehaviorActive) scrollBehaviour();
         warningTextRefresh();
-
+        disableOrEnableView();
     }
 
 
@@ -58,7 +55,7 @@ public class FeatureRolesSettingsController extends ControllerGUI {
             for (String feature : nomiFeature) {
                 Integer role = featureRoles.get(feature);
                 feature_table.getChildren().add(createFeatureCard(role, feature, count));
-                addSeparator();
+                addVerticalBlackSeparator(feature_table);
                 count++;
             }
         } catch (Exception e) {
@@ -88,28 +85,26 @@ public class FeatureRolesSettingsController extends ControllerGUI {
     }
 
 
-    private void addSeparator() {
-        Separator separator = new Separator(Orientation.VERTICAL);
-        separator.getStyleClass().add("black");
-        separator.setMaxHeight(Double.MAX_VALUE);
-        feature_table.getChildren().add(separator);
-    }
+
 
     /*---------------------------------/
               UPDATE GRAFICI
     /---------------------------------*/
 
-    private void warningTextRefresh() {
-        //caso 1 : packdata è null
+    private void disableOrEnableView() {
         if (getMainManager().getConfigManager().getPackData() == null) {
             warn_label.setText("Non e' stato generato alcun datapack");
-            warn_label.setStyle("-fx-font-size: 20px;");
+            setBadLabel(warn_label);
             main_container.setDisable(true);
-            return;
+        } else {
+            main_container.setDisable(false);
         }
-        //se il dapack non è null abilito la schermata per permettere modifiche alle features
+    }
 
-        main_container.setDisable(false);
+    private void warningTextRefresh() {
+        setBadLabel(warn_label);
+
+        if (getMainManager().getConfigManager().getPackData() == null) return;
 
         //Importante: L' engine non solleva errore se ci sono più features soluzione, però gli esperimenti ne prevedono una sola,
         //Per rispecchiare l'esperimento, permetto solo una features soluzione.
@@ -131,45 +126,25 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
         if (countSolution == 0) {
             warn_label.setText("Errore: deve essere presente una feature soluzione");
-            warn_label.setStyle("-fx-font-size: 16px;");
-            getMainManager().getExperimentManager().setCanRunExperiment(false);
+
+            getMainManager().getExperimentManager().setSolutionSelected(false);
             return;
         }
 
         if (countSolution > 1) {
             warn_label.setText("Errore: e' consentita una sola feature soluzione per esperimento");
-            warn_label.setStyle("-fx-font-size: 16px;");
-            getMainManager().getExperimentManager().setCanRunExperiment(false);
+
+            getMainManager().getExperimentManager().setSolutionSelected(false);
             return;
         }
 
-        getMainManager().getExperimentManager().setCanRunExperiment(true);
+        getMainManager().getExperimentManager().setSolutionSelected(true);
         warn_label.setText("Impostazione acccettabile, eventuali modifiche verranno applicate solo ad un nuovo esperimento");
-        warn_label.setStyle("-fx-font-size: 16px; -fx-text-fill: green");
+        setGoodLabel(warn_label);
 
     }
 
-
-    //blocca lo scrolling verticale e abilita quello orizzontale
-    private void scrollBehaviour() {
-        feature_scroll.addEventFilter(ScrollEvent.SCROLL, event -> {
-            double delta = event.getDeltaY();
-            if (delta == 0) return;
-
-            double current = feature_scroll.getHvalue();
-            double range = feature_scroll.getHmax() - feature_scroll.getHmin();
-
-            if (range <= 0) return;
-
-            double step = 0.05;
-            double newValue = current - Math.signum(delta) * step;
-
-            newValue = Math.max(feature_scroll.getHmin(), Math.min(feature_scroll.getHmax(), newValue));
-            feature_scroll.setHvalue(newValue);
-
-            event.consume();
-        });
-        isScrollbehaviorActive = true;
-    }
 
 }
+
+

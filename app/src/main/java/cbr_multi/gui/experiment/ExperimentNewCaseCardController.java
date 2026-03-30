@@ -21,9 +21,12 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
     private Object featureValue = null;
     private ConfigManager configManager;
 
+    private boolean isOpzionale = false;
+
+
     @Override
     public void init() {
-
+        //do nothing
     }
 
     @Override
@@ -39,6 +42,8 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         feature_name.setText(feature);
         this.configManager = configManager;
         Metadata metadata = configManager.getPackData().getMetadataByNome(feature);
+        isOpzionale = metadata.opzionale();
+
         Node inputNode = createInputNode(feature, metadata);
         if (inputNode != null) {
             value_container.getChildren().clear();
@@ -75,6 +80,7 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
     private TextField createTextField(MetadataComposit mc) {
         TextField field = new TextField();
         field.setPromptText("separatore : - ");
+        opzionaleCheck();
 
         ArrayList<Object> range = mc.getRange();
         ArrayList<String> rangeAsString = new ArrayList<>();
@@ -84,9 +90,7 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         field.textProperty().addListener((obs, oldVal, newVal) -> {
 
             if (newVal == null || newVal.isBlank()) {
-                warning_label.setVisible(true);
-                warning_label.setText("Inserire almeno 1 valore");
-                warning_label.setTooltip(new Tooltip("Inserire almeno 1 valore"));
+                opzionaleCheck();
                 featureValue = null;
                 return;
             }
@@ -105,12 +109,12 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
 
             if (cleaned.isEmpty()) {
                 warning_label.setVisible(true);
+                setBadLabel(warning_label);
                 warning_label.setText("Formato non valido");
                 warning_label.setTooltip(new Tooltip("Formato non valido, Hai usato il separatore '-' ?"));
                 featureValue = null;
                 return;
             }
-
 
             boolean allValid = true;
             for (String v : cleaned) {
@@ -123,8 +127,10 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
             // salvo come stringa originale (compatibile con engine)
             if (allValid) {
                 warning_label.setVisible(false);
-                featureValue = String.join("-", values);
+                featureValue = String.join("-", cleaned);
             } else {
+                featureValue = null;
+                setBadLabel(warning_label);
                 warning_label.setVisible(true);
                 warning_label.setText("Valori incompatibili");
                 warning_label.setTooltip(new Tooltip("I valori selezionati non rientrano nel range."));
@@ -133,7 +139,6 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
 
         return field;
     }
-
 
     private Spinner<Double> createSpinner(MetadataDouble md) {
         Spinner<Double> spinner = new Spinner<>();
@@ -181,9 +186,9 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
     }
 
     private ChoiceBox<String> createChoiceBox(MetadataString ms) {
-        warning_label.setVisible(true);
-        warning_label.setText("Selezionare un valore");
 
+
+        opzionaleCheck();
         ChoiceBox<String> choiceBox = new ChoiceBox<>();
         ArrayList<Object> range = ms.getRange();
         ArrayList<String> rangeAsString = new ArrayList<>(range.size());
@@ -199,16 +204,36 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
                     featureValue = newValue;
                     warning_label.setVisible(false);
                 } else {
+                    featureValue = null;
+                    setBadLabel(warning_label);
                     warning_label.setVisible(true);
                     warning_label.setText("Valore incompatibile");
                 }
             } else {
                 featureValue = null;
-                warning_label.setVisible(true);
+                opzionaleCheck();
             }
         });
 
         return choiceBox;
+    }
+
+
+    private void opzionaleCheck() {
+        Tooltip tooltip = new Tooltip();
+        tooltip.setStyle("-fx-font-size: 16px;");
+        warning_label.setVisible(true);
+        if (isOpzionale) {
+            setGoodLabel(warning_label);
+            warning_label.setText("Valori vuoti ammessi");
+            tooltip.setText("Essendo opzionale puo' rimanere vuoto");
+            warning_label.setTooltip(tooltip);
+        } else {
+            setBadLabel(warning_label);
+            warning_label.setText("Selezionare un valore");
+            tooltip.setText("Non opzionale, non puo' rimanere vuoto");
+            warning_label.setTooltip(tooltip);
+        }
     }
 
     public Object getFeatureValue() {
@@ -218,5 +243,9 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
 
     public String getFeature_name() {
         return feature_name.getText();
+    }
+
+    public boolean isOpzionale() {
+        return isOpzionale;
     }
 }

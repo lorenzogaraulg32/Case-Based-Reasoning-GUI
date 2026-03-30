@@ -26,6 +26,12 @@ import static cbrlib.logging_exception.logger.ErrorMsg.ERRORE_OUT_OF_RANGE;
 public class MetadataSettingsCardController extends ControllerGUI {
 
 
+    //enum per lo stato di un metadata proprietà
+    public enum metadataStatus {
+        MISSING, AUTO_GENERATED, ERROR, WARNING, DUPLICATE
+    }
+    
+
     private final Map<String, Class<?>> tipiConsentiti = LoaderPluginable.getComponents(PluginableType.MetadataType.label);
     private final Map<String, Class<?>> distanceConsentiti = LoaderPluginable.getComponents(PluginableType.FeatureDistanceFunction.label);
     //campi grafici
@@ -49,7 +55,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
 
     @Override
     public void init() {
-
+        //do nothing
     }
 
     public void refresh() {
@@ -634,8 +640,5 @@ public class MetadataSettingsCardController extends ControllerGUI {
         this.status = status;
     }
 
-    //enum per lo stato di un metadata proprietà
-    public enum metadataStatus {
-        MISSING, AUTO_GENERATED, ERROR, WARNING, DUPLICATE
-    }
+
 }

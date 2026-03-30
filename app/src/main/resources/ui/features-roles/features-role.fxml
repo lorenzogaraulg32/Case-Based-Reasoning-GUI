@@ -24,15 +24,15 @@
                 <HBox alignment="CENTER" maxHeight="40.0" minHeight="40.0" prefHeight="40.0" VBox.vgrow="ALWAYS">
                     <Label text="Nome Feature" />
                 </HBox>
-                <Separator />
+                <Separator styleClass="horizontal_white"/>
                 <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" VBox.vgrow="ALWAYS">
                     <Label text="Ruolo" />
                 </HBox>
-                <Separator />
+                <Separator styleClass="horizontal_white"/>
                 <HBox alignment="CENTER" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" VBox.vgrow="ALWAYS">
                     <Label text="Metrica di distanza" />
                 </HBox>
-                <Separator />
+                <Separator styleClass="horizontal_white"/>
                 <HBox alignment="CENTER" maxHeight="60.0" minHeight="60.0" prefHeight="60.0" VBox.vgrow="ALWAYS">
                     <Label text="Peso" />
                 </HBox>
@@ -112,7 +112,7 @@
 
     </VBox>
     <VBox alignment="TOP_CENTER" VBox.vgrow="NEVER">
-        <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="info" text="Le modifiche vengono applicate solo per un nuovo esperimento" />
+        <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="warning_label" text="Le modifiche vengono applicate solo per un nuovo esperimento" />
     </VBox>
     <stylesheets>
         <URL value="@../../styles/common.css" />

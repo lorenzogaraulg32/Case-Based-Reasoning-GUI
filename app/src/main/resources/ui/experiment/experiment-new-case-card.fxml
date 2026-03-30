@@ -9,10 +9,6 @@
 
 <VBox alignment="TOP_CENTER" maxHeight="140.0" maxWidth="130.0" minHeight="140.0" minWidth="130.0" prefHeight="140.0" prefWidth="130.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentNewCaseCardController">
 
-    <stylesheets>
-        <URL value="@../../styles/common.css" />
-        <URL value="@../../styles/experiment/experiment-card.css" />
-    </stylesheets>
     <Label fx:id="feature_name" alignment="CENTER" maxWidth="1.7976931348623157E308" text="unset" VBox.vgrow="ALWAYS">
         <font>
           <Font size="14.0" />
@@ -30,9 +26,15 @@
          <Insets bottom="15.0" />
       </VBox.margin>
    </VBox>
-   <Label fx:id="warning_label" styleClass="warning_label" text="Eventuale warning in caso il valore non è nel range definito dal metadato" textAlignment="CENTER">
+   <Label fx:id="warning_label" styleClass="warning_label_card" text="Eventuale warning in caso il valore non è nel range definito dal metadato" textAlignment="CENTER">
       <VBox.margin>
          <Insets left="5.0" right="5.0" />
       </VBox.margin>
    </Label>
+
+
+    <stylesheets>
+        <URL value="@../../styles/experiment/experiment-card.css" />
+        <URL value="@../../styles/common.css" />
+    </stylesheets>
 </VBox>

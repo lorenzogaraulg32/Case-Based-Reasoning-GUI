@@ -53,6 +53,8 @@ public abstract class ControllerGUI {
 
         //caso 1 - non ci sono parametri da settare, allora imposto già come salvato
         if (parametri.isEmpty()) {
+            HashMap<String, String> values = new HashMap<>();
+            strategy.setParameter(values);
             container.getChildren().add(new Label("Non ci sono valori da impostare!"));
             isSaved.set(paramsSaved(warn_label, saveBtn, "Strategia salvata!"));
             return;

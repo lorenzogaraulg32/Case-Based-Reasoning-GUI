@@ -71,7 +71,7 @@
          <Insets bottom="10.0" />
       </VBox.margin></Label>
     <VBox fx:id="button_container" alignment="CENTER" maxHeight="1.7976931348623157E308" VBox.vgrow="NEVER">
-        <Button mnemonicParsing="false" styleClass="green_btn" text="Esegui Validazione"/>
+        <Button mnemonicParsing="false" styleClass="green_btn" onAction="#onValidationClicked" text="Esegui Validazione"/>
     </VBox>
 
     <stylesheets>

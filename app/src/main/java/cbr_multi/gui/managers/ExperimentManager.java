@@ -36,6 +36,11 @@ public class ExperimentManager {
     boolean canRunExperiment = false;
     boolean isSolutionSelected = false;
 
+
+    private boolean checkTarget = false;
+    private boolean checkRetrival = false;
+    private boolean checkInference = false;
+
     /**
      * @param casoValues Array ordinato dei valori del caso
      * @param packData   il datapck caricato precedentemente
@@ -65,13 +70,15 @@ public class ExperimentManager {
         if (checkNuovoCaso != null) {
             return checkNuovoCaso;
         }
+
         //se arriviamo fin qua tutti i check sono passati possiamo eseguire l'esperimento
         canRunExperiment = true;
         return null;
     }
 
     //per essere corretto deve esserci almeno ed un solo target. Potenzialmente da apostare qua il check se il target è compatibile con il tipo di inferenza
-    private String checkTarget(PackData packData) {
+    public String checkTarget(PackData packData) {
+        checkTarget = false;
         Hashtable<String, Integer> roles = packData.getAllFeaturesUsage();
         int countSolution = 0;
         for (Map.Entry<String, Integer> entry : roles.entrySet()) {
@@ -87,12 +94,13 @@ public class ExperimentManager {
         if (countSolution > 1) {
             return "Errore: piu' feature soluzione selezionate";
         }
-
+        checkTarget = true;
         return null;
     }
 
     //basta che la retrival strategy sia selezionata e salvata, validazione frontend avviene nel controller
-    private String checkretrival() {
+    public String checkretrival() {
+        checkRetrival = false;
         if (retrivalStrategy == null) {
             return "Nessuna strategia di recupero selezionata";
         }
@@ -100,17 +108,16 @@ public class ExperimentManager {
         if (!retrivalParametersSaved.get()) {
             return "Valori strategia di recupero non salvati";
         }
-
+        checkRetrival = true;
         return null;
     }
 
     //basta che l'innferenza sia selezionata e salvata, validazione frontend nel controller
-    private String checkInference(PackData packData) {
+    public String checkInference(PackData packData) {
+        checkInference = false;
         String targetFeatureName = getTargetFeature(packData);
         Metadata targetFeatureMetadata = packData.getMetadataByNome(targetFeatureName);
         String tipo = targetFeatureMetadata.getTipo();
-
-        System.out.println(tipo);
 
         if (inferenceStrategy == null) {
             return "Nessuna strategia di inferenza selezionata";
@@ -125,11 +132,11 @@ public class ExperimentManager {
             return "Il tipo \"" + tipo + "\" non e'compatibile con la Classificazione";
         }
 
-        boolean isNumeric = tipo.equalsIgnoreCase("double");
+        boolean isNumeric = tipo.equalsIgnoreCase("numero");
         if (inferenceStrategy instanceof Regression && !isNumeric) {
             return "Il tipo \"" + tipo + "\" non e'compatibile con la Regressione";
         }
-
+        checkInference = true;
         return null;
     }
 
@@ -438,4 +445,17 @@ public class ExperimentManager {
     public void setInferenceStrategyName(String inferenceStrategyName) {
         this.inferenceStrategyName = inferenceStrategyName;
     }
+
+    public boolean isCheckTarget() {
+        return checkTarget;
+    }
+
+    public boolean isCheckRetrival() {
+        return checkRetrival;
+    }
+
+    public boolean isCheckInference() {
+        return checkInference;
+    }
+
 }

@@ -127,9 +127,9 @@ public class ExperimentController extends ControllerGUI {
             if (value == null && !cardController.isOpzionale()) {
                 warn_label.setText("Il valore della feature: " + cardController.getFeature_name() + " e' vuoto");
                 return null;
-            }else if(value == null && cardController.isOpzionale()){
+            } else if (value == null && cardController.isOpzionale()) {
                 newCaseValues.put(cardController.getFeature_name(), null);
-            }else{
+            } else {
                 newCaseValues.put(cardController.getFeature_name(), value.toString());
             }
         }
@@ -219,8 +219,6 @@ public class ExperimentController extends ControllerGUI {
     /---------------------------------*/
     private void inferenceSectionInit() {
 
-        //di default selezioniamo la classificazione
-        onClassificazioneSelected();
 
         inference_choice_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
@@ -247,6 +245,8 @@ public class ExperimentController extends ControllerGUI {
                 }
             }
         });
+        //di default selezioniamo la classificazione
+        onClassificazioneSelected();
     }
 
     @FXML

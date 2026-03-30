@@ -4,11 +4,13 @@ import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ConfigManager;
 import cbr_multi.gui.managers.ExperimentManager;
 import cbrlib.packagedata.PackData;
+import cbrlib.packagedata.strategy.inference.InferenceBase;
+import cbrlib.packagedata.strategy.inference.Regression.Regression;
+import cbrlib.packagedata.strategy.inference.classificazione.Classification;
+import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.validation.ValidationStrategy;
-import javafx.scene.control.Button;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.event.ActionEvent;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 
@@ -63,6 +65,65 @@ public class ValidationController extends ControllerGUI {
     }
 
 
+    public void onValidationClicked(ActionEvent actionEvent) {
+        if (checkValidationRequisites()) {
+            //esegui validazione
+
+            Object result = runValidation(getMainManager().getConfigManager().getPackData(), validationStrategy);
+            if (result == null) {
+                //l'inferenza non era ne classificazione ne regressione, caso impossibile
+                warn_label.setText("Errore critico");
+                warn_label.setTooltip(new Tooltip("Il tipo di inferenza risulta nullo"));
+                setBadLabel(warn_label);
+                return;
+            }
+            System.out.println("===== RISULTATO VALIDAZIONE =====");
+            System.out.println(result);
+            System.out.println("=================================");
+
+            warn_label.setVisible(true);
+            setGoodLabel(warn_label);
+            warn_label.setText("Validazione eseguita correttamente");
+
+            //mostra risultati
+        } else {
+            //non fare nulla, l'errore è già essere visibile
+        }
+
+    }
+
+
+    public Object runValidation(PackData packData, ValidationStrategy validationStrategy) {
+        String targetFeature = getTargetFeature(packData);
+        InferenceBase inferenceStrategy = getMainManager().getExperimentManager().getInferenceStrategy();
+        RetrivalStrategy retrivalStrategy = getMainManager().getExperimentManager().getRetrivalStrategy();
+
+        System.out.println("Inference object: " + inferenceStrategy);
+        System.out.println("Inference class: " + inferenceStrategy.getClass().getName());
+        System.out.println("Inference params: " + inferenceStrategy.getParameter());
+
+        if (inferenceStrategy instanceof Classification) {
+            return packData.ValidationForClassification(
+                    targetFeature,
+                    retrivalStrategy,
+                    validationStrategy,
+                    (Classification) inferenceStrategy
+            );
+        }
+
+        if (inferenceStrategy instanceof Regression) {
+            return packData.ValidationForRegression(
+                    targetFeature,
+                    retrivalStrategy,
+                    validationStrategy,
+                    (Regression) inferenceStrategy
+            );
+        }
+
+        return null;
+    }
+
+
     /*------------------------------------/
               SEZIONE VALIDAZIONE
     /------------------------------------*/
@@ -82,7 +143,7 @@ public class ValidationController extends ControllerGUI {
                                 validationStrategy);
                     } catch (Exception e) {
                         //l'eccezione è solo quando arriva null al metodo che crea la nuova validation strategy
-                        System.out.println("La strategia di validazione è nulla!");
+                        System.out.println("La strategia di validazione e' nulla!");
                         e.printStackTrace();
                     }
                 }
@@ -101,12 +162,43 @@ public class ValidationController extends ControllerGUI {
     }
 
     private boolean checkValidationRequisites() {
-        //chekc 0 dapack esistente
-        //check 1 feature target
-        //check 2 retrival Strategy e parametri
-        //check 3 inference Stategy e parametri
-        //check 4 validation Strategy e parametri
+        ExperimentManager experimentManager = getMainManager().getExperimentManager();
+        warn_label.setVisible(true);
+        setBadLabel(warn_label);
+        String warning = "";
 
+
+        //check 1 feature target
+        warning = experimentManager.checkTarget(getMainManager().getConfigManager().getPackData());
+        if (!experimentManager.isCheckTarget()) {
+            warn_label.setText(warning);
+            return false;
+        }
+
+        //check 2 retrival Strategy e parametri
+        warning = experimentManager.checkretrival();
+        if (!experimentManager.isCheckRetrival()) {
+            warn_label.setText(warning);
+            return false;
+        }
+
+        //check 3 inference Stategy e parametri
+        warning = experimentManager.checkInference(getMainManager().getConfigManager().getPackData());
+        if (!experimentManager.isCheckInference()) {
+            warn_label.setText(warning);
+            return false;
+        }
+
+
+        //check 4 validation Strategy e parametri
+        if (validationStrategy == null || !validationParametersSaved.get()) {
+            warn_label.setText("Errore nella strategia di validazione");
+            return false;
+        }
+
+        //tutti i check passati
+        setGoodLabel(warn_label);
+        warn_label.setText("La validazione puo' essere eseguita");
         return true;
     }
 

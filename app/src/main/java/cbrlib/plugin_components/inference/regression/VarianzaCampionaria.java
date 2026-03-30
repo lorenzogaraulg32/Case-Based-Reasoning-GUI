@@ -54,9 +54,9 @@ public class VarianzaCampionaria extends Regression {
         {
             sum  += value;
         }
-        double analyzedCases = values.size();
+        this.AnalyzedCases = values.size();
         //sum become mean
-        Double mean = sum / analyzedCases;
+        Double mean = sum / AnalyzedCases;
 
         //calcolo la Varianza Campionaria
         double VarCamp = 0.0;
@@ -66,7 +66,7 @@ public class VarianzaCampionaria extends Regression {
             VarCamp = VarCamp + Math.pow((elm - mean), 2);
         }
 
-        return new InferenceResult<>((((double) 1 / (analyzedCases - 1)) * VarCamp), null, analyzedCases);
+        return new InferenceResult<>((((double) 1 / (AnalyzedCases - 1)) * VarCamp), null, AnalyzedCases);
 
     }
 

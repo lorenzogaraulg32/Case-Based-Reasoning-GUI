@@ -35,13 +35,6 @@ public class DeviazioneStandard extends Regression {
     @Override
     public void setParameter(HashMap<String, String> parameters) {}
 
-    @Override
-    public void load(ArrayList<CaseResult> caseResults, String nameTargetFeature)
-    {
-        this.Analyzeset = caseResults;
-        this.nameTargetFeature = nameTargetFeature;
-    }
-
     /* ****************** Elaboration ******************** */
     private InferenceResult<Double> Calcolate()
     {
@@ -52,7 +45,7 @@ public class DeviazioneStandard extends Regression {
         ArrayList<Double> values = this.ValueExtraction();
         if (values.size() < 2)
         {
-            return new InferenceResult<>(null, null, 0);
+            return new InferenceResult<>();
         }
 
         //calcolo media
@@ -61,7 +54,7 @@ public class DeviazioneStandard extends Regression {
         {
             sum  += value;
         }
-        double analyzedCases = values.size();
+        int analyzedCases = values.size();
         //sum becomes mean
         Double mean = sum / analyzedCases;
 
@@ -75,7 +68,7 @@ public class DeviazioneStandard extends Regression {
         double Varianza_Campionaria =  ( (double) 1 / ( analyzedCases - 1 ) ) * VarCamp;
 
 
-        return new InferenceResult<>(Math.sqrt(Varianza_Campionaria), null, analyzedCases);
+        return new InferenceResult<>(Math.sqrt(Varianza_Campionaria), analyzedCases);
     }
 
 

@@ -4,25 +4,38 @@ import java.util.HashMap;
 
 public class InferenceResult<T> {
 
-    public enum CorrelationType
+
+    private final T result;
+    private final HashMap<String, T> infoValue;
+    public final Integer AnalyzedPopulationInc;
+
+    /**
+     * create empty Result
+     */
+    public InferenceResult()
     {
-        Result,
-        High,
-        Medium,
-        Low
+        this.result = null;
+        this.infoValue = new HashMap<>();
+        this.AnalyzedPopulationInc = 0;
+    }
+
+    /**
+     * create
+     */
+    public InferenceResult(T result, Integer AnalyzedPopulationInc)
+    {
+        this.result = result;
+        this.infoValue = new HashMap<>();
+        this.AnalyzedPopulationInc = AnalyzedPopulationInc;
     }
 
 
-
-    private final T result;
-    private final HashMap<T, CorrelationType> CorrelationLevel;
-    public final double AnalyzedPopulationInc;
-
-
-    public InferenceResult(T result, HashMap<T, CorrelationType> CorrelationLevel, double AnalyzedPopulationInc)
+    public InferenceResult(T result,
+                           HashMap<String, T> infoResult,
+                           Integer AnalyzedPopulationInc)
     {
         this.result = result;
-        this.CorrelationLevel = CorrelationLevel;
+        this.infoValue = infoResult;
         this.AnalyzedPopulationInc = AnalyzedPopulationInc;
     }
 
@@ -43,9 +56,9 @@ public class InferenceResult<T> {
      *
      * @return mappa dei livelli di correlazione, oppure {@code null} se non disponibile
      */
-    public HashMap<T, CorrelationType> getCorrelationLevel()
+    public HashMap<String, T> getCorrelationLevel()
     {
-        return CorrelationLevel;
+        return this.infoValue;
     }
 
 }

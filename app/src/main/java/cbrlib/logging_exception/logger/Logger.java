@@ -8,11 +8,6 @@ public class Logger {
     //private final static ArrayList<String> logsWarning = new ArrayList<String>();
     //private final static ArrayList<String> logsError = new ArrayList<String>();
 
-    //level LOGS
-    private final static String log = "LOGS";
-    private final static String Warning = "WARNING";
-    private final static String Error = "ERROR";
-
 
     public static void generalWriteLogs(String nomeClass,String status, String log)
     {
@@ -24,7 +19,7 @@ public class Logger {
 
     public static void WriteLogs(String nomeClass, String log)
     {
-        generalWriteLogs(nomeClass, Logger.log , log);
+        generalWriteLogs(nomeClass, Level.INFO.label, log);
 
         //logs.add("From: "+nomeClass+" STATUS: "+Logger.log+" MESSAGE: "+log);
     }
@@ -32,14 +27,14 @@ public class Logger {
 
     public static void writeLogsWarn(String nomeClass, String log)
     {
-        generalWriteLogs(nomeClass,Logger.Warning,log);
+        generalWriteLogs(nomeClass,Level.WARN.label,log);
         //logsWarning.add("From: "+nomeClass+" STATUS: "+Logger.Warning+" MESSAGE: "+log);
 
     }
 
     public static void writeLogsErr(String nomeClass, String log)
     {
-        generalWriteLogs(nomeClass,Logger.Error,log);
+        generalWriteLogs(nomeClass,Level.ERROR.label,log);
         //logsError.add("From: "+nomeClass+" STATUS: "+Logger.Error+" MESSAGE: "+log);
     }
 

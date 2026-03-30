@@ -13,10 +13,6 @@ import java.util.Map;
 public abstract class Classification extends InferenceBase {
 
 
-
-
-
-
     public abstract InferenceResult<String> getResult();
     public abstract InferenceResult<String> getResultWithInfo();
 

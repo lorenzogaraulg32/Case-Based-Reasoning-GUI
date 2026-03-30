@@ -170,6 +170,7 @@ public class RegressionFold {
             sommaAssoluti += differenza;
         }
 
+        //se InferencedValue.size() è 0 il risultato è NaN
         return sommaAssoluti / InferencedValue.size();
     }
 

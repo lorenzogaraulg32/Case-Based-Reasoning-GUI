@@ -10,7 +10,7 @@ public abstract class InferenceBase extends Strategy {
 
     protected String nameTargetFeature;
     protected ArrayList<CaseResult> Analyzeset;
-    protected Double AnalyzedCases;
+    protected Integer AnalyzedCases;
 
     protected Boolean load_completed = false;
 

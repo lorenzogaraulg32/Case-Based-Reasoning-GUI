@@ -234,6 +234,8 @@ public class Esperimento1ClassificazioneTest {
         //init
         ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
+        MulticlassConfusionMatrix ConfusionMatt2 = Matrixs.getMulticlassConfusionMatrix(1);
+        //ecc...
 
         System.out.println("\n\n ================= Result ===============\n\n");
 
@@ -242,10 +244,18 @@ public class Esperimento1ClassificazioneTest {
 
         //risultati generici
         //risultati generici
+        //rapporto previsioni corrette sul totale
         System.out.println("Accuracy General: "+ Matrixs.getAverageAccuracy());
+        //deviazione standard sull'accuratezza, più è bassa più il modello è stabile
         System.out.println("Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationAccuracy());
+        //accuratezza basata sul peso
         System.out.println("Weighted Accuracy: "+Matrixs.getAverageWeightedAccuracy());
+        //deviazione standard sull'accuratezza basata sul peso, più è bassa più il modello è stabile
         System.out.println("Weighted Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationWeightedAccuracy());
+
+        //Valuta quanto il modello è equo tra tutte le categorie, anche quelle meno frequenti (valuta il "recall")
+        //definizione di recall: capacità di trovare i casi veri di una classe
+        //definizione di classe: possibili risultati che può prevedere (valori possibili della soluzione)
         System.out.println("Balanced Accuracy" + ": "+Matrixs.getAverageBalancedAccuracy());
         System.out.println("Balanced Accuracy Scarto quadratico medio: "+ Matrixs.getDeviationBalancedAccuracy());
 
@@ -254,9 +264,13 @@ public class Esperimento1ClassificazioneTest {
         {
             System.out.println("--------------------------------");
             System.out.println("per la label: "+tmplabel+"\n");
-
+            //Precisione: tra tutti i casi predetti come quella classe, quanti appartenevano davvero a quella classe?
             System.out.println("Precision: "+ Matrixs.getAverageClassPrecision(tmplabel));
+
+            //sensibilità: tra tutti i casi che appartengono davvero a quella classe, quanti sono stati riconosciuti correttamente?
             System.out.println("Sensitivity: "+ Matrixs.getAverageClassRecall(tmplabel));
+
+            //Equilibrio fra sensibilità e precisione
             System.out.println("F1 Score: "+Matrixs.getAverageClassF1Score(tmplabel));
         }
 

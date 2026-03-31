@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="865.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.roles_settings.FeatureRolesSettingsController">
+<VBox prefHeight="865.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.roles_settings.FeatureRolesSettingsController">
     <VBox fx:id="main_container" maxWidth="1.7976931348623157E308" spacing="10.0" VBox.vgrow="NEVER">
         <padding>
             <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />

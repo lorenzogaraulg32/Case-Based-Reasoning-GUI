@@ -2,8 +2,8 @@ package cbr_multi.gui;
 
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.managers.MainManager;
-import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.Strategy;
+import cbrlib.packagedata.strategy.inference.InferenceBase;
 import javafx.geometry.Orientation;
 import javafx.scene.control.*;
 import javafx.scene.input.ScrollEvent;
@@ -12,7 +12,6 @@ import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Hashtable;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -49,12 +48,15 @@ public abstract class ControllerGUI {
         mappaSettings.clear();
 
         //recupero dei parametri
-        ArrayList<String> parametri = strategy.getParameter();
-
+        ArrayList<String> parametri = new ArrayList<>(strategy.getParameter());
+        parametri.sort((a, b) -> {
+            int cmp = Integer.compare(getPriority(a), getPriority(b));
+            if (cmp != 0) return cmp;
+            return a.compareToIgnoreCase(b);
+        });
         //caso 1 - non ci sono parametri da settare, allora imposto già come salvato
         if (parametri.isEmpty()) {
-            HashMap<String, String> values = new HashMap<>();
-            strategy.setParameter(values);
+            onSaveStrategy(strategy, mappaSettings, isSaved, warn_label, saveBtn);
             container.getChildren().add(new Label("Non ci sono valori da impostare!"));
             isSaved.set(paramsSaved(warn_label, saveBtn, "Strategia salvata!"));
             return;
@@ -126,6 +128,7 @@ public abstract class ControllerGUI {
      * @return se è salvato o meno
      */
     protected boolean paramsSaved(Label warn_label, Button btn, String text) {
+
         warn_label.setText(text);
         setGoodLabel(warn_label);
         btn.setDisable(true);
@@ -167,7 +170,13 @@ public abstract class ControllerGUI {
         }
     }
 
-
+    private int getPriority(String s) {
+        String x = s.toLowerCase();
+        if (x.contains("low")) return 3;
+        if (x.contains("medium")) return 2;
+        if (x.contains("high")) return 1;
+        return 0;
+    }
 
 
     /*---------------------------------/

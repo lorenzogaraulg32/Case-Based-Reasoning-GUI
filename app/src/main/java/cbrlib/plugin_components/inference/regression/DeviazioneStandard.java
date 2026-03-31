@@ -35,12 +35,7 @@ public class DeviazioneStandard extends Regression {
     @Override
     public void setParameter(HashMap<String, String> parameters) {}
 
-    @Override
-    public void load(ArrayList<CaseResult> caseResults, String nameTargetFeature)
-    {
-        this.Analyzeset = caseResults;
-        this.nameTargetFeature = nameTargetFeature;
-    }
+ 
 
     /* ****************** Elaboration ******************** */
     private InferenceResult<Double> Calcolate()

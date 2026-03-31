@@ -1,0 +1,22 @@
+.label {
+    -fx-font-size: 14px;
+    -fx-alignment: center;
+    -fx-padding: 0 5 0 5;
+}
+
+.table-column {
+    -fx-min-width: 154px;
+    -fx-pref-width: 154px;
+    -fx-max-width: 154px;
+    -fx-min-height: 34px;
+    -fx-max-height: 34px;
+    -fx-pref-height: 34px;
+}
+
+.header {
+    -fx-background-color: #0b0b64;
+}
+
+.header .label {
+    -fx-text-fill: white;
+}

@@ -18,8 +18,7 @@ public class Logger {
 
     public static void generalWriteLogs(String nomeClass, String status, String log) {
         //generalLogs.add("From: "+nomeClass+" STATUS: "+status+" MESSAGE: "+log);
-
-        //System.out.println("From: " + nomeClass + " STATUS: " + status + " MESSAGE: " + log);
+        System.out.println("From: " + nomeClass + " STATUS: " + status + " MESSAGE: " + log);
     }
 
 

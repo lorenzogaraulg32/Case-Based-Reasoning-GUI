@@ -14,13 +14,10 @@
 <?import javafx.scene.text.Font?>
 
 <AnchorPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentController">
-    <ScrollPane fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="865.0" prefWidth="1118.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-        <VBox spacing="20.0">
+    <ScrollPane fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefWidth="1118.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <VBox spacing="10.0">
 
             <VBox fx:id="new_case_section" spacing="10.0" VBox.vgrow="NEVER">
-                <padding>
-                    <Insets top="10.0" />
-                </padding>
                 <Label styleClass="sub_title" text="Nuovo Caso" />
                 <Separator prefWidth="200.0">
                     <VBox.margin>
@@ -31,6 +28,12 @@
                     <HBox fx:id="new_case_table" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" />
                 </ScrollPane>
                 <Label styleClass="info_label" text="Le features escluse e soluzioni non sono mostrate" />
+            <VBox.margin>
+               <Insets />
+            </VBox.margin>
+            <padding>
+               <Insets top="10.0" />
+            </padding>
 
             </VBox>
 
@@ -91,7 +94,7 @@
                     </VBox.margin>
                     <VBox alignment="CENTER" spacing="10.0">
                         <ChoiceBox fx:id="inference_choice_box" prefHeight="30.0" prefWidth="200.0" />
-                        <Label fx:id="warn_label_inference_strategy"  text="Label">
+                        <Label fx:id="warn_label_inference_strategy" text="Label">
                             <VBox.margin>
                                 <Insets />
                             </VBox.margin>
@@ -105,6 +108,12 @@
             <VBox alignment="TOP_CENTER" spacing="20.0" VBox.vgrow="NEVER">
                 <Label fx:id="warn_label" alignment="CENTER" styleClass="warning_label" text="Datapack non caricato, impossibile effettuare esperimenti" />
                 <Button fx:id="experiment_btn" mnemonicParsing="false" onMouseClicked="#onExperimentClick" styleClass="green_btn" text="Esegui Esperimento" />
+            <VBox.margin>
+               <Insets />
+            </VBox.margin>
+            <padding>
+               <Insets bottom="20.0" />
+            </padding>
             </VBox>
 
             <padding>
@@ -119,7 +128,4 @@
         <URL value="@../../styles/common.css" />
         <URL value="@../../styles/strategy_parameter_selection.css" />
     </stylesheets>
-   <padding>
-      <Insets bottom="25.0" left="15.0" right="15.0" top="10.0" />
-   </padding>
 </AnchorPane>

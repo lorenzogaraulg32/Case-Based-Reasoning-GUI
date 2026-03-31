@@ -14,9 +14,9 @@ import java.util.*;
 @CommonName(name = "Majority Voting pesato sulla distanza")
 public class MajorityVotingPesata extends Classification {
 
-    private String nameTargetFeature;
-    private ArrayList<CaseResult> Analyzeset;
-    private Double AnalyzedCases;
+    //private String nameTargetFeature;
+    //private ArrayList<CaseResult> Analyzeset;
+    //private Double AnalyzedCases;
 
 
     public MajorityVotingPesata()

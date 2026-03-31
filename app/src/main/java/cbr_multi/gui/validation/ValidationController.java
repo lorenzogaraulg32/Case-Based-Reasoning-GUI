@@ -6,10 +6,13 @@ import cbr_multi.gui.managers.ExperimentManager;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
+import cbrlib.packagedata.strategy.inference.Regression.validation.ValidationRegressionFoldsResults;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
+import cbrlib.packagedata.strategy.inference.classificazione.validation.ValidationClassificationFoldsResults;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.validation.ValidationStrategy;
 import javafx.event.ActionEvent;
+import javafx.geometry.Orientation;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
@@ -19,10 +22,13 @@ import java.util.Hashtable;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static cbr_multi.gui.validation.ValidationHelper.*;
+
 public class ValidationController extends ControllerGUI {
 
     public VBox main_container;
     public Label warn_label;
+
 
     String point = "\u2022 ";
     //sezione valori selezionati prima
@@ -49,8 +55,12 @@ public class ValidationController extends ControllerGUI {
 
     public VBox button_container;
 
+    public VBox result_container;
+
+
     @Override
     public void init() {
+
         validationSectionInit();
         selectedValuesLabelsRefresh();
         refresh();
@@ -67,60 +77,57 @@ public class ValidationController extends ControllerGUI {
 
     public void onValidationClicked(ActionEvent actionEvent) {
         if (checkValidationRequisites()) {
-            //esegui validazione
 
-            Object result = runValidation(getMainManager().getConfigManager().getPackData(), validationStrategy);
-            if (result == null) {
-                //l'inferenza non era ne classificazione ne regressione, caso impossibile
-                warn_label.setText("Errore critico");
-                warn_label.setTooltip(new Tooltip("Il tipo di inferenza risulta nullo"));
+            try {
+                Object result = runValidation(getMainManager().getConfigManager().getPackData(), validationStrategy);
+
+                //pulizia dei container post risultato ricevuto
+                result_container.getChildren().clear();
+                main_container.getChildren().remove(result_container);
+
+                //Mostro da dove nasce la validazione
+                showValidationParameters(getMainManager(),
+                        getTargetFeature(getMainManager().getConfigManager().getPackData()),
+                        validation_strategy_choice_box.getSelectionModel().getSelectedItem(),
+                        result_container);
+
+                //mostro i risultati della validazione in base al tipo di inferenza
+                if (result instanceof ValidationClassificationFoldsResults res) {
+                    showValidationClassificationResultsGenerics(res, result_container);
+                    result_container.getChildren().add(new Separator(Orientation.HORIZONTAL));
+                    result_container.getChildren().add(showClassAndMatrix(res));
+                } else if (result instanceof ValidationRegressionFoldsResults res) {
+                    showValidationRegressionResults(res, result_container);
+                } else {
+                    throw new Exception("Errore durante il rilevamento delle classe dei risultati");
+                }
+                main_container.getChildren().add(result_container);
+                warn_label.setVisible(true);
+                setGoodLabel(warn_label);
+                warn_label.setText("Validazione eseguita correttamente");
+
+            } catch (Exception e) {
+                String msg = e.getMessage();
+                if (msg == null && e.getCause() != null) {
+                    msg = e.getCause().getMessage();
+                }
+                if ("this Feature is not supported for ValidationForClassification".equals(msg)) {
+                    warn_label.setText("La feature selezionata non e' supportata per la validazione");
+                } else if ("Error testSetSize Greater of dataset size".equals(msg)) {
+                    warn_label.setText("Il test size e' piu' grande del dataset");
+                } else if ("Errore durante il rilevamento delle classe dei risultati".equals(msg)) {
+                    warn_label.setText("Errore di recupero risultati, riprovare con altre impostazioni");
+                } else {
+                    warn_label.setText("Errore Interno");
+                    e.printStackTrace();
+                }
+                warn_label.setVisible(true);
                 setBadLabel(warn_label);
-                return;
             }
-            System.out.println("===== RISULTATO VALIDAZIONE =====");
-            System.out.println(result);
-            System.out.println("=================================");
-
-            warn_label.setVisible(true);
-            setGoodLabel(warn_label);
-            warn_label.setText("Validazione eseguita correttamente");
-
-            //mostra risultati
         } else {
-            //non fare nulla, l'errore è già essere visibile
+            //do nothing, i messaggi di errore vengono già stampati
         }
 
-    }
-
-
-    public Object runValidation(PackData packData, ValidationStrategy validationStrategy) {
-        String targetFeature = getTargetFeature(packData);
-        InferenceBase inferenceStrategy = getMainManager().getExperimentManager().getInferenceStrategy();
-        RetrivalStrategy retrivalStrategy = getMainManager().getExperimentManager().getRetrivalStrategy();
-
-        System.out.println("Inference object: " + inferenceStrategy);
-        System.out.println("Inference class: " + inferenceStrategy.getClass().getName());
-        System.out.println("Inference params: " + inferenceStrategy.getParameter());
-
-        if (inferenceStrategy instanceof Classification) {
-            return packData.ValidationForClassification(
-                    targetFeature,
-                    retrivalStrategy,
-                    validationStrategy,
-                    (Classification) inferenceStrategy
-            );
-        }
-
-        if (inferenceStrategy instanceof Regression) {
-            return packData.ValidationForRegression(
-                    targetFeature,
-                    retrivalStrategy,
-                    validationStrategy,
-                    (Regression) inferenceStrategy
-            );
-        }
-
-        return null;
     }
 
 
@@ -161,6 +168,12 @@ public class ValidationController extends ControllerGUI {
                 validation_conf_btn);
     }
 
+    /**
+     * Verifica se la validazione è eseguibile
+     * Mostra messaggi di errore per notifica all'utente
+     *
+     * @return {@code true} se è possibile eseguire la validazione, {@code false} altrimenti
+     */
     private boolean checkValidationRequisites() {
         ExperimentManager experimentManager = getMainManager().getExperimentManager();
         warn_label.setVisible(true);
@@ -174,6 +187,7 @@ public class ValidationController extends ControllerGUI {
             warn_label.setText(warning);
             return false;
         }
+
 
         //check 2 retrival Strategy e parametri
         warning = experimentManager.checkretrival();
@@ -200,6 +214,35 @@ public class ValidationController extends ControllerGUI {
         setGoodLabel(warn_label);
         warn_label.setText("La validazione puo' essere eseguita");
         return true;
+    }
+
+    /**
+     * Esegue la validazione e ritorna l'oggetto risultato
+     */
+    public Object runValidation(PackData packData, ValidationStrategy validationStrategy) {
+        String targetFeature = getTargetFeature(packData);
+        InferenceBase inferenceStrategy = getMainManager().getExperimentManager().getInferenceStrategy();
+        RetrivalStrategy retrivalStrategy = getMainManager().getExperimentManager().getRetrivalStrategy();
+
+        if (inferenceStrategy instanceof Classification) {
+            return packData.ValidationForClassification(
+                    targetFeature,
+                    retrivalStrategy,
+                    validationStrategy,
+                    (Classification) inferenceStrategy
+            );
+        }
+
+        if (inferenceStrategy instanceof Regression) {
+            return packData.ValidationForRegression(
+                    targetFeature,
+                    retrivalStrategy,
+                    validationStrategy,
+                    (Regression) inferenceStrategy
+            );
+        }
+
+        return null;
     }
 
 

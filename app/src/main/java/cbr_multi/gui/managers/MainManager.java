@@ -1,6 +1,7 @@
 package cbr_multi.gui.managers;
 
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.validation.ValidationManager;
 
 import java.io.IOException;
 
@@ -12,13 +13,16 @@ public class MainManager implements ControllerBridge {
     private final FileManager fileManager;
     private final ConfigManager configManager;
     private final ExperimentManager experimentManager;
+    private final ValidationManager validationManager;
     private final Navigator navigator;
 
     public MainManager(Navigator navigator) {
+
         this.navigator = navigator;
         this.fileManager = new FileManager();
         this.configManager = new ConfigManager();
         this.experimentManager = new ExperimentManager();
+        this.validationManager = new ValidationManager();
     }
 
 
@@ -41,6 +45,10 @@ public class MainManager implements ControllerBridge {
 
     public ExperimentManager getExperimentManager() {
         return experimentManager;
+    }
+
+    public ValidationManager getValidationManager() {
+        return validationManager;
     }
 
     public Navigator getNavigator() {

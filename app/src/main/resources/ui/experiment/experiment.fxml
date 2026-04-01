@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.experiment.ExperimentController">
+<AnchorPane xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentController">
     <ScrollPane fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefWidth="1118.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <VBox spacing="10.0">
 
@@ -87,6 +87,9 @@
                             <Font size="14.0" />
                         </font>
                     </RadioButton>
+               <padding>
+                  <Insets bottom="-20.0" />
+               </padding>
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
                     <VBox.margin>

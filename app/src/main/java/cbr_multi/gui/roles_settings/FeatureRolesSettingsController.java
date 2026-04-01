@@ -126,19 +126,14 @@ public class FeatureRolesSettingsController extends ControllerGUI {
 
         if (countSolution == 0) {
             warn_label.setText("Errore: deve essere presente una feature soluzione");
-
-            getMainManager().getExperimentManager().setSolutionSelected(false);
             return;
         }
 
         if (countSolution > 1) {
             warn_label.setText("Errore: e' consentita una sola feature soluzione per esperimento");
-
-            getMainManager().getExperimentManager().setSolutionSelected(false);
             return;
         }
 
-        getMainManager().getExperimentManager().setSolutionSelected(true);
         warn_label.setText("Impostazione acccettabile, eventuali modifiche verranno applicate solo ad un nuovo esperimento");
         setGoodLabel(warn_label);
 

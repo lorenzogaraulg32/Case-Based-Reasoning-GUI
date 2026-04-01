@@ -1,103 +1,156 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
 <?import java.net.URL?>
-<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="cbr_multi.gui.validation.ValidationController"
-            hbarPolicy="NEVER" fitToWidth="true">
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefWidth="1200.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.validation.ValidationController">
     <VBox fx:id="main_container">
 
         <VBox minHeight="-Infinity" minWidth="-Infinity" spacing="10.0" VBox.vgrow="NEVER">
             <padding>
-                <Insets bottom="20.0" left="20.0" right="20.0" top="10.0"/>
+                <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
             </padding>
-            <VBox alignment="TOP_CENTER" spacing="5.0" VBox.vgrow="NEVER">
-                <Label alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308"
-                       style="-fx-background-color: #FFFFC5;" styleClass="info-header"
-                       text="La validazione usa la configurazione corrente del sistema" textAlignment="CENTER">
-                    <VBox.margin>
-                        <Insets bottom="5.0"/>
-                    </VBox.margin>
-                </Label>
-            </VBox>
-            <Separator prefWidth="200.0"/>
-            <VBox maxWidth="1.7976931348623157E308">
-                <Label contentDisplay="CENTER" styleClass="info-text"
-                       text="• La &quot;Strategia di Recupero&quot; e la &quot;Strategia di Inferenza&quot; saranno le stesse specificate nella sezione Esperimento"/>
-                <Label contentDisplay="CENTER" styleClass="info-text"
-                       text="• La &quot;Feature Soluzione&quot; è la medesima selezionata nella sezione &quot;Ruoli delle features&quot;."/>
-            </VBox>
-            <Separator prefWidth="200.0"/>
-            <VBox alignment="TOP_CENTER" styleClass="actual_selections_section">
-                <padding>
-                    <Insets left="20.0" right="20.0"/>
-                </padding>
-                <Label fx:id="label_selected_feature" contentDisplay="CENTER" maxWidth="1.7976931348623157E308"
-                       text="• &quot;Feature Soluzione&quot; attuale = nome_feature"/>
-                <Label fx:id="label_selected_retrieval" contentDisplay="CENTER" maxWidth="1.7976931348623157E308"
-                       text="• &quot;Strategia di Recupero&quot; attuale = nome_retrival"/>
-                <Label fx:id="label_selected_inference" contentDisplay="CENTER" maxWidth="1.7976931348623157E308"
-                       text="• &quot;Strategia di Inferenza&quot; attuale = nome_inference"/>
-            </VBox>
-            <Separator prefWidth="200.0"/>
-
-
-            <VBox fx:id="retrival_section" maxWidth="1.7976931348623157E308" minHeight="200.0" prefWidth="100.0"
-                  spacing="10.0">
-                <Label styleClass="sub_title" text="Strategia di recupero"/>
+            <VBox fx:id="target_feature_container" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
+                <Label styleClass="sub_title" text="Feature Target" />
                 <Separator prefWidth="200.0">
                     <VBox.margin>
-                        <Insets top="-10.0"/>
+                        <Insets top="-10.0" />
                     </VBox.margin>
                 </Separator>
                 <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
                     <VBox.margin>
-                        <Insets top="10.0"/>
+                        <Insets top="10.0" />
                     </VBox.margin>
-                    <VBox alignment="CENTER" spacing="10.0">
-                        <ChoiceBox fx:id="validation_strategy_choice_box" prefHeight="30.0" prefWidth="200.0"/>
-                        <Label fx:id="warn_label_validation_strategy" text="Label">
-                            <VBox.margin>
-                                <Insets/>
-                            </VBox.margin>
-                        </Label>
-                        <Button fx:id="validation_conf_btn" mnemonicParsing="false" onMouseClicked="#onSaveValidation"
-                                styleClass="strategy_save_btn" text="Salva"/>
+                    <VBox alignment="CENTER" minWidth="222.0" spacing="10.0">
+                        <ChoiceBox fx:id="target_feature_box" prefHeight="30.0" prefWidth="200.0" />
+                        <Label fx:id="warn_label_selected_feature" text="Nessun target selezionato" />
+                        <Button fx:id="target_feature_conf_btn" mnemonicParsing="false" onMouseClicked="#onSaveTarget" styleClass="strategy_save_btn" text="Salva" />
                     </VBox>
-                    <VBox fx:id="validation_param_container" maxWidth="1.7976931348623157E308" prefWidth="100.0"
-                          spacing="20.0" HBox.hgrow="ALWAYS"/>
+                    <VBox alignment="CENTER" maxWidth="1.7976931348623157E308" spacing="10.0" />
                 </HBox>
             </VBox>
-            <Separator prefWidth="200.0"/>
+         <Separator prefWidth="200.0" styleClass="horizontal_blue" />
+            <VBox fx:id="retrival_container" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
+                <Label styleClass="sub_title" text="Strategia di recupero" />
+                <Separator prefWidth="200.0">
+                    <VBox.margin>
+                        <Insets top="-10.0" />
+                    </VBox.margin>
+                </Separator>
+                <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
+                    <VBox.margin>
+                        <Insets top="10.0" />
+                    </VBox.margin>
+                    <VBox alignment="CENTER" minWidth="222.0" spacing="10.0">
+                        <ChoiceBox fx:id="retrival_choice_box" prefHeight="30.0" prefWidth="200.0" />
+                        <Label fx:id="warn_label_retrival" text="Nessuna strategia di recupero selezionata">
+                            <VBox.margin>
+                                <Insets />
+                            </VBox.margin>
+                        </Label>
+                        <Button fx:id="retrival_conf_btn" mnemonicParsing="false" onMouseClicked="#onSaveRetrival" styleClass="strategy_save_btn" text="Salva" />
+                    </VBox>
+                    <VBox fx:id="retrival_param_container" maxWidth="1.7976931348623157E308" spacing="20.0" HBox.hgrow="ALWAYS" />
+                </HBox>
+            </VBox>
+            <Separator prefWidth="200.0" styleClass="horizontal_blue" />
+            <VBox fx:id="inference_container" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
+                <Label styleClass="sub_title" text="Strategia di inferenza" />
+                <Separator prefWidth="200.0">
+                    <VBox.margin>
+                        <Insets top="-10.0" />
+                    </VBox.margin>
+                </Separator>
+                <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="40.0">
+                    <VBox.margin>
+                        <Insets bottom="-20.0"/>
+                    </VBox.margin>
+                    <RadioButton fx:id="radio_classificazione" mnemonicParsing="false"
+                                 onMouseClicked="#onClassificazioneSelected" text="Classificazione">
+                        <font>
+                            <Font size="14.0"/>
+                        </font>
+                    </RadioButton>
+                    <RadioButton fx:id="radio_regressione" mnemonicParsing="false"
+                                 onMouseClicked="#onRegressioneSelected" text="Regressione">
+                        <font>
+                            <Font size="14.0"/>
+                        </font>
+                    </RadioButton>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
+                    <VBox.margin>
+                        <Insets top="10.0" />
+                    </VBox.margin>
+                    <VBox alignment="CENTER" minWidth="222.0" spacing="10.0">
+                        <ChoiceBox fx:id="inference_choice_box" prefHeight="30.0" prefWidth="200.0" />
+                        <Label fx:id="warn_label_inference" text="Nessuna strategia di inferenza selezionata">
+                            <VBox.margin>
+                                <Insets />
+                            </VBox.margin>
+                        </Label>
+                        <Button fx:id="inference_conf_btn" mnemonicParsing="false" onMouseClicked="#onSaveInference" styleClass="strategy_save_btn" text="Salva" />
+                    </VBox>
+                    <VBox fx:id="inference_param_container" maxWidth="1.7976931348623157E308" spacing="20.0" HBox.hgrow="ALWAYS" />
+                </HBox>
+            </VBox>
+         <Separator prefWidth="200.0" styleClass="horizontal_blue" />
+               <VBox fx:id="validation_strategy_section" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
+                <Label styleClass="sub_title" text="Strategia di validazione" />
+                <Separator prefWidth="200.0">
+                    <VBox.margin>
+                        <Insets top="-10.0" />
+                    </VBox.margin>
+                </Separator>
+                <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
+                    <VBox.margin>
+                        <Insets top="10.0" />
+                    </VBox.margin>
+                    <VBox alignment="CENTER" minWidth="222.0" spacing="10.0">
+                        <ChoiceBox fx:id="validation_strategy_choice_box" prefHeight="30.0" prefWidth="200.0" />
+                        <Label fx:id="warn_label_validation_strategy" text="Label">
+                            <VBox.margin>
+                                <Insets />
+                            </VBox.margin>
+                        </Label>
+                        <Button fx:id="validation_conf_btn" mnemonicParsing="false" onMouseClicked="#onSaveValidation" styleClass="strategy_save_btn" text="Salva" />
+                    </VBox>
+                    <VBox fx:id="validation_param_container" maxWidth="1.7976931348623157E308" spacing="20.0" HBox.hgrow="ALWAYS" />
+                </HBox>
+            </VBox>
+           <Separator prefWidth="200.0" styleClass="horizontal_black">
+               <VBox.margin>
+                   <Insets top="30.0" />
+               </VBox.margin>
+           </Separator>
 
 
         </VBox>
-        <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="warning_label"
-               text="Warning Label">
+        <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="warning_label" text="Warning Label">
             <VBox.margin>
-                <Insets bottom="10.0"/>
+                <Insets bottom="10.0" />
             </VBox.margin>
         </Label>
         <VBox fx:id="button_container" alignment="CENTER" maxHeight="1.7976931348623157E308" VBox.vgrow="NEVER">
-            <Button mnemonicParsing="false" onAction="#onValidationClicked" styleClass="green_btn"
-                    text="Esegui Validazione"/>
+            <Button mnemonicParsing="false" onAction="#onValidationClicked" styleClass="green_btn" text="Esegui Validazione" />
         </VBox>
-        <Separator prefWidth="200.0" styleClass="horizontal_black">
-            <VBox.margin>
-                <Insets top="30.0"/>
-            </VBox.margin>
-        </Separator>
-        <VBox fx:id="result_container" alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" spacing="10"
-              styleClass="res_container"/>
+        <VBox fx:id="result_container" alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" spacing="10" styleClass="res_container" />
         <VBox.margin>
-            <Insets bottom="20.0" left="20.0" right="20.0"/>
+            <Insets bottom="20.0" left="20.0" right="20.0" />
         </VBox.margin>
     </VBox>
     <stylesheets>
-        <URL value="@../../styles/common.css"/>
-        <URL value="@../../styles/strategy_parameter_selection.css"/>
-        <URL value="@../../styles/validation/validation.css"/>
+        <URL value="@../../styles/common.css" />
+        <URL value="@../../styles/strategy_parameter_selection.css" />
+        <URL value="@../../styles/validation/validation.css" />
     </stylesheets>
 </ScrollPane>

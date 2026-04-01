@@ -1,6 +1,8 @@
 package cbr_multi.gui.experiment;
 
 import cbr_multi.gui.ControllerGUI;
+import cbr_multi.gui.managers.ConfigManager;
+import cbr_multi.gui.managers.ExperimentManager;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
@@ -58,6 +60,7 @@ public class ExperimentController extends ControllerGUI {
         horizontalScrollingEnabler(new_case_scroll);
         retrivalStrategySectionInit();
         inferenceSectionInit();
+        warn_label.setText("");
         refresh();
     }
 
@@ -65,7 +68,7 @@ public class ExperimentController extends ControllerGUI {
     @Override
     public void refresh() {
         disableOrEnableView();
-        warningTextRefresh();
+        warn_label.setVisible(true);
     }
 
 
@@ -172,9 +175,6 @@ public class ExperimentController extends ControllerGUI {
         GESTIONE RETRIVAL STRATEGY
     /---------------------------------*/
 
-    /**
-     * init del choichebox con i valori all'interno + listener per aggiornare la retrival strategy
-     */
     private void retrivalStrategySectionInit() {
         retrival_strategy_choice_box.getItems().clear();
         retrival_strategy_choice_box.getItems().addAll(RetrivalStrategy.getAllSupportedTypes());
@@ -203,9 +203,6 @@ public class ExperimentController extends ControllerGUI {
         retrival_strategy_choice_box.getSelectionModel().select(0);
     }
 
-    /**
-     * Salva i parametri impostati dall'utente se validi, warning text altrimenti
-     */
     public void onSaveRetrival() {
         onSaveStrategy(getMainManager().getExperimentManager().getRetrivalStrategy(),
                 getMainManager().getExperimentManager().getRetrivalParameterFields(),
@@ -214,9 +211,31 @@ public class ExperimentController extends ControllerGUI {
                 retrival_conf_btn);
     }
 
+
+
+
     /*---------------------------------/
             GESTIONE INFERENZA
     /---------------------------------*/
+
+    @FXML
+    public void onClassificazioneSelected() {
+        radio_classificazione.setSelected(true);
+        radio_regressione.setSelected(false);
+        inference_choice_box.getItems().clear();
+        inference_choice_box.getItems().addAll(Classification.getAllSupportedTypes());
+        inference_choice_box.getSelectionModel().select(0);
+    }
+
+    @FXML
+    public void onRegressioneSelected() {
+        radio_classificazione.setSelected(false);
+        radio_regressione.setSelected(true);
+        inference_choice_box.getItems().clear();
+        inference_choice_box.getItems().addAll(Regression.getAllSupportedTypes());
+        inference_choice_box.getSelectionModel().select(0);
+    }
+
     private void inferenceSectionInit() {
 
 
@@ -249,24 +268,6 @@ public class ExperimentController extends ControllerGUI {
         onClassificazioneSelected();
     }
 
-    @FXML
-    public void onClassificazioneSelected() {
-        radio_classificazione.setSelected(true);
-        radio_regressione.setSelected(false);
-        inference_choice_box.getItems().clear();
-        inference_choice_box.getItems().addAll(Classification.getAllSupportedTypes());
-        inference_choice_box.getSelectionModel().select(0);
-    }
-
-    @FXML
-    public void onRegressioneSelected() {
-        radio_classificazione.setSelected(false);
-        radio_regressione.setSelected(true);
-        inference_choice_box.getItems().clear();
-        inference_choice_box.getItems().addAll(Regression.getAllSupportedTypes());
-        inference_choice_box.getSelectionModel().select(0);
-    }
-
     public void onSaveInference() {
         onSaveStrategy(getMainManager().getExperimentManager().getInferenceStrategy(),
                 getMainManager().getExperimentManager().getInferenceParameterFields(),
@@ -285,10 +286,15 @@ public class ExperimentController extends ControllerGUI {
     /---------------------------------*/
 
     public void onExperimentClick() {
+        ExperimentManager experimentManager = getMainManager().getExperimentManager();
+        ConfigManager configManager = getMainManager().getConfigManager();
+
         warn_label.setVisible(true);
-        //creo un nuovo caso
+        setBadLabel(warn_label);
+
         HashMap<String, String> caso = getNewCaseFromTable();
         if (caso == null) {
+            warn_label.setText("Il caso è nullo!");
             return;
         }
         //ordino il caso
@@ -296,15 +302,14 @@ public class ExperimentController extends ControllerGUI {
 
 
         //se il result è null la validazione è andata abuon fine, altrimenti mostro il msg di errore
-        String result = getMainManager().getExperimentManager().checkExperiment(orderedValues, getMainManager().getConfigManager().getPackData());
-        if (result == null && getMainManager().getExperimentManager().isSolutionSelected()) {
-            //todo: mostare messaggio/alert per dire che l'esperimento è andato bene
+        if (getMainManager().getExperimentManager().checkExperiment(orderedValues, configManager.getPackData(), warn_label)) {
+            setBadLabel(warn_label);
             warn_label.setText("Esperimento in corso...");
-            getMainManager().getExperimentManager().runExperiment(orderedValues, getMainManager().getConfigManager().getPackData());
+            String result = getMainManager().getExperimentManager().runExperiment(orderedValues, getMainManager().getConfigManager().getPackData());
             warn_label.setText("Esperimento Completato!");
             setGoodLabel(warn_label);
         } else {
-            warn_label.setText(result);
+            //do nothing viene già stampato l'errore corrispondente
         }
     }
 
@@ -312,23 +317,17 @@ public class ExperimentController extends ControllerGUI {
     /*---------------------------------/
                   GRAFICA
     /---------------------------------*/
-    private void warningTextRefresh() {
-        if (!getMainManager().getExperimentManager().isSolutionSelected()) {
-            experiment_btn.setDisable(true);
-            warn_label.setText("Non e' stata selezionata alcuna feature soluzione");
-            warn_label.setVisible(true);
-        }
-    }
 
     private void disableOrEnableView() {
         if (getMainManager().getConfigManager().getPackData() == null) {
             warn_label.setText("Non e' stato generato alcun datapack");
+            warn_label.setVisible(true);
+            setBadLabel(warn_label);
             new_case_section.setDisable(true);
             retrival_section.setDisable(true);
             inference_section.setDisable(true);
             experiment_btn.setDisable(true);
         } else {
-            warn_label.setVisible(false);
             new_case_section.setDisable(false);
             retrival_section.setDisable(false);
             inference_section.setDisable(false);

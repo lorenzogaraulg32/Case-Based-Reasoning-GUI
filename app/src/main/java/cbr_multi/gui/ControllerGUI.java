@@ -182,32 +182,33 @@ public abstract class ControllerGUI {
     /*---------------------------------/
               GESTIONE GRAFICA
     /---------------------------------*/
+    //todo: potenzialmente isolare
 
-    protected void setGoodLabel(Label label) {
+    public static void setGoodLabel(Label label) {
         label.getStyleClass().removeAll("good", "bad");
         label.getStyleClass().add("good");
     }
 
-    protected void setBadLabel(Label label) {
+    public static void setBadLabel(Label label) {
         label.getStyleClass().removeAll("good", "bad");
         label.getStyleClass().add("bad");
     }
 
-    protected void addVerticalBlackSeparator(HBox table) {
+    public static void addVerticalBlackSeparator(HBox table) {
         Separator separator = new Separator(Orientation.VERTICAL);
         separator.getStyleClass().add("vertical_black");
         separator.setMaxHeight(Double.MAX_VALUE);
         table.getChildren().add(separator);
     }
 
-    protected void addHorizontalBlackSeparator(VBox table) {
+    public static void addHorizontalBlackSeparator(VBox table) {
         Separator separator = new Separator(Orientation.HORIZONTAL);
         separator.getStyleClass().add("horizontal_black");
         table.getChildren().add(separator);
     }
 
     //blocca lo scrolling verticale e abilita quello orizzontale
-    protected void horizontalScrollingEnabler(ScrollPane scroll) {
+    public static void horizontalScrollingEnabler(ScrollPane scroll) {
         scroll.addEventFilter(ScrollEvent.SCROLL, event -> {
             double delta = event.getDeltaY();
             if (delta == 0) return;

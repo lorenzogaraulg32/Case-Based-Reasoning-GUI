@@ -22,6 +22,16 @@ import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
 import cbrlib.plugincomponentssystem.annotation.SupportedOperation;
 import cbrlib.utils.Pair;
 
+/**
+ * Contenitore principale del dataset e della configurazione del motore CBR.
+ * <p>
+ * Gestisce:
+ * - metadata delle feature
+ * - uso delle feature nel calcolo della distanza e nel risultato
+ * - dataset dei casi
+ * - retrieval, inference e validation
+ * </p>
+ */
 public class PackData {
 
     /**
@@ -47,7 +57,10 @@ public class PackData {
     private final ArrayList<Case> dataset;
 
     /**
-     * @param metaData meta dati per le varie feature
+     * Crea una nuova struttura PackData.
+     *
+     * @param nomiFeature elenco ordinato dei nomi delle feature
+     * @param metaData mappa dei metadata associati a ciascuna feature
      */
     public PackData(ArrayList<String> nomiFeature, Hashtable<String, Metadata> metaData) {
         this.metaData = metaData;
@@ -75,10 +88,26 @@ public class PackData {
      *  INPUT DATA PACKAGEDATA
      *
      ***************************************************/
+    /**
+     * Aggiunge direttamente un caso al dataset interno.
+     *
+     * @param record caso da aggiungere
+     */
     public void addCase(Case record) {
         this.dataset.add(record);
     }
 
+    /**
+     * Imposta il livello di utilizzo di una feature.
+     * Valori ammessi:
+     * - 0 = feature spenta
+     * - 1 = feature usata nel calcolo della distanza
+     * - 2 = feature usata come risultato
+     *
+     * @param nomeFeature nome della feature da configurare
+     * @param value valore di utilizzo da assegnare
+     * @throws IllegalArgumentException se la feature non ha metadata o il valore non è valido
+     */
     public void setUsageFeature(String nomeFeature, int value)
     {
         //check metadata Feature mancante
@@ -106,42 +135,74 @@ public class PackData {
      *  UTILITY OUT DATA PACKAGEDATA
      *
      ***************************************************/
+    /**
+     * Restituisce l'elenco dei nomi delle feature.
+     *
+     * @return copia della lista dei nomi delle feature
+     */
     public ArrayList<String> getNomiFeature()
     {
         return new ArrayList<>(this.nomiFeature);
     }
 
+
     /**
+     * Restituisce una copia della mappa featureUsage.
      *
-     * @return Hashtable <ul>
-     *                      <li>String nome Feature</li>
-     *                      <li>Integer valore FeaturesUsage</li>
-     *                  </ul>
+     * @return mappa con il livello di utilizzo di ogni feature
+     * <ul>
+     *      <li>String nome Feature</li>
+     *      <li>Integer valore FeaturesUsage</li>
+     * </ul>
      */
     public Hashtable<String, Integer> getAllFeaturesUsage()
     {
         return new Hashtable<>(this.featureUsage);
     }
 
+    /**
+     * Riporta tutte le feature al livello di utilizzo 1.
+     * <p>
+     * Questo significa che tutte le feature con metadata tornano attive
+     * per il calcolo della distanza.
+     * </p>
+     */
     public void resetAllFeaturesUsage()
     {
         this.featureUsage.replaceAll((key, value) -> 1);
     }
 
+    /**
+     * Restituisce i metadata associati a una feature.
+     *
+     * @param nome nome della feature
+     * @return metadata della feature, oppure null se assente
+     */
     public Metadata getMetadataByNome(String nome)
     {
         return this.metaData.get(nome);
     }
 
 
-    //print item
+    /**
+     * Stampa un elemento del dataset.
+     *
+     * @param index indice del caso nel dataset
+     * @param out stream di output su cui stampare
+     * @deprecated usare metodi più strutturati di serializzazione o logging
+     */
     @Deprecated
     public void printElementDataSet(int index, PrintStream out)
     {
         Case elm = this.dataset.get(index);
         elm.printAllFeature(out);
     }
-
+    /**
+     * Stampa tutto il database su output testuale.
+     *
+     * @param out stream di output su cui stampare
+     * @deprecated metodo mantenuto per compatibilità
+     */
     @Deprecated
     public void printAllDB(PrintStream out)
     {
@@ -167,10 +228,11 @@ public class PackData {
 
 
     /**
-     * <p>From array of string convert to CBRRecordDB</p>
-     * @param FeatureValue linea del file CSV
-     * @return CBRRecordDB
-     * @apiNote is better use newFeature
+     * Converte una riga di valori in un oggetto Case.
+     *
+     * @param FeatureValue valori della riga CSV, nello stesso ordine di nomiFeature
+     * @return caso costruito con tutte le feature
+     * @throws IndexOutOfBoundsException se il numero di valori non coincide con nomiFeature
      */
     public Case newCase(String[] FeatureValue)
     {
@@ -194,10 +256,14 @@ public class PackData {
     }
 
     /**
-     *
+     * Crea una feature a partire dal suo nome e dal valore testuale.
+     * <p>
+     * Se esiste un metadata associato, usa la conversione specifica del metadata.
+     * In caso contrario crea una FeatureString e registra un warning.
+     * </p>
      * @param nomeFeature nome della feature
-     * @param value valore della feature
-     * @return CBRfeature, wrappato da un tipo accettato
+     * @param value valore testuale della feature
+     * @return istanza di Feature correttamente wrappata
      */
     public Feature newFeature(String nomeFeature, String value)
     {
@@ -237,16 +303,24 @@ public class PackData {
      *
      ***************************************************/
 
+    /**
+     * Esegue la retrieval sul dataset usando la strategia passata.
+     *
+     * @param input caso di input
+     * @param strategy strategia di retrieval
+     * @return lista di coppie distanza/caso ordinata dalla strategia
+     */
     public ArrayList<Pair<Double, Case>> getRetrivalResult(Case input, RetrivalStrategy strategy)
     {
-        return strategy.CalculateRetrivalResult(input, this.dataset, this.metaData, this.featureUsage);
+        return strategy.calculateRetrivalResult(input, this.dataset, this.metaData, this.featureUsage);
     }
 
     /**
-     * Conversione da Case a CaseResult
-     * @param converting casi da convertire
-     * @return ArrayList<CaseResult>
-     * @implNote non modifica l'ordine, non controlla l'ordine
+     * Converte il risultato della retrieval da Case a CaseResult.
+     *
+     * @param converting risultati della retrieval sotto forma di coppie distanza/caso
+     * @return lista di CaseResult
+     * @implNote non modifica l'ordine dei risultati
      */
     public ArrayList<CaseResult> fromCaseToCaseResult(ArrayList<Pair<Double, Case>> converting)
     {
@@ -271,19 +345,100 @@ public class PackData {
      ***************************************************/
 
 
-    /* ************** Regression Zone ****************/
+    /* ************** Inference Zone ****************/
 
     /**
+     * Esegue più algoritmi di classificazione sulla stessa lista di CaseResult.
      *
-     * @param CaseResult array of RetrivalSet
-     * @param nomeFeature is a String this name is the name of the feature to analyze (must be Double type)
-     * @param regCalc which method this function needs to use to calcolate the resutl
-     * @return the result from regression
+     * @param caseResults casi da analizzare
+     * @param nomeFeature nome della feature da inferire
+     * @param algo_clf lista di algoritmi di classificazione
+     * @return lista dei risultati di inferenza
      */
-    public InferenceResult<Double> RegressionValue(ArrayList<CaseResult> CaseResult, String nomeFeature, Regression regCalc, boolean enableCorrelation)
+    public ArrayList<InferenceResult<String>> applyClasOps(ArrayList<CaseResult> caseResults, String nomeFeature , ArrayList<Classification> algo_clf)
+    {
+        ArrayList<InferenceResult<String>> inferences = new ArrayList<>();
+        for (Classification elm : algo_clf)
+        {
+            InferenceResult<String> result = this.applyClasOp(false, caseResults, nomeFeature, elm);
+            inferences.add(result);
+        }
+        return inferences;
+    }
+
+    /**
+     * La applyClasOp (o applyClassificationOperator)
+     * Esegue un algoritmo di classificazione su una feature categorica.
+     *
+     * @param caseResults casi da analizzare
+     * @param TargetFeature nome della feature da inferire
+     * @param algo_clf algoritmo di classificazione da usare
+     * @return risultato dell'inferenza
+     * @throws IllegalArgumentException se la feature non ha metadata, non supporta la classificazione
+     *                                  oppure non è una feature risultato quando richiesto
+     */
+    public InferenceResult<String> applyClasOp(boolean onlyResultFeature , ArrayList<CaseResult> caseResults, String TargetFeature , Classification algo_clf)
     {
         //check compatibility with SupportedInference annotation
-        Metadata config = this.metaData.get(nomeFeature);
+        Metadata config = this.metaData.get(TargetFeature);
+        if (config == null)
+        {
+            Logger.writeLogsErr("PackData", "this Feature has no metadata");
+            throw new IllegalArgumentException("this Feature has no metadata");
+        }
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.InferenceClassification)) )
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not supported for Classification");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Feature is not supported for Classification");
+        }
+
+        //check if feature is a result feature
+        if ( this.featureUsage.get(TargetFeature) == null || ( onlyResultFeature && this.featureUsage.get(TargetFeature) != 2 ) )
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
+            throw new IllegalArgumentException("this Feature is not a Result Feature");
+        }
+
+        return algo_clf.getResult(caseResults,this.metaData, TargetFeature);
+
+    }
+
+
+    /**
+     * Esegue più algoritmi di regressione sulla stessa lista di CaseResult.
+     *
+     * @param caseResults casi da analizzare
+     * @param nomeFeature nome della feature da inferire
+     * @param algo_clf lista di algoritmi di regressione
+     * @return lista dei risultati di inferenza
+     */
+    public ArrayList<InferenceResult<Double>> applyRegOps(ArrayList<CaseResult> caseResults, String nomeFeature , ArrayList<Regression> algo_clf)
+    {
+        ArrayList<InferenceResult<Double>> inferences = new ArrayList<>();
+        for (Regression elm : algo_clf)
+        {
+            InferenceResult<Double> result = this.applyRegOp(true, caseResults, nomeFeature, elm);
+            inferences.add(result);
+        }
+        return inferences;
+    }
+
+    /**
+     * La applyRegOp (o applyRegressionOperator) Esegue un algoritmo di regressione su una feature numerica.
+     *
+     * @param CaseResult casi da analizzare
+     * @param TargetFeature nome della feature da inferire
+     * @param regCalc algoritmo di regressione da usare
+     * @return risultato dell'inferenza
+     * @throws IllegalArgumentException se la feature non ha metadata, non supporta la regressione
+     *                                  oppure non è una feature risultato quando richiesto
+     */
+    public InferenceResult<Double> applyRegOp(boolean onlyResultFeature, ArrayList<CaseResult> CaseResult, String TargetFeature, Regression regCalc)
+    {
+        //check compatibility with SupportedInference annotation
+        Metadata config = this.metaData.get(TargetFeature);
         if (config == null)
         {
             Logger.writeLogsErr("PackData", "this Feature has no metadata");
@@ -298,25 +453,108 @@ public class PackData {
         }
 
         //check if feature is a result feature
-        if (this.featureUsage.get(nomeFeature) == null || this.featureUsage.get(nomeFeature) != 2)
+        if ( this.featureUsage.get(TargetFeature) == null || ( onlyResultFeature && this.featureUsage.get(TargetFeature) != 2 ) )
         {
-            Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
+            Logger.writeLogsErr("PackData", "this Feature must be not null, or is not a Result Feature");
             throw new IllegalArgumentException("this Feature is not a Result Feature");
         }
 
-        regCalc.load(CaseResult, nomeFeature);
-        if (enableCorrelation)
-        {
-            return regCalc.getResultWithInfo();
-        }
-        else
-        {
-            return regCalc.getResult();
-        }
+        return regCalc.getResult(CaseResult, this.metaData, TargetFeature);
+
     }
 
 
-    public ValidationRegressionFoldsResults ValidationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
+    /* ***************************
+    *
+    * Validation Zone
+    *
+    ***************************** */
+
+    /**
+     * Esegue una validazione a fold per classificazione.
+     *
+     * @param nomeFeature nome della feature obiettivo
+     * @param RtvlStrtg strategia di retrieval
+     * @param strategy strategia di validazione
+     * @param algo_clf algoritmo di classificazione
+     * @return risultati aggregati della validazione
+     * @throws IllegalArgumentException se la feature non è valida o non supporta la classificazione
+     */
+    public ValidationClassificationFoldsResults validationForClassification(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
+    {
+        //check compatibility with SupportedInference annotation
+        Metadata config = this.metaData.get(nomeFeature);
+        if (config == null)
+        {
+            Logger.writeLogsErr("PackData", "this Feature has no metadata");
+            throw new IllegalArgumentException("this Feature has no metadata");
+        }
+        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.ValidationClassification)) )
+        {
+            Logger.writeLogsErr("PackData", "this Feature is not supported for ValidationForClassification");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Feature is not supported for ValidationForClassification");
+        }
+
+        //istanzio il risultato e inizializzo la variabile MatrixTemp
+        ValidationClassificationFoldsResults results = new ValidationClassificationFoldsResults();
+        MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(0,this.metaData.get(nomeFeature));
+
+        int totalIterations = strategy.getTotalIterations(this.dataset.size());
+        //per ogni caso nel dataset
+        for (int i = 0; i < totalIterations; i++)
+        {
+            //estrarre un caso dal dataset
+            //togliere il caso temporaneamente
+            HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
+            RtvlStrtg.setIgnoredCase(new ArrayList<>(TestCaseSet.keySet()));
+
+            for (Case TestCase : TestCaseSet.values())
+            {
+                //fare la k-nn con limite 10, usando il caso estratto
+                ArrayList<Pair<Double, Case>> knnResult = this.getRetrivalResult(TestCase,RtvlStrtg);
+
+                //setFeature usage
+                //this.setUsageFeature(nomeFeature, 2);
+
+                //trasformare i casi-Vicini in caseResult
+                ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
+
+                //eseguire la classificazione con l'algoritmo specificato
+                String ClassificationResult = this.applyClasOp(true,ConvertedCase, nomeFeature, algo_clf).getResult();
+
+                MatrixTemp.addValue(TestCase.getFeature(nomeFeature).getValoreToString(),ClassificationResult);
+
+            }
+
+
+            if (strategy.isFoldEnd())
+            {
+                MatrixTemp.endInsertValue();
+                results.addMulticlassConfusionMatrix(MatrixTemp);
+
+                MatrixTemp = new MulticlassConfusionMatrix(i,this.metaData.get(nomeFeature));
+            }
+        }
+
+        //ottenere una classe risultato
+        assert(MatrixTemp != null) : "ERROR MatrixTemp Must be Not Null";
+        return results;
+    }
+
+
+    /**
+     * Esegue una validazione a fold per regressione.
+     *
+     * @param nomeFeature nome della feature obiettivo
+     * @param RtvlStrtg strategia di retrieval
+     * @param strategy strategia di validazione
+     * @param algo_clf algoritmo di regressione
+     * @return risultati aggregati della validazione
+     * @throws IllegalArgumentException se la feature non è valida o non supporta la regressione
+     */
+    public ValidationRegressionFoldsResults validationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(nomeFeature);
@@ -361,7 +599,7 @@ public class PackData {
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la Regressione con l'algoritmo specificato
-                Double InferenceResult = this.RegressionValue(ConvertedCase, nomeFeature, algo_clf, false).getResult();
+                Double InferenceResult = this.applyRegOp(true,ConvertedCase, nomeFeature, algo_clf).getResult();
 
                 // confrontare il risultato con il suo actuale
                 Double RealValue = (Double) TestCase.getFeature(nomeFeature).getValore();
@@ -391,124 +629,18 @@ public class PackData {
 
 
 
-    /* ************** Classification Zone ****************/
-
-
-
-    /**
-     * La classificazione può essere usata solo per valori categorici
-     * @param caseResults insieme di casi da valutare
-     * @param nomeFeature quale feature è da valutare
-     * @return il valore toString che compare più volte
-     */
-    public InferenceResult<String> ClassificationValue(ArrayList<CaseResult> caseResults, String nomeFeature , Classification algo_clf, boolean enableCorrelation )
-    {
-        //check compatibility with SupportedInference annotation
-        Metadata config = this.metaData.get(nomeFeature);
-        if (config == null)
-        {
-            Logger.writeLogsErr("PackData", "this Feature has no metadata");
-            throw new IllegalArgumentException("this Feature has no metadata");
-        }
-        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.InferenceClassification)) )
-        {
-            Logger.writeLogsErr("PackData", "this Feature is not supported for Classification");
-
-            //comment this line for bypass
-            throw new IllegalArgumentException("this Feature is not supported for Classification");
-        }
-
-        //check if feature is a result feature
-        if (this.featureUsage.get(nomeFeature) != 2)
-        {
-            Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
-            throw new IllegalArgumentException("this Feature is not a Result Feature");
-        }
-
-        algo_clf.load(caseResults,nomeFeature);
-        if (enableCorrelation)
-        {
-            return algo_clf.getResultWithInfo();
-        }
-        else
-        {
-            return algo_clf.getResult();
-        }
-    }
-
-    public ValidationClassificationFoldsResults ValidationForClassification(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Classification algo_clf)
-    {
-        //check compatibility with SupportedInference annotation
-        Metadata config = this.metaData.get(nomeFeature);
-        if (config == null)
-        {
-            Logger.writeLogsErr("PackData", "this Feature has no metadata");
-            throw new IllegalArgumentException("this Feature has no metadata");
-        }
-        else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.ValidationClassification)) )
-        {
-            Logger.writeLogsErr("PackData", "this Feature is not supported for ValidationForClassification");
-
-            //comment this line for bypass
-            throw new IllegalArgumentException("this Feature is not supported for ValidationForClassification");
-        }
-
-        //istanzio il risultato e inizializzo la variabile MatrixTemp
-        ValidationClassificationFoldsResults results = new ValidationClassificationFoldsResults();
-        MulticlassConfusionMatrix MatrixTemp = new MulticlassConfusionMatrix(0,this.metaData.get(nomeFeature));
-
-        int totalIterations = strategy.getTotalIterations(this.dataset.size());
-        //per ogni caso nel dataset
-        for (int i = 0; i < totalIterations; i++)
-        {
-            //estrarre un caso dal dataset
-            //togliere il caso temporaneamente
-            HashMap<Integer,Case> TestCaseSet = strategy.getTestSet(this.dataset, i);
-            RtvlStrtg.setIgnoredCase(new ArrayList<>(TestCaseSet.keySet()));
-
-            for (Case TestCase : TestCaseSet.values())
-            {
-                //fare la k-nn con limite 10, usando il caso estratto
-                ArrayList<Pair<Double, Case>> knnResult = this.getRetrivalResult(TestCase,RtvlStrtg);
-
-                //setFeature usage
-                //this.setUsageFeature(nomeFeature, 2);
-
-                //trasformare i casi-Vicini in caseResult
-                ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
-
-                //eseguire la classificazione con l'algoritmo specificato
-                String ClassificationResult = this.ClassificationValue(ConvertedCase, nomeFeature, algo_clf, false).getResult();
-
-                MatrixTemp.addValue(TestCase.getFeature(nomeFeature).getValoreToString(),ClassificationResult);
-
-            }
-
-
-            if (strategy.isFoldEnd())
-            {
-                MatrixTemp.endInsertValue();
-                results.addMulticlassConfusionMatrix(MatrixTemp);
-
-                MatrixTemp = new MulticlassConfusionMatrix(i,this.metaData.get(nomeFeature));
-            }
-        }
-
-        //ottenere una classe risultato
-        assert(MatrixTemp != null) : "ERROR MatrixTemp Must be Not Null";
-        return results;
-    }
-
 
     /* ************** Custom Composit Result Zone ****************/
 
     /**
-     * @param caseResults array del retrivalSet convertito
+     * Estrae per ogni CaseResult l'elenco ordinato delle feature risultato.
+     *
+     * @param caseResults lista dei casi da analizzare
      * @param FeatureNameOrder ogni posizione del vettore corrisponde il nome di una feature
      * @return per ogni CaseResult le feature ordinate
      * @implNote non modifica l'ordine, non controlla l'ordine di ArrayList CaseResult caseResults
      */
-    public ArrayList<ArrayList<Feature>> RisultatoComposto(ArrayList<CaseResult> caseResults, ArrayList<String> FeatureNameOrder )
+    public ArrayList<ArrayList<Feature>> risultatoComposto(ArrayList<CaseResult> caseResults, ArrayList<String> FeatureNameOrder )
     {
         ArrayList<ArrayList<Feature>> featureResultOrdinate = new ArrayList<>();
 

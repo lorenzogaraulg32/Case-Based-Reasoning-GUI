@@ -1,5 +1,6 @@
 package cbrlib.plugin_components.inference.classificazione;
 
+import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
@@ -24,15 +25,11 @@ public class MajorityVoting extends Classification {
 
     /* ******************** Load utility *************************** */
     private static final Set<String> ACCEPTED_PARAMETERS = Collections.unmodifiableSet(
-            //Set.of("High_correlation", "Medium_correlation", "Low_correlation")
             Set.of()
 
     );
 
     //store parameter
-    //Double High_correlation;
-    //Double Medium_correlation;
-    //Double Low_correlation;
 
     @Override
     public ArrayList<String> getParameter()
@@ -40,21 +37,10 @@ public class MajorityVoting extends Classification {
         return new ArrayList<>(ACCEPTED_PARAMETERS);
     }
 
-    @Override
-    public void setParameter(HashMap<String, String> parameters)
-    {
-
-        //High_correlation = Double.parseDouble(parameters.getOrDefault("High_correlation", "0.7"));
-        //Medium_correlation = Double.parseDouble(parameters.getOrDefault("Medium_correlation", "0.5"));
-        //Low_correlation = Double.parseDouble(parameters.getOrDefault("Low_correlation", "0.1"));
-
-        this.RequireParametersSet = true;
-    }
-
 
     /* ************************ Elaboration ************************ */
 
-    private Hashtable<String,Integer> calcolate()
+    private Hashtable<String,Integer> calcolate(ArrayList<CaseResult> analizeResult, String TargetFeature)
     {
         //controllo se i parametri e CaseResult caricati
         validateStateForInference();
@@ -63,9 +49,9 @@ public class MajorityVoting extends Classification {
         Hashtable<String,Integer> howManyTimes = new Hashtable<>();
 
         //conto quante volte un valore compare in una determinata feature
-        for (CaseResult caseResult : Analyzeset)
+        for (CaseResult caseResult : analizeResult)
         {
-            Feature featureContare = caseResult.getFeature(nameTargetFeature);
+            Feature featureContare = caseResult.getFeatureResult(TargetFeature);
 
             //tutti i valori contati devono non essere nulli
             if (featureContare.getValoreToString() != null)
@@ -85,9 +71,9 @@ public class MajorityVoting extends Classification {
 
     /* ************************* Result and Correlation *************************** */
     @Override
-    public InferenceResult<String> getResult()
+    public InferenceResult<String> getResult(ArrayList<CaseResult> analizeResult, Hashtable<String, Metadata> config, String TargetFeature)
     {
-        Hashtable<String,Integer> countedCaseValues = this.calcolate();
+        Hashtable<String,Integer> countedCaseValues = this.calcolate( analizeResult,TargetFeature);
         //cerca chi al valore massimo
         String maxVolteValue = null;
         Integer numVolteValue = null;
@@ -111,25 +97,5 @@ public class MajorityVoting extends Classification {
 
         return new InferenceResult<>(maxVolteValue, this.AnalyzedCases);
     }
-
-
-    @Override
-    public InferenceResult<String> getResultWithInfo()
-    {
-        ArrayList<Map.Entry<String, Integer>> sortedEntries = new ArrayList<>(this.calcolate().entrySet());
-        sortedEntries.sort((a, b) -> b.getValue().compareTo(a.getValue()));
-        if (sortedEntries.isEmpty())
-        {
-            return null;
-        }
-
-        //get Result
-        String result = sortedEntries.get(0).getKey();
-
-
-
-        return new InferenceResult<>(result, null, this.AnalyzedCases);
-    }
-
 
 }

@@ -10,6 +10,10 @@ app/build
 app/data/specificfile/*
 !app/data/specificfile/.gitkeep
 
+#ignore some code
+app/src/main/java/cbrlib/packagedata/strategy/analysis
+app/src/main/java/cbrlib/plugin_components/analysis
+
 #ignore data file in test particolari
 app/src/test/java/testparticolari/adataset/*
 !app/src/test/java/testparticolari/adataset/.gitkeep

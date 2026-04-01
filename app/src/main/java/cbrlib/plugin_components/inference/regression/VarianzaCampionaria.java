@@ -1,15 +1,14 @@
 package cbrlib.plugin_components.inference.regression;
 
+import cbrlib.caso.CaseResult;
+import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Set;
+import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.RegressionComponent)
 @CommonName(name = "Varianza_campionaria")
@@ -32,20 +31,17 @@ public class VarianzaCampionaria extends Regression {
         return new ArrayList<>(ACCEPTED_PARAMETERS);
     }
 
-    @Override
-    public void setParameter(HashMap<String, String> parameters) {}
-
     /* ****************** Elaboration ******************** */
-    private InferenceResult<Double> Calcolate()
+    private InferenceResult<Double> Calcolate(ArrayList<CaseResult> analizeResult, String TargetFeature)
     {
         //controllo se i parametri e CaseResult caricati
         validateStateForInference();
 
 
-        ArrayList<Double> values = this.ValueExtraction();
+        ArrayList<Double> values = this.ValueExtraction(analizeResult, TargetFeature);
         if (values.size() < 2)
         {
-            return new InferenceResult<Double>( null , null, 0 );
+            return new InferenceResult<Double>( null, 0 );
         }
 
         //calcolo media
@@ -66,20 +62,14 @@ public class VarianzaCampionaria extends Regression {
             VarCamp = VarCamp + Math.pow((elm - mean), 2);
         }
 
-        return new InferenceResult<>((((double) 1 / (AnalyzedCases - 1)) * VarCamp), null, AnalyzedCases);
+        return new InferenceResult<>((((double) 1 / (AnalyzedCases - 1)) * VarCamp), AnalyzedCases);
 
     }
 
     @Override
-    public InferenceResult<Double> getResult()
+    public InferenceResult<Double> getResult(ArrayList<CaseResult> analizeResult, Hashtable<String, Metadata> config, String TargetFeature)
     {
-        return this.Calcolate();
+        return this.Calcolate(analizeResult,  TargetFeature);
     }
-
-    @Override
-    public InferenceResult<Double> getResultWithInfo() {
-        return this.Calcolate();
-    }
-
 
 }

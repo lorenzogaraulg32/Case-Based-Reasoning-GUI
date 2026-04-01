@@ -1,16 +1,14 @@
 package cbrlib.plugin_components.inference.regression;
 
 import cbrlib.caso.CaseResult;
+import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Set;
+import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.RegressionComponent)
 @CommonName(name = "Deviazione_Standard")
@@ -32,17 +30,14 @@ public class DeviazioneStandard extends Regression {
         return new ArrayList<>(ACCEPTED_PARAMETERS);
     }
 
-    @Override
-    public void setParameter(HashMap<String, String> parameters) {}
-
     /* ****************** Elaboration ******************** */
-    private InferenceResult<Double> Calcolate()
+    private InferenceResult<Double> Calcolate(ArrayList<CaseResult> analizeResult, String TargetFeature)
     {
         //controllo se i parametri e CaseResult caricati
         validateStateForInference();
 
 
-        ArrayList<Double> values = this.ValueExtraction();
+        ArrayList<Double> values = this.ValueExtraction(analizeResult, TargetFeature);
         if (values.size() < 2)
         {
             return new InferenceResult<>();
@@ -73,14 +68,10 @@ public class DeviazioneStandard extends Regression {
 
 
     @Override
-    public InferenceResult<Double> getResult()
+    public InferenceResult<Double> getResult(ArrayList<CaseResult> analizeResult, Hashtable<String, Metadata> config, String TargetFeature)
     {
-        return this.Calcolate();
+        return this.Calcolate(analizeResult, TargetFeature);
     }
 
-    @Override
-    public InferenceResult<Double> getResultWithInfo() {
-        return this.Calcolate();
-    }
 
 }

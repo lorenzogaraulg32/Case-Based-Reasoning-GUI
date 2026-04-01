@@ -1,13 +1,17 @@
 package cbrlib.packagedata.strategy.inference;
 
-import java.util.HashMap;
+import java.util.Hashtable;
 
 public class InferenceResult<T> {
 
 
     private final T result;
-    private final HashMap<String, T> infoValue;
-    public final Integer AnalyzedPopulationInc;
+    public final Integer analyzedPopulationInc;
+
+    private final Hashtable<String, String> stringResultInfo;
+    private final Hashtable<String, Double> numericResultInfo;
+
+
 
     /**
      * create empty Result
@@ -15,51 +19,52 @@ public class InferenceResult<T> {
     public InferenceResult()
     {
         this.result = null;
-        this.infoValue = new HashMap<>();
-        this.AnalyzedPopulationInc = 0;
+        this.stringResultInfo = new Hashtable<>();
+        this.numericResultInfo =  new Hashtable<>();
+        this.analyzedPopulationInc = 0;
     }
 
     /**
      * create
      */
-    public InferenceResult(T result, Integer AnalyzedPopulationInc)
+    public InferenceResult(T result, Integer analyzedPopulationInc)
     {
         this.result = result;
-        this.infoValue = new HashMap<>();
-        this.AnalyzedPopulationInc = AnalyzedPopulationInc;
+        this.stringResultInfo = new Hashtable<>();
+        this.numericResultInfo =  new Hashtable<>();
+        this.analyzedPopulationInc = analyzedPopulationInc;
     }
 
 
     public InferenceResult(T result,
-                           HashMap<String, T> infoResult,
+                           Hashtable<String, String> stringResultInfo,
+                           Hashtable<String, Double> numericResultInfo,
                            Integer AnalyzedPopulationInc)
     {
         this.result = result;
-        this.infoValue = infoResult;
-        this.AnalyzedPopulationInc = AnalyzedPopulationInc;
+        this.stringResultInfo = stringResultInfo;
+        this.numericResultInfo = numericResultInfo;
+        this.analyzedPopulationInc = AnalyzedPopulationInc;
     }
 
 
     /**
      * return the result elaborated
-     * @return
+     * @return the inference result
      */
     public T getResult()
     {
         return result;
     }
-
-    /**
-     Restituisce i livelli di correlazione associati al risultato.
-     * Può restituire {@code null} se l'operazione che ha creato l'istanza
-     * non supporta il calcolo della correlazione.
-     *
-     * @return mappa dei livelli di correlazione, oppure {@code null} se non disponibile
-     */
-    public HashMap<String, T> getCorrelationLevel()
+    public  Integer getAnalyzedPopulationInc()
     {
-        return this.infoValue;
+        return analyzedPopulationInc;
     }
+
+
+    public Hashtable<String, String> getStringResultInfo() {return stringResultInfo;}
+
+    public Hashtable<String, Double> getNumericResultInfo() {return numericResultInfo;}
 
 }
 

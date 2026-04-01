@@ -18,7 +18,7 @@ public abstract class RetrivalStrategy extends Strategy {
     protected ArrayList<Integer> IgnoredCaseIndex;
 
 
-    public abstract ArrayList<Pair<Double, Case>> CalculateRetrivalResult(Case input, ArrayList<Case> dataset, Hashtable<String, Metadata> metaData, Hashtable<String, Integer> featureUsage);
+    public abstract ArrayList<Pair<Double, Case>> calculateRetrivalResult(Case input, ArrayList<Case> dataset, Hashtable<String, Metadata> metaData, Hashtable<String, Integer> featureUsage);
 
 
     public void setIgnoredCase(ArrayList<Integer> IgnoredCaseIndex)

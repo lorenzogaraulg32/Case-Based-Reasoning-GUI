@@ -103,7 +103,7 @@ public class Esperimento1RegressioneTest {
         //VldtnStrtg.setParameter(paramValidation);
 
         //init
-        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
+        ValidationRegressionFoldsResults regressionValidator = pack.validationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
 
         System.out.println("\n\n ================= Result ===============\n\n");
 
@@ -187,7 +187,7 @@ public class Esperimento1RegressioneTest {
         VldtnStrtg.setParameter(paramValidation);
 
         //init
-        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
+        ValidationRegressionFoldsResults regressionValidator = pack.validationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
 
         System.out.println("\n\n ================= Result ===============\n\n");
 

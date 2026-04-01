@@ -1,10 +1,8 @@
 package cbrlib.feature;
 
 import cbrlib.metadata.Metadata;
-import org.jetbrains.annotations.ApiStatus;
-
 import java.util.ArrayList;
-import java.util.Objects;
+
 
 public interface Feature {
 
@@ -16,8 +14,9 @@ public interface Feature {
     public Object getValore();
 
     public String getValoreToString();
-    //public Object getNormalizedValore();
+    //public Double getValoreToDouble();
 
+    //public Boolean isEmpty();
 
     public Double getDistance(Feature elm, Metadata medaD);
 

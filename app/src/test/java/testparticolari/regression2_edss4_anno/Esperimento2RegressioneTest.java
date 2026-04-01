@@ -81,7 +81,7 @@ public class Esperimento2RegressioneTest {
         //retrival Strategy
         RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
         //predispongo i parametri per la retrival Strategy
-        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(10));
+        HashMap<String, String> param = new HashMap<>(); param.put("K_Nearest",String.valueOf(10));
         RtvlStrtg.setParameter(param);
 
         //inference Strategy
@@ -102,7 +102,7 @@ public class Esperimento2RegressioneTest {
         //VldtnStrtg.setParameter(paramValidation);
 
         //init
-        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
+        ValidationRegressionFoldsResults regressionValidator = pack.validationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, clsStrg);
 
         System.out.println("\n\n ================= Result ===============\n\n");
 
@@ -166,7 +166,7 @@ public class Esperimento2RegressioneTest {
         //retrival Strategy
         RetrivalStrategy RtvlStrtg = new knn();                         //fare la k-nn con limite kNeighbors
         //predispongo i parametri per la retrival Strategy
-        HashMap<String, String> param = new HashMap<String,String>(); param.put("K_Nearest",String.valueOf(10));
+        HashMap<String, String> param = new HashMap<>(); param.put("K_Nearest",String.valueOf(10));
         RtvlStrtg.setParameter(param);
 
         //inference Strategy
@@ -187,7 +187,7 @@ public class Esperimento2RegressioneTest {
         VldtnStrtg.setParameter(paramValidation);
 
         //init
-        ValidationRegressionFoldsResults regressionValidator = pack.ValidationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
+        ValidationRegressionFoldsResults regressionValidator = pack.validationForRegression(FeatureValidation,RtvlStrtg,VldtnStrtg, new MediaCampionaria());
 
         System.out.println("\n\n ================= Result ===============\n\n");
 

@@ -63,7 +63,7 @@ public class RangeQuery extends RetrivalStrategy {
      * @return i n elementi che non superano la distanza maxDistance, dall' Entity input
      */
     @Override
-    public ArrayList<Pair<Double, Case>> CalculateRetrivalResult(Case input, ArrayList<Case> dataset, Hashtable<String, Metadata> metaData, Hashtable<String, Integer> featureUsage)
+    public ArrayList<Pair<Double, Case>> calculateRetrivalResult(Case input, ArrayList<Case> dataset, Hashtable<String, Metadata> metaData, Hashtable<String, Integer> featureUsage)
     {
         if (this.Max_Distance == null || this.Max_Distance <= 0)
         {

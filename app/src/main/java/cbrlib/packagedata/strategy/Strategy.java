@@ -28,6 +28,6 @@ public abstract class Strategy {
      *                    non devono essere {@code null}.
      * @throws IllegalArgumentException se manca un parametro richiesto o se un valore non è valido.
      */
-    public abstract void setParameter(HashMap<String, String> parameters);
+    public void setParameter(HashMap<String, String> parameters) {this.RequireParametersSet = true;}
 
 }

@@ -5,6 +5,10 @@ public enum PluginableType {
     MetadataType("MetadataType"),
     FeatureDistanceFunction("FeatureDistanceFunction"),
 
+    Analysis("Analysis"),
+    CategoricalEvaluator("CategoricalEvaluator"),
+    NumericalEvaluator("NumericalEvaluator"),
+
     RetrivalStrategy("RetrivalStrategy"),
     ValidationStrategy("ValidationStrategy"),
 

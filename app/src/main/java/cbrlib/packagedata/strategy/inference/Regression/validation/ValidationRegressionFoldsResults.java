@@ -1,5 +1,6 @@
 package cbrlib.packagedata.strategy.inference.Regression.validation;
 
+import cbrlib.logging_exception.logger.Logger;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -64,7 +65,7 @@ public class ValidationRegressionFoldsResults implements Iterable<RegressionFold
     *
      *********************** */
 
-    private double averageGeneralRegressionFoldMetrics(ToDoubleFunction<RegressionFold> extractor)
+    private Double averageGeneralRegressionFoldMetrics(ToDoubleFunction<RegressionFold> extractor)
     {
         ensureNotEmpty();
 
@@ -75,12 +76,25 @@ public class ValidationRegressionFoldsResults implements Iterable<RegressionFold
         }
 
         //n elementi
+        //TODO: se una matrice è vuota? va ignorata la matrice
         double sum = 0.0;
+        int analyzedFolds = 0;
         for (RegressionFold matrix : matrixArray)
         {
-            sum += extractor.applyAsDouble(matrix);
+            double tempElm = extractor.applyAsDouble(matrix);
+            if ( (!Double.isNaN(tempElm)) || (!Double.isInfinite(tempElm)) || (!(tempElm == 0.0)) )
+            {
+                sum += tempElm;
+                analyzedFolds+=1;
+            }
+            else
+            {
+                Logger.writeLogsWarn("ValidationRegressionFoldsResults", "NaN or infinite value detected in fold metrics. Ignoring this fold");
+            }
         }
-        return sum / matrixArray.size();
+
+
+        return sum / analyzedFolds;
     }
 
     private double deviationGeneralRegressionFoldMetrics(ToDoubleFunction<RegressionFold> extractor)

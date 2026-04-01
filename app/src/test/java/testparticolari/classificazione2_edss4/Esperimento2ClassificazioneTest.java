@@ -108,7 +108,7 @@ public class Esperimento2ClassificazioneTest {
 
 
         //init
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
+        ValidationClassificationFoldsResults Matrixs = pack.validationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");
@@ -230,7 +230,7 @@ public class Esperimento2ClassificazioneTest {
 
 
         //init
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
+        ValidationClassificationFoldsResults Matrixs = pack.validationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
         //MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");

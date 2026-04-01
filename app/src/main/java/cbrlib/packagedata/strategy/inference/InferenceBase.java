@@ -8,29 +8,18 @@ import java.util.ArrayList;
 
 public abstract class InferenceBase extends Strategy {
 
-    protected String nameTargetFeature;
-    protected ArrayList<CaseResult> Analyzeset;
-    protected Double AnalyzedCases;
+
+    protected Integer AnalyzedCases;
 
     protected Boolean load_completed = false;
 
 
-    public void load(ArrayList<CaseResult> analizeResult, String nameFeature)
-    {
-        //set data
-        this.Analyzeset = analizeResult;
-        this.nameTargetFeature = nameFeature;
-
-        load_completed = true;
-    }
-
-
     protected void validateStateForInference()
     {
-        if ( !this.RequireParametersSet || !this.load_completed )
+        if ( !this.RequireParametersSet)
         {
-            Logger.writeLogsErr("Inference", "Parameters and CaseResult must be set before calling this method");
-            throw new IllegalStateException("Parameters and CaseResult must be set before calling this method");
+            Logger.writeLogsErr("Inference", "Parameters must be set before calling this method");
+            throw new IllegalStateException("Parameters must be set before calling this method");
         }
     }
 

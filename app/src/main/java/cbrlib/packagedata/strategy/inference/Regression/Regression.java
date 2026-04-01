@@ -2,6 +2,7 @@ package cbrlib.packagedata.strategy.inference.Regression;
 
 import cbrlib.caso.CaseResult;
 import cbrlib.logging_exception.logger.Logger;
+import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -9,17 +10,18 @@ import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.Hashtable;
 import java.util.Map;
 
 public abstract class Regression extends InferenceBase {
 
 
-    protected ArrayList<Double> ValueExtraction()
+    protected ArrayList<Double> ValueExtraction(ArrayList<CaseResult> analizeResult, String TargetFeature)
     {
         ArrayList<Double> extractedValues = new ArrayList<>();
-        for (CaseResult elm: Analyzeset)
+        for (CaseResult elm: analizeResult)
         {
-            Object value = elm.getFeature(nameTargetFeature).getValore();
+            Object value = elm.getFeatureResult(TargetFeature).getValore();
             if (! (value == null) )
             {
                 if ( !(value instanceof Double) )
@@ -35,8 +37,7 @@ public abstract class Regression extends InferenceBase {
     }
 
 
-    public abstract InferenceResult<Double> getResult();
-    public abstract InferenceResult<Double> getResultWithInfo();
+    public abstract InferenceResult<Double> getResult(ArrayList<CaseResult> analizeResult, Hashtable<String, Metadata> config, String TargetFeature);
 
 
 

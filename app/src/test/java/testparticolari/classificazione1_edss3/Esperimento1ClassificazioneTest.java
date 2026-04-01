@@ -12,7 +12,6 @@ import cbrlib.packagedata.strategy.inference.classificazione.validation.Validati
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.validation.ValidationStrategy;
 import cbrlib.plugin_components.inference.classificazione.MajorityVoting;
-import cbrlib.plugin_components.inference.classificazione.MajorityVotingPesata;
 import cbrlib.plugin_components.strategyretrival.knn;
 import cbrlib.plugin_components.strategyvalidation.LeaveOneOut;
 import cbrlib.plugin_components.strategyvalidation.RandomizeCrossValidation;
@@ -20,7 +19,6 @@ import org.junit.jupiter.api.Test;
 
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
@@ -113,7 +111,7 @@ public class Esperimento1ClassificazioneTest {
 
 
         //init
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
+        ValidationClassificationFoldsResults Matrixs = pack.validationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");
@@ -232,7 +230,7 @@ public class Esperimento1ClassificazioneTest {
 
 
         //init
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
+        ValidationClassificationFoldsResults Matrixs = pack.validationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, new MajorityVoting());
         MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
         MulticlassConfusionMatrix ConfusionMatt2 = Matrixs.getMulticlassConfusionMatrix(1);
         //ecc...
@@ -368,7 +366,7 @@ public class Esperimento1ClassificazioneTest {
 
 
         //init
-        ValidationClassificationFoldsResults Matrixs = pack.ValidationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
+        ValidationClassificationFoldsResults Matrixs = pack.validationForClassification(FeatureValidation,RtvlStrtg, VldtnStrtg, clsStrg);
         //MulticlassConfusionMatrix ConfusionMatt = Matrixs.getMulticlassConfusionMatrix(0);
 
         System.out.println("\n\n ================= Result ===============\n\n");

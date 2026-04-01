@@ -1,6 +1,8 @@
 package cbrlib.packagedata.strategy.inference.classificazione;
 
+import cbrlib.caso.CaseResult;
 import cbrlib.logging_exception.logger.Logger;
+import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
@@ -8,17 +10,13 @@ import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.Hashtable;
 import java.util.Map;
 
 public abstract class Classification extends InferenceBase {
 
 
-
-
-
-
-    public abstract InferenceResult<String> getResult();
-    public abstract InferenceResult<String> getResultWithInfo();
+    public abstract InferenceResult<String> getResult(ArrayList<CaseResult> analizeResult, Hashtable<String, Metadata> config, String TargetFeature);
 
 
 

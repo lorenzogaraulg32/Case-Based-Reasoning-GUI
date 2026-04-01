@@ -66,7 +66,7 @@ public class knn extends RetrivalStrategy {
      * @return k entity meno distanti dalla input Entity
      */
     @Override
-    public ArrayList<Pair<Double, Case>> CalculateRetrivalResult(Case input, ArrayList<Case> dataset, Hashtable<String, Metadata> metaData, Hashtable<String, Integer> featureUsage)
+    public ArrayList<Pair<Double, Case>> calculateRetrivalResult(Case input, ArrayList<Case> dataset, Hashtable<String, Metadata> metaData, Hashtable<String, Integer> featureUsage)
     {
         if (this.K == null || this.K <= 0)
         {

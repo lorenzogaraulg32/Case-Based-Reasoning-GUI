@@ -16,7 +16,7 @@ import java.util.*;
 @CommonName(name = "Omogeneita")
 public class Omogeneity extends Classification {
 
-    public Omogeneity() {}
+    public Omogeneity() {super();}
 
 
     /* ******************** Load utility *************************** */

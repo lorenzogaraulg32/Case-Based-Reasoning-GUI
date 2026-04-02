@@ -348,6 +348,7 @@ public class PackData {
     /* ************** Inference Zone ****************/
 
     /**
+     * La applyClasOperators (o applyClassificationOperator)
      * Esegue più algoritmi di classificazione sulla stessa lista di CaseResult.
      *
      * @param caseResults casi da analizzare
@@ -367,7 +368,7 @@ public class PackData {
     }
 
     /**
-     * La applyClasOp (o applyClassificationOperator)
+     * La applyClasOperator (o applyClassificationOperator)
      * Esegue un algoritmo di classificazione su una feature categorica.
      *
      * @param caseResults casi da analizzare
@@ -407,6 +408,7 @@ public class PackData {
 
 
     /**
+     * La applyRegOperators (o applyRegressionOperator)
      * Esegue più algoritmi di regressione sulla stessa lista di CaseResult.
      *
      * @param caseResults casi da analizzare
@@ -426,7 +428,8 @@ public class PackData {
     }
 
     /**
-     * La applyRegOp (o applyRegressionOperator) Esegue un algoritmo di regressione su una feature numerica.
+     * La applyRegOperator (o applyRegressionOperator)
+     * Esegue un algoritmo di regressione su una feature numerica.
      *
      * @param CaseResult casi da analizzare
      * @param TargetFeature nome della feature da inferire

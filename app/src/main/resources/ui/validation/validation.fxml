@@ -21,7 +21,7 @@
             </padding>
             <VBox fx:id="target_feature_container" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
                 <Label styleClass="sub_title" text="Feature Target" />
-                <Separator prefWidth="200.0">
+                <Separator>
                     <VBox.margin>
                         <Insets top="-10.0" />
                     </VBox.margin>
@@ -41,7 +41,7 @@
          <Separator prefWidth="200.0" styleClass="horizontal_blue" />
             <VBox fx:id="retrival_container" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
                 <Label styleClass="sub_title" text="Strategia di recupero" />
-                <Separator prefWidth="200.0">
+                <Separator>
                     <VBox.margin>
                         <Insets top="-10.0" />
                     </VBox.margin>
@@ -62,10 +62,10 @@
                     <VBox fx:id="retrival_param_container" maxWidth="1.7976931348623157E308" spacing="20.0" HBox.hgrow="ALWAYS" />
                 </HBox>
             </VBox>
-            <Separator prefWidth="200.0" styleClass="horizontal_blue" />
+            <Separator styleClass="horizontal_blue" />
             <VBox fx:id="inference_container" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
                 <Label styleClass="sub_title" text="Strategia di inferenza" />
-                <Separator prefWidth="200.0">
+                <Separator >
                     <VBox.margin>
                         <Insets top="-10.0" />
                     </VBox.margin>
@@ -106,7 +106,7 @@
          <Separator prefWidth="200.0" styleClass="horizontal_blue" />
                <VBox fx:id="validation_strategy_section" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
                 <Label styleClass="sub_title" text="Strategia di validazione" />
-                <Separator prefWidth="200.0">
+                <Separator >
                     <VBox.margin>
                         <Insets top="-10.0" />
                     </VBox.margin>
@@ -129,7 +129,7 @@
             </VBox>
            <Separator prefWidth="200.0" styleClass="horizontal_black">
                <VBox.margin>
-                   <Insets top="30.0" />
+                   <Insets />
                </VBox.margin>
            </Separator>
 
@@ -142,6 +142,9 @@
         </Label>
         <VBox fx:id="button_container" alignment="CENTER" maxHeight="1.7976931348623157E308" VBox.vgrow="NEVER">
             <Button mnemonicParsing="false" onAction="#onValidationClicked" styleClass="green_btn" text="Esegui Validazione" />
+         <VBox.margin>
+            <Insets bottom="30.0" />
+         </VBox.margin>
         </VBox>
         <VBox fx:id="result_container" alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" spacing="10" styleClass="res_container" />
         <VBox.margin>
@@ -150,7 +153,7 @@
     </VBox>
     <stylesheets>
         <URL value="@../../styles/common.css" />
-        <URL value="@../../styles/strategy_parameter_selection.css" />
+        <URL value="@../../styles/strategy_parameter_selection.css" />s
         <URL value="@../../styles/validation/validation.css" />
     </stylesheets>
 </ScrollPane>

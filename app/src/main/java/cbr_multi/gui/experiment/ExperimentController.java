@@ -4,6 +4,7 @@ import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ConfigManager;
 import cbr_multi.gui.managers.ExperimentManager;
 import cbrlib.packagedata.PackData;
+import cbrlib.packagedata.strategy.Strategy;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
@@ -20,6 +21,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Hashtable;
 
+import static cbrlib.packagedata.strategy.inference.Regression.Regression.newRegressionStrategy;
+import static cbrlib.packagedata.strategy.inference.classificazione.Classification.newClassificationStrategy;
 import static cbrlib.packagedata.strategy.retrival.RetrivalStrategy.newRetrivalStrategy;
 
 
@@ -45,13 +48,13 @@ public class ExperimentController extends ControllerGUI {
     public Label warn_label_retrival_strategy;
 
     //gestione inferenza
+    private boolean isRegression = false;
     public VBox inference_section;
-    public ChoiceBox<String> inference_choice_box;
     public RadioButton radio_classificazione;
     public RadioButton radio_regressione;
-    public Label warn_label_inference_strategy;
-    public VBox inference_param_container;
-    public Button inference_conf_btn;
+    public HBox strategies_container;
+    private final ArrayList<String> inferenceTypes = new ArrayList<String>();
+
     public Button experiment_btn;
 
 
@@ -59,8 +62,8 @@ public class ExperimentController extends ControllerGUI {
     public void init() {
         horizontalScrollingEnabler(new_case_scroll);
         retrivalStrategySectionInit();
-        inferenceSectionInit();
         warn_label.setText("");
+        warn_label.setVisible(true);
         refresh();
     }
 
@@ -68,7 +71,6 @@ public class ExperimentController extends ControllerGUI {
     @Override
     public void refresh() {
         disableOrEnableView();
-        warn_label.setVisible(true);
     }
 
 
@@ -222,59 +224,56 @@ public class ExperimentController extends ControllerGUI {
     public void onClassificazioneSelected() {
         radio_classificazione.setSelected(true);
         radio_regressione.setSelected(false);
-        inference_choice_box.getItems().clear();
-        inference_choice_box.getItems().addAll(Classification.getAllSupportedTypes());
-        inference_choice_box.getSelectionModel().select(0);
+        isRegression = false;
+        inferenceTypes.clear();
+        inferenceTypes.addAll(Classification.getAllSupportedTypes());
+        inferenceSectionInit();
     }
 
     @FXML
     public void onRegressioneSelected() {
         radio_classificazione.setSelected(false);
         radio_regressione.setSelected(true);
-        inference_choice_box.getItems().clear();
-        inference_choice_box.getItems().addAll(Regression.getAllSupportedTypes());
-        inference_choice_box.getSelectionModel().select(0);
+        isRegression = true;
+        inferenceTypes.clear();
+        inferenceTypes.addAll(Regression.getAllSupportedTypes());
+        inferenceSectionInit();
     }
 
     private void inferenceSectionInit() {
-
-
-        inference_choice_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue != null) {
-                if (!newValue.equals(oldValue)) {
-                    try {
-                        if (radio_classificazione.isSelected()) {
-                            getMainManager().getExperimentManager().setInferenceStrategy(Classification.newClassificationStrategy(newValue));
-                        } else if (radio_regressione.isSelected()) {
-                            getMainManager().getExperimentManager().setInferenceStrategy(Regression.newRegressionStrategy(newValue));
-                        }
-                        getMainManager().getExperimentManager().setInferenceStrategyName(newValue);
-                        showSettings(inference_param_container,
-                                warn_label_inference_strategy,
-                                inference_conf_btn,
-                                getMainManager().getExperimentManager().getInferenceParametersSaved(),
-                                getMainManager().getExperimentManager().getInferenceParameterFields(),
-                                getMainManager().getExperimentManager().getInferenceStrategy()
-                        );
-
-                    } catch (Exception e) {
-                        System.out.println("La strategia di inferenza è nulla!");
-                        e.printStackTrace();
-                    }
-                }
-            }
-        });
         //di default selezioniamo la classificazione
-        onClassificazioneSelected();
+
+
+        strategies_container.getChildren().clear();
+        getMainManager().getExperimentManager().getSelectedInferences().clear();
+        for (String inference : inferenceTypes) {
+            strategies_container.getChildren().add(createNewInferenceCard(inference));
+        }
     }
 
-    public void onSaveInference() {
-        onSaveStrategy(getMainManager().getExperimentManager().getInferenceStrategy(),
-                getMainManager().getExperimentManager().getInferenceParameterFields(),
-                getMainManager().getExperimentManager().getInferenceParametersSaved(),
-                warn_label_inference_strategy,
-                inference_conf_btn);
+    private Node createNewInferenceCard(String inference) {
+        Strategy inferenceObj;
+        try {
+            if (isRegression) {
+                inferenceObj = newRegressionStrategy(inference);
+            } else {
+                inferenceObj = newClassificationStrategy(inference);
+            }
+            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/experiment/inference_card.fxml"));
+            HBox card = fxmlLoader.load();
+            InferenceCard cardController = fxmlLoader.getController();
+            cardController.setFields(inference, inferenceObj);
+            cardController.setNav(getNav());
+            card.getProperties().put("controller", cardController);
+            getMainManager().getExperimentManager().getSelectedInferences().add(cardController.getInferenceSettings());
+            return card;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
+
+
 
 
 
@@ -306,6 +305,8 @@ public class ExperimentController extends ControllerGUI {
             setBadLabel(warn_label);
             warn_label.setText("Esperimento in corso...");
             String result = getMainManager().getExperimentManager().runExperiment(orderedValues, getMainManager().getConfigManager().getPackData());
+            //todo: esperimento riuscito?
+
             warn_label.setText("Esperimento Completato!");
             setGoodLabel(warn_label);
         } else {

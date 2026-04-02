@@ -48,7 +48,7 @@ public class ValidationManager {
     public Object runValidation(PackData packData, ValidationStrategy validationStrategy) {
 
         if (inferenceStrategy instanceof Classification) {
-            return packData.ValidationForClassification(
+            return packData.validationForClassification(
                     targetFeature,
                     retrivalStrategy,
                     validationStrategy,
@@ -57,7 +57,7 @@ public class ValidationManager {
         }
 
         if (inferenceStrategy instanceof Regression) {
-            return packData.ValidationForRegression(
+            return packData.validationForRegression(
                     targetFeature,
                     retrivalStrategy,
                     validationStrategy,
@@ -99,7 +99,7 @@ public class ValidationManager {
 
         //check 3 inference Stategy e parametri
         Metadata targetMetadata = packData.getMetadataByNome(targetFeature);
-        warning = checkInference(targetMetadata, inferenceStrategy, inferenceParametersSaved);
+        warning = checkInferenceSingle(targetMetadata, inferenceStrategy, inferenceParametersSaved);
         if (warning != null) {
             warn_label.setText(warning);
             return false;

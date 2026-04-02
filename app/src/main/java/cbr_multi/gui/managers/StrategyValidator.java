@@ -57,7 +57,7 @@ public class StrategyValidator {
         return null;
     }
 
-    public static String checkInference(Metadata targetFeatureMetadata, Strategy inferenceStrategy, AtomicBoolean inferenceParametersSaved) {
+    public static String checkInferenceSingle(Metadata targetFeatureMetadata, Strategy inferenceStrategy, AtomicBoolean inferenceParametersSaved) {
         String tipo = targetFeatureMetadata.getTipo();
 
         if (inferenceStrategy == null) {

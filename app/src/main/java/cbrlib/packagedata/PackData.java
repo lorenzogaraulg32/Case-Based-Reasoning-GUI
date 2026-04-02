@@ -355,12 +355,12 @@ public class PackData {
      * @param algo_clf lista di algoritmi di classificazione
      * @return lista dei risultati di inferenza
      */
-    public ArrayList<InferenceResult<String>> applyClasOps(ArrayList<CaseResult> caseResults, String nomeFeature , ArrayList<Classification> algo_clf)
+    public ArrayList<InferenceResult<String>> applyClasOperators(ArrayList<CaseResult> caseResults, String nomeFeature , ArrayList<Classification> algo_clf)
     {
         ArrayList<InferenceResult<String>> inferences = new ArrayList<>();
         for (Classification elm : algo_clf)
         {
-            InferenceResult<String> result = this.applyClasOp(false, caseResults, nomeFeature, elm);
+            InferenceResult<String> result = this.applyClasOperator(false, caseResults, nomeFeature, elm);
             inferences.add(result);
         }
         return inferences;
@@ -377,7 +377,7 @@ public class PackData {
      * @throws IllegalArgumentException se la feature non ha metadata, non supporta la classificazione
      *                                  oppure non è una feature risultato quando richiesto
      */
-    public InferenceResult<String> applyClasOp(boolean onlyResultFeature , ArrayList<CaseResult> caseResults, String TargetFeature , Classification algo_clf)
+    public InferenceResult<String> applyClasOperator(boolean onlyResultFeature , ArrayList<CaseResult> caseResults, String TargetFeature , Classification algo_clf)
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(TargetFeature);
@@ -414,12 +414,12 @@ public class PackData {
      * @param algo_clf lista di algoritmi di regressione
      * @return lista dei risultati di inferenza
      */
-    public ArrayList<InferenceResult<Double>> applyRegOps(ArrayList<CaseResult> caseResults, String nomeFeature , ArrayList<Regression> algo_clf)
+    public ArrayList<InferenceResult<Double>> applyRegOperators(ArrayList<CaseResult> caseResults, String nomeFeature , ArrayList<Regression> algo_clf)
     {
         ArrayList<InferenceResult<Double>> inferences = new ArrayList<>();
         for (Regression elm : algo_clf)
         {
-            InferenceResult<Double> result = this.applyRegOp(true, caseResults, nomeFeature, elm);
+            InferenceResult<Double> result = this.applyRegOperator(true, caseResults, nomeFeature, elm);
             inferences.add(result);
         }
         return inferences;
@@ -435,7 +435,7 @@ public class PackData {
      * @throws IllegalArgumentException se la feature non ha metadata, non supporta la regressione
      *                                  oppure non è una feature risultato quando richiesto
      */
-    public InferenceResult<Double> applyRegOp(boolean onlyResultFeature, ArrayList<CaseResult> CaseResult, String TargetFeature, Regression regCalc)
+    public InferenceResult<Double> applyRegOperator(boolean onlyResultFeature, ArrayList<CaseResult> CaseResult, String TargetFeature, Regression regCalc)
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(TargetFeature);
@@ -522,7 +522,7 @@ public class PackData {
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la classificazione con l'algoritmo specificato
-                String ClassificationResult = this.applyClasOp(true,ConvertedCase, nomeFeature, algo_clf).getResult();
+                String ClassificationResult = this.applyClasOperator(true,ConvertedCase, nomeFeature, algo_clf).getResult();
 
                 MatrixTemp.addValue(TestCase.getFeature(nomeFeature).getValoreToString(),ClassificationResult);
 
@@ -599,7 +599,7 @@ public class PackData {
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la Regressione con l'algoritmo specificato
-                Double InferenceResult = this.applyRegOp(true,ConvertedCase, nomeFeature, algo_clf).getResult();
+                Double InferenceResult = this.applyRegOperator(true,ConvertedCase, nomeFeature, algo_clf).getResult();
 
                 // confrontare il risultato con il suo actuale
                 Double RealValue = (Double) TestCase.getFeature(nomeFeature).getValore();

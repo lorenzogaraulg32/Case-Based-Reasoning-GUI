@@ -12,12 +12,11 @@ import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.ClassificationComponent)
+@PluginableItem(typeAddon = PluginableType.ClassificationComponent, commonName = "Omogeneita")
 @CommonName(name = "Omogeneita")
 public class Omogeneity extends Classification {
 
     public Omogeneity() {super();}
-
 
     /* ******************** Load utility *************************** */
     private static final Set<String> ACCEPTED_PARAMETERS = Collections.unmodifiableSet(

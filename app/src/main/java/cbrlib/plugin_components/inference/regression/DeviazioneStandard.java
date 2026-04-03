@@ -10,7 +10,7 @@ import cbrlib.packagedata.strategy.inference.Regression.Regression;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.RegressionComponent)
+@PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Deviazione_Standard")
 @CommonName(name = "Deviazione_Standard")
 public class DeviazioneStandard extends Regression {
 

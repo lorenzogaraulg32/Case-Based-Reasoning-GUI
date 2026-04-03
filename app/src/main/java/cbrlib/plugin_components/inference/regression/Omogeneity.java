@@ -11,7 +11,7 @@ import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.ClassificationComponent)
+@PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Omogeneita")
 @CommonName(name = "Omogeneita")
 public class Omogeneity extends Regression {
 

@@ -16,7 +16,7 @@ import cbrlib.feature.Feature;
 import cbrlib.logging_exception.logger.ErrorMsg;
 import cbrlib.logging_exception.logger.Logger;
 
-@PluginableItem(typeAddon = PluginableType.MetadataType)
+@PluginableItem(typeAddon = PluginableType.MetadataType, commonName = "stringa")
 @CommonName(name = "stringa")
 @SupportedOperation(SupportedType = {OperationType.InferenceClassification, OperationType.ValidationClassification})
 public class MetadataString extends MetadataBase {

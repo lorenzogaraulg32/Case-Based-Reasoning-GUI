@@ -1,7 +1,7 @@
 package cbrlib.plugincomponentssystem.annotation.specification;
 
 import cbrlib.metadata.default_type.MetadataString;
-import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 
 import java.util.ArrayList;
 
@@ -11,7 +11,7 @@ public enum DefaultLabel {
 
     //nomefunzione("label corrispondente nel config file"),
     DEFAULT("default"),
-    DEFAULTMETADATA(MetadataString.class.getAnnotation(CommonName.class).name());
+    DEFAULTMETADATA(MetadataString.class.getAnnotation(PluginableItem.class).commonName());
 
 
 

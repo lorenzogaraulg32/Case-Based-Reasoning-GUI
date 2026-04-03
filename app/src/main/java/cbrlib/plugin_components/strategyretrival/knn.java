@@ -12,7 +12,7 @@ import cbrlib.utils.Pair;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.RetrivalStrategy)
+@PluginableItem(typeAddon = PluginableType.RetrivalStrategy, commonName = "knn")
 @CommonName(name = "knn")
 public class knn extends RetrivalStrategy {
 

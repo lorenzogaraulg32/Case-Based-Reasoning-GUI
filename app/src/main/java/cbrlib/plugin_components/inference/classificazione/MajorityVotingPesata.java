@@ -11,7 +11,7 @@ import cbrlib.feature.Feature;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.ClassificationComponent)
+@PluginableItem(typeAddon = PluginableType.ClassificationComponent, commonName = "Majority Voting pesato sulla distanza")
 @CommonName(name = "Majority Voting pesato sulla distanza")
 public class MajorityVotingPesata extends Classification {
 

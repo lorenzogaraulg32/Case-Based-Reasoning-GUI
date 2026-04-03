@@ -10,7 +10,7 @@ import cbrlib.packagedata.strategy.inference.Regression.Regression;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.RegressionComponent)
+@PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Varianza_campionaria")
 @CommonName(name = "Varianza_campionaria")
 public class VarianzaCampionaria extends Regression {
 

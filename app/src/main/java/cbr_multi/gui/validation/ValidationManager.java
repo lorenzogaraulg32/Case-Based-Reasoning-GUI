@@ -38,6 +38,7 @@ public class ValidationManager {
 
     //gestione validazione
     private ValidationStrategy validationStrategy;
+    private String validationStrategyName = "";
     private final HashMap<String, TextField> validationParamFields = new HashMap<>();
     private final AtomicBoolean validationParametersSaved = new AtomicBoolean(false);
 
@@ -76,6 +77,22 @@ public class ValidationManager {
      * @return {@code true} se è possibile eseguire la validazione, {@code false} altrimenti
      */
     public boolean checkValidationRequisites(Label warn_label, MainManager mainManager) {
+
+        System.out.println("===== DEBUG CHECK VALIDAZIONE =====");
+        System.out.println("Target feature: " + targetFeature);
+        System.out.println("Inference strategy: " + getInferenceStrategy());
+        System.out.println("Inference strategy name: " + getInferenceStrategyName());
+        System.out.println("Inference params saved: " + getInferenceParametersSaved().get());
+
+        System.out.println("Retrival strategy: " + getRetrivalStrategy());
+        System.out.println("Retrival strategy name: " + getRetrivalStrategyName());
+        System.out.println("Retrival params saved: " + getRetrivalParametersSaved().get());
+
+        System.out.println("Validation strategy: " + getValidationStrategy());
+        System.out.println("Validation strategy name: " + getValidationStrategyName());
+        System.out.println("Validation params saved: " + getValidationParametersSaved().get());
+        System.out.println("===================================");
+
 
         PackData packData = mainManager.getConfigManager().getPackData();
         warn_label.setVisible(true);
@@ -193,6 +210,14 @@ public class ValidationManager {
 
     public void setValidationStrategy(ValidationStrategy validationStrategy) {
         this.validationStrategy = validationStrategy;
+    }
+
+    public String getValidationStrategyName() {
+        return validationStrategyName;
+    }
+
+    public void setValidationStrategyName(String validationStrategyName) {
+        this.validationStrategyName = validationStrategyName;
     }
 
     public HashMap<String, TextField> getValidationParamFields() {

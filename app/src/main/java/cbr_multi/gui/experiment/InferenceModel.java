@@ -1,6 +1,7 @@
 package cbr_multi.gui.experiment;
 
 import cbrlib.packagedata.strategy.Strategy;
+import cbrlib.packagedata.strategy.inference.InferenceResult;
 import javafx.scene.control.TextField;
 
 import java.util.HashMap;
@@ -12,6 +13,7 @@ public class InferenceModel {
     private AtomicBoolean inferenceParameterSaved = new AtomicBoolean(false);
     private Strategy strategy;
     private boolean considered = false;
+    private InferenceResult<?> result;
 
     public InferenceModel() {
 
@@ -55,5 +57,13 @@ public class InferenceModel {
 
     public void setStrategyName(String strategyName) {
         this.strategyName = strategyName;
+    }
+
+    public InferenceResult<?> getResults() {
+        return result;
+    }
+
+    public void setResults(InferenceResult<?> result) {
+        this.result = result;
     }
 }

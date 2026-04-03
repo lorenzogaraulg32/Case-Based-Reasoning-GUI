@@ -2,10 +2,14 @@ package cbr_multi.gui.managers;
 
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.experiment.ExperimentController;
+import cbr_multi.gui.experiment.ExperimentResult;
+import cbr_multi.gui.experiment.InferenceModel;
 import cbr_multi.gui.metadata_settings.MetadataSettingsController;
 import cbr_multi.gui.roles_settings.FeatureRolesSettingsController;
+import cbrlib.caso.CaseResult;
 import cbrlib.metadata.MetadataProprieta;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public interface ControllerBridge {
@@ -105,6 +109,22 @@ public interface ControllerBridge {
             experimentController.loadNewCaseTable();
         } else {
             navigator.showExperiment();
+            navigator.showFiles();
+            updateExperimentNewCaseTable(navigator);
+        }
+    }
+
+    /*
+     * Metodi "Bridge" per il controller della view "Risultati esperimento"
+     */
+
+    default void experimentResultValuesInit(Navigator navigator, ArrayList<InferenceModel> inferences, ArrayList<CaseResult> retrived) {
+        Navigator.CachedView cachedView = navigator.getCache().get("/ui/experiment/experiment_result.fxml");
+        if (cachedView != null) {
+            ExperimentResult experimentResultController = (ExperimentResult) cachedView.getController();
+            experimentResultController.setFields(inferences, retrived);
+        } else {
+            navigator.showExperimentResults();
             navigator.showFiles();
             updateExperimentNewCaseTable(navigator);
         }

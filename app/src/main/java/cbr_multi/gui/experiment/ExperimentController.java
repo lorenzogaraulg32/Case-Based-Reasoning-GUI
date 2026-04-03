@@ -1,8 +1,10 @@
 package cbr_multi.gui.experiment;
 
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.managers.ConfigManager;
+import cbr_multi.gui.managers.ControllerBridge;
 import cbr_multi.gui.managers.ExperimentManager;
+import cbrlib.caso.Case;
+import cbrlib.caso.CaseResult;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.Strategy;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
@@ -30,7 +32,7 @@ import static cbrlib.packagedata.strategy.retrival.RetrivalStrategy.newRetrivalS
 //TODO: REVISIONE GRAFICA EVENTUALI MIGLIORAMENTI
 //TODO: AGGIUNGERE SEZIONE PER MOSTARE LA CORRELAZIONE NON APPENA CAPISCO COSA DEVO FARE VEDERE
 
-public class ExperimentController extends ControllerGUI {
+public class ExperimentController extends ControllerGUI implements ControllerBridge {
 
 
     public Label warn_label;
@@ -127,7 +129,6 @@ public class ExperimentController extends ControllerGUI {
             if (!(controllerObj instanceof ExperimentNewCaseCardController cardController)) {
                 continue;
             }
-
             Object value = cardController.getFeatureValue();
             if (value == null && !cardController.isOpzionale()) {
                 warn_label.setText("Il valore della feature: " + cardController.getFeature_name() + " e' vuoto");
@@ -286,27 +287,39 @@ public class ExperimentController extends ControllerGUI {
 
     public void onExperimentClick() {
         ExperimentManager experimentManager = getMainManager().getExperimentManager();
-        ConfigManager configManager = getMainManager().getConfigManager();
+        PackData packData = getMainManager().getConfigManager().getPackData();
 
         warn_label.setVisible(true);
         setBadLabel(warn_label);
 
         HashMap<String, String> caso = getNewCaseFromTable();
         if (caso == null) {
-            warn_label.setText("Il caso è nullo!");
             return;
         }
         //ordino il caso
         String[] orderedValues = buildOrderedCaseValues(caso);
 
-
         //se il result è null la validazione è andata abuon fine, altrimenti mostro il msg di errore
-        if (getMainManager().getExperimentManager().checkExperiment(orderedValues, configManager.getPackData(), warn_label)) {
-            setBadLabel(warn_label);
+        if (experimentManager.checkExperiment(orderedValues, packData, warn_label)) {
+            setGoodLabel(warn_label);
             warn_label.setText("Esperimento in corso...");
-            String result = getMainManager().getExperimentManager().runExperiment(orderedValues, getMainManager().getConfigManager().getPackData());
-            //todo: esperimento riuscito?
+            //retrival
+            Case newCase = createCaseForExperiment(packData, orderedValues);
+            ArrayList<CaseResult> retrived = experimentManager.runRetrival(packData, newCase, warn_label);
 
+            if (isRegression) {
+                boolean esito = getMainManager().getExperimentManager().runRegressionExperiment(retrived, packData, warn_label);
+                if (!esito) {
+                    return;
+                }
+            } else {
+                boolean esito = getMainManager().getExperimentManager().runClassificationExperiment(retrived, packData, warn_label);
+                if (!esito) {
+                    return;
+                }
+            }
+            experimentResultValuesInit(getNav(), getMainManager().getExperimentManager().getSelectedInferences(), retrived);
+            getNav().showExperimentResults();
             warn_label.setText("Esperimento Completato!");
             setGoodLabel(warn_label);
         } else {
@@ -314,6 +327,55 @@ public class ExperimentController extends ControllerGUI {
         }
     }
 
+    //display risultati inferenza
+
+        /* s
+        // tabella della targetFeature (risultato della previsione)
+        for(InferenceResult risultato : results)...{
+
+            // Chiamo entrambi i metodi che recuperano le mappe ciclo for e stampo
+            // Hashtable<String, String> stringResultInfo;
+            // Hashtable<String, Double> numericResultInfo;
+        }
+
+        //operatore di vista e omogeneità sono da fare scegliere ( recuperati da classi classificazione o regressione )
+
+        //stampo tutti i casi recuperati dal retrival ( ArrayList<CaseResult> converted )
+        //in una tabella
+        //in questa tabella per ogni caso recuperato, per ogni sua feature, visualizzo
+        la distanza rispetto al caso in input
+        operatore di vista calcola omogeneità e colora la tabella
+
+                //creo un altra tabella che ha il caso prototipale
+                //operatore di sintesi popola questa tabella
+                + valore numerico valori di vista
+
+        getResult() restituisce il valore della targetFeature del caso prototipale
+             */
+
+
+    private Case createCaseForExperiment(PackData packData, String[] casoValues) {
+
+        ArrayList<String> nomiFeature = packData.getNomiFeature();
+        Hashtable<String, Integer> roles = packData.getAllFeaturesUsage();
+
+        Case newCase = new Case();
+
+        for (int i = 0; i < nomiFeature.size(); i++) {
+            String featureName = nomiFeature.get(i);
+            Integer role = roles.get(featureName);
+            // aggiungo solo le feature descrizione
+            if (role != null && role == 1) {
+                newCase.addFeature(featureName, packData.newFeature(featureName, casoValues[i]));
+            }
+        }
+
+        System.out.println("===== NUOVO CASO =====");
+        newCase.printAllFeature(System.out);
+        System.out.println("======================");
+
+        return newCase;
+    }
 
     /*---------------------------------/
                   GRAFICA

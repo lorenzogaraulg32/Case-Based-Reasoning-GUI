@@ -15,6 +15,7 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.Hashtable;
 
 import static cbr_multi.gui.validation.ValidationHelper.*;
@@ -67,29 +68,47 @@ public class ValidationController extends ControllerGUI {
     @Override
     public void init() {
         validationSectionInit();
-        targetFeatureSectionInit();
         retrivalStrategySectionInit();
         inferenceSectionInit();
-        refresh();
     }
 
 
     @Override
     public void refresh() {
         disableOrEnableView();
-        if (getMainManager().getConfigManager().getPackData() == null) {
+        if (getMainManager().getConfigManager().getPackData() != null) {
+            targetFeatureSectionInit();
         }
     }
 
 
     public void onValidationClicked(ActionEvent actionEvent) {
+        ValidationManager validationManager = getMainManager().getValidationManager();
 
-        if (getMainManager().getValidationManager().checkValidationRequisites(warn_label, getMainManager())) {
+        if (validationManager.checkValidationRequisites(warn_label, getMainManager())) {
+
 
             Hashtable<String, Integer> oldRoles = new Hashtable<>();
             PackData packData = getMainManager().getConfigManager().getPackData();
 
+
             try {
+
+                System.out.println("===== VALIDATION DEBUG START =====");
+                System.out.println("PackData null? " + (packData == null));
+                System.out.println("Target feature: " + validationManager.getTargetFeature());
+
+                System.out.println("Inference object: " + validationManager.getInferenceStrategy());
+                System.out.println("Inference class: " + (validationManager.getInferenceStrategy() != null ? validationManager.getInferenceStrategy().getClass().getName() : "null"));
+
+                System.out.println("Retrival object: " + validationManager.getRetrivalStrategy());
+                System.out.println("Retrival class: " + (validationManager.getRetrivalStrategy() != null ? validationManager.getRetrivalStrategy().getClass().getName() : "null"));
+
+                System.out.println("Validation object: " + validationManager.getValidationStrategy());
+                System.out.println("Validation class: " + (validationManager.getValidationStrategy() != null ? validationManager.getValidationStrategy().getClass().getName() : "null"));
+                System.out.println("==================================");
+
+
                 //1 reset del packdata con salvataggio vecchi valori
 
                 oldRoles = packData.getAllFeaturesUsage();
@@ -109,16 +128,30 @@ public class ValidationController extends ControllerGUI {
                 showValidationParameters(getMainManager(),
                         getMainManager().getValidationManager().getTargetFeature(),
                         validation_strategy_choice_box.getSelectionModel().getSelectedItem(),
+                        getMainManager().getValidationManager().getRetrivalStrategyName(),
+                        getMainManager().getValidationManager().getInferenceStrategyName(),
                         result_container);
 
                 //display risultati della validazione in base al tipo di inferenza
                 if (result instanceof ValidationClassificationFoldsResults res) {
+
                     showValidationClassificationResultsGenerics(res, result_container);
                     result_container.getChildren().add(new Separator(Orientation.HORIZONTAL));
                     result_container.getChildren().add(showClassAndMatrix(res));
+                    System.out.println("Branch eseguito: CLASSIFICATION");
+                    System.out.println("===== DEBUG RISULTATO VALIDAZIONE =====");
+                    System.out.println("Result object: " + result);
+                    System.out.println("Result class: " + (result != null ? result.getClass().getName() : "null"));
+                    System.out.println("=======================================");
                 } else if (result instanceof ValidationRegressionFoldsResults res) {
                     showValidationRegressionResults(res, result_container);
+                    System.out.println("Branch eseguito: REGRESSION");
+                    System.out.println("===== DEBUG RISULTATO VALIDAZIONE =====");
+                    System.out.println("Result object: " + result);
+                    System.out.println("Result class: " + (result != null ? result.getClass().getName() : "null"));
+                    System.out.println("=======================================");
                 } else {
+                    System.out.println("ERRORE: inferenceStrategy non è né Classification né Regression");
                     throw new Exception("Errore durante il rilevamento delle classe dei risultati");
                 }
 
@@ -172,12 +205,21 @@ public class ValidationController extends ControllerGUI {
                 if (!newValue.equals(oldValue)) {
                     try {
                         getMainManager().getValidationManager().setValidationStrategy(ValidationStrategy.newValidationStrategy(newValue));
+                        getMainManager().getValidationManager().setValidationStrategyName(newValue);
                         showSettings(validation_param_container,
                                 warn_label_validation_strategy,
                                 validation_conf_btn,
                                 getMainManager().getValidationManager().getValidationParametersSaved(),
                                 getMainManager().getValidationManager().getValidationParamFields(),
                                 getMainManager().getValidationManager().getValidationStrategy());
+                        System.out.println("===== DEBUG SELEZIONE VALIDAZIONE =====");
+                        System.out.println("validazione name selected: " + newValue);
+                        System.out.println("validazione object: " + getMainManager().getValidationManager().getValidationStrategy());
+                        System.out.println("validazione class: " +
+                                (getMainManager().getValidationManager().getValidationStrategy() != null
+                                        ? getMainManager().getValidationManager().getValidationStrategy().getClass().getName()
+                                        : "null"));
+                        System.out.println("====================================");
                     } catch (Exception e) {
                         //l'eccezione è solo quando arriva null al metodo che crea la nuova validation strategy
                         System.out.println("La strategia di validazione e' nulla!");
@@ -195,6 +237,7 @@ public class ValidationController extends ControllerGUI {
                 getMainManager().getValidationManager().getValidationParamFields(),
                 getMainManager().getValidationManager().getValidationParametersSaved(), warn_label_validation_strategy,
                 validation_conf_btn);
+
     }
 
 
@@ -212,9 +255,16 @@ public class ValidationController extends ControllerGUI {
         target_feature_box.getItems().clear();
         target_feature_box.getItems().addAll(getMainManager().getConfigManager().getPackData().getNomiFeature());
         target_feature_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue.equalsIgnoreCase(oldValue)) {
+                target_feature_conf_btn.setDisable(false);
+            }
             if (newValue != null) {
                 getMainManager().getValidationManager().setTargetFeature(newValue);
             }
+            System.out.println("===== DEBUG SELEZIONE TARGET =====");
+            System.out.println("Target Feature selected: " + getMainManager().getValidationManager().getTargetFeature());
+            System.out.println("Target Feature object: " + getMainManager().getValidationManager().getTargetFeature().getClass());
+            System.out.println("====================================");
         });
         target_feature_box.getSelectionModel().select(0);
     }
@@ -226,11 +276,13 @@ public class ValidationController extends ControllerGUI {
             setBadLabel(warn_label_selected_feature);
             warn_label_selected_feature.setVisible(true);
             getMainManager().getValidationManager().setTargetFeatureSaved(false);
+            target_feature_conf_btn.setDisable(false);
         } else {
             warn_label_selected_feature.setText("Salvataggio completato!");
             setGoodLabel(warn_label_selected_feature);
             warn_label_selected_feature.setVisible(true);
             getMainManager().getValidationManager().setTargetFeatureSaved(true);
+            target_feature_conf_btn.setDisable(true);
         }
     }
 
@@ -261,6 +313,15 @@ public class ValidationController extends ControllerGUI {
                                 getMainManager().getValidationManager().getRetrivalParametersSaved(),
                                 getMainManager().getValidationManager().getRetrivalParameterFields(),
                                 getMainManager().getValidationManager().getRetrivalStrategy());
+                        System.out.println("===== DEBUG SELEZIONE RETRIVAL =====");
+
+                        System.out.println("Retrival name selected: " + newValue);
+                        System.out.println("Retrival object: " + getMainManager().getValidationManager().getRetrivalStrategy());
+                        System.out.println("Retrival class: " +
+                                (getMainManager().getValidationManager().getRetrivalStrategy() != null
+                                        ? getMainManager().getValidationManager().getRetrivalStrategy().getClass().getName()
+                                        : "null"));
+                        System.out.println("====================================");
                     } catch (Exception e) {
                         System.out.println("La strategia di retrival e' nulla!");
                         e.printStackTrace();
@@ -306,7 +367,16 @@ public class ValidationController extends ControllerGUI {
                                 getMainManager().getValidationManager().getInferenceParameterFields(),
                                 getMainManager().getValidationManager().getInferenceStrategy()
                         );
-
+                        System.out.println("===== DEBUG SELEZIONE INFERENZA =====");
+                        System.out.println("Radio classificazione selezionato: " + radio_classificazione.isSelected());
+                        System.out.println("Radio regressione selezionato: " + radio_regressione.isSelected());
+                        System.out.println("Inference name selected: " + newValue);
+                        System.out.println("Inference object: " + getMainManager().getValidationManager().getInferenceStrategy());
+                        System.out.println("Inference class: " +
+                                (getMainManager().getValidationManager().getInferenceStrategy() != null
+                                        ? getMainManager().getValidationManager().getInferenceStrategy().getClass().getName()
+                                        : "null"));
+                        System.out.println("====================================");
                     } catch (Exception e) {
                         System.out.println("La strategia di inferenza è nulla!");
                         e.printStackTrace();
@@ -323,7 +393,14 @@ public class ValidationController extends ControllerGUI {
         radio_classificazione.setSelected(true);
         radio_regressione.setSelected(false);
         inference_choice_box.getItems().clear();
-        inference_choice_box.getItems().addAll(Classification.getAllSupportedTypes());
+
+        ArrayList<String> supported = new ArrayList<>();
+        for (String strat : Classification.getAllSupportedTypes()) {
+            if (!strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
+                supported.add(strat);
+            }
+        }
+        inference_choice_box.getItems().addAll(supported);
         inference_choice_box.getSelectionModel().select(0);
     }
 
@@ -332,7 +409,13 @@ public class ValidationController extends ControllerGUI {
         radio_classificazione.setSelected(false);
         radio_regressione.setSelected(true);
         inference_choice_box.getItems().clear();
-        inference_choice_box.getItems().addAll(Regression.getAllSupportedTypes());
+        ArrayList<String> supported = new ArrayList<>();
+        for (String strat : Regression.getAllSupportedTypes()) {
+            if (!strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
+                supported.add(strat);
+            }
+        }
+        inference_choice_box.getItems().addAll(supported);
         inference_choice_box.getSelectionModel().select(0);
     }
 

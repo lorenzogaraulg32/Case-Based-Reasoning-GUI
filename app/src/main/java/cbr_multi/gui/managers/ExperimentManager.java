@@ -5,9 +5,7 @@ import cbrlib.caso.Case;
 import cbrlib.caso.CaseResult;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;
-import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
-import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.utils.Pair;
 import javafx.scene.control.Label;
@@ -41,7 +39,6 @@ public class ExperimentManager {
      */
     public boolean checkExperiment(String[] casoValues, PackData packData, Label warn_label) {
 
-
         String warning = "";
         //check 1 targetFeature sia stata salvata
         String target = getTargetFeature(packData);
@@ -56,6 +53,7 @@ public class ExperimentManager {
             warn_label.setText(warning);
             return false;
         }
+
         //check 3 retrival Strategy e parametri
         warning = checkretrival(retrivalStrategy, retrivalParametersSaved);
         if (warning != null) {
@@ -76,12 +74,10 @@ public class ExperimentManager {
                 }
             }
         }
-
         if (!atLeastOne) {
             warn_label.setText("Nessuna strategia di inferenza selezionata!");
             return false;
         }
-
 
         //check 4 nuovo caso
         warning = checkNewCase(casoValues, packData);
@@ -94,14 +90,36 @@ public class ExperimentManager {
     }
 
 
-    public String runExperiment(String[] casoValues, PackData packData) {
+    public boolean runClassificationExperiment(ArrayList<CaseResult> retrived, PackData packData, Label warn_label) {
 
         String target = getTargetFeature(packData);
-        Case newCase = createCaseForExperiment(packData, casoValues);
+        try {
+            for (InferenceModel i : selectedInferences) {
+                i.setResults(packData.applyRegOperator(true, retrived, target, (Regression) i.getStrategy()));
+            }
+            return true;
+        } catch (Exception e) {
+            //todo parsing eccezione e notifica utente
+            return false;
+        }
 
-        //* retrival
+    }
 
-        //todo Creare tabella con i casi recuperati
+    public boolean runRegressionExperiment(ArrayList<CaseResult> retrived, PackData packData, Label warnLabel) {
+        String target = getTargetFeature(packData);
+        try {
+            for (InferenceModel i : selectedInferences) {
+                i.setResults(packData.applyRegOperator(true, retrived, target, (Regression) i.getStrategy()));
+            }
+            return true;
+
+        } catch (Exception e) {
+            //todo parsing eccezione e notifica utente
+            return false;
+        }
+    }
+
+    public ArrayList<CaseResult> runRetrival(PackData packData, Case newCase, Label warn_label) {
         ArrayList<CaseResult> converted = new ArrayList<>();
         try {
             ArrayList<Pair<Double, Case>> retrivalresult = packData.getRetrivalResult(newCase, retrivalStrategy);
@@ -109,69 +127,14 @@ public class ExperimentManager {
             for (Pair<Double, Case> casePair : retrivalresult) {
                 System.out.println("caso #" + i++);
             }
-            converted = packData.fromCaseToCaseResult(retrivalresult);
+            return converted = packData.fromCaseToCaseResult(retrivalresult);
         } catch (Exception e) {
             e.printStackTrace();
-            return "K deve essere maggiore di 0";
+            warn_label.setText("K deve essere maggiore di 0");
+            return null;
         }
-
-
-
-        /*
-         * Inferenza
-         */
-        //todo: l'inferenza va fatta per ogni startegia scelta, e vanno mostrati i risutlati di ogni operazione
-        //converto i retrival result perchè il metodo di packdata vuole dei CaseResult
-
-
-        if (inferenceStrategies instanceof Classification classification) {
-            //caso classificazione
-            ArrayList<InferenceResult<String>> results = packData.applyClasOps(converted, target,//todo lista algoritmi di classificazione )
-            /* serve fare in modo che l'utente possa fare più tipi di inferenza
-            //devo ciclare per ogni tipo di inferenza scelta
-
-
-            ArrayList<InferenceResult<String>> results = packData.ClassificationValue(converted, targetFeature, array-tipiDiInferenze, true)
-
-            // tabella della targetFeature (risultato della previsione)
-            for(InferenceResult risultato : results)...{
-                            // risultato numerico/stringa che metto nella cella della tabella
-                            // la tabella avrà più righe in base al numero di inferenzze scelte
-                            // Chiamo entrambi i metodi che recuperano le mappe ciclo for e stampo
-                            // Hashtable<String, String> stringResultInfo;
-                            // Hashtable<String, Double> numericResultInfo;
-            }
-
-            //operatore di vista e omogeneità sono da fare scegliere ( recuperati da classi classificazione o regressione )
-
-            //stampo tutti i casi recuperati dal retrival ( ArrayList<CaseResult> converted )
-            //in una tabella
-            //in questa tabella per ogni caso recuperato, per ogni sua feature, visualizzo
-              la distanza rispetto al caso in input
-              operatore di vista calcola omogeneità e colora la tabella
-
-            //creo un altra tabella che ha il caso prototipale
-            //operatore di sintesi popola questa tabella
-            + valore numerico valori di vista
-
-            getResult() restituisce il valore della targetFeature del caso prototipale
-             */
-
-
-        } else if (inferenceStrategies instanceof Regression regression) {
-            //caso regressione
-            InferenceResult<Double> result = packData.RegressionValue(converted, getTargetFeature(packData), regression, true);
-        } else {
-            //ramo in teoria irragiungibile
-            return "Tipo inferenza non supportato";
-        }
-
-        return null;
 
     }
-
-
-
 
     /*---------------------------------/
                   UTILITY
@@ -186,30 +149,6 @@ public class ExperimentManager {
         }
         return null;
     }
-
-    private Case createCaseForExperiment(PackData packData, String[] casoValues) {
-
-        ArrayList<String> nomiFeature = packData.getNomiFeature();
-        Hashtable<String, Integer> roles = packData.getAllFeaturesUsage();
-
-        Case newCase = new Case();
-
-        for (int i = 0; i < nomiFeature.size(); i++) {
-            String featureName = nomiFeature.get(i);
-            Integer role = roles.get(featureName);
-            // aggiungo solo le feature descrizione
-            if (role != null && role == 1) {
-                newCase.addFeature(featureName, packData.newFeature(featureName, casoValues[i]));
-            }
-        }
-
-        System.out.println("===== NUOVO CASO =====");
-        newCase.printAllFeature(System.out);
-        System.out.println("======================");
-
-        return newCase;
-    }
-
 
     /*---------------------------------/
               Getter e setter
@@ -247,5 +186,6 @@ public class ExperimentManager {
     public ArrayList<InferenceModel> getSelectedInferences() {
         return selectedInferences;
     }
+
 
 }

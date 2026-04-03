@@ -13,7 +13,7 @@ import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.ClassificationComponent)
-@CommonName(name = "Omogeneita")
+@CommonName(name = "Omogeneita Classificazione")
 public class Omogeneity extends Classification {
 
     public Omogeneity() {super();}

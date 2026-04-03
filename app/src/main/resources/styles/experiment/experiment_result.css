@@ -1,0 +1,18 @@
+.value {
+    -fx-pref-width: 115px;
+    -fx-min-width: 115px;
+    -fx-max-width: 115px;
+    -fx-max-height: 30px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+}
+
+.value.header {
+    -fx-pref-width: 115px;
+    -fx-min-width: 115px;
+    -fx-max-width: 115px;
+    -fx-max-height: 30px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-background-color: #0b0b64;
+}

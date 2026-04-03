@@ -108,6 +108,11 @@ public class Navigator {
         show("/ui/validation/validation.fxml");
     }
 
+
+    public void showExperimentResults() {
+        show("/ui/validation/experiment_result.fxml");
+    }
+
     public Stage getStage() {
         return stage;
     }
@@ -115,6 +120,7 @@ public class Navigator {
     public Map<String, CachedView> getCache() {
         return cache;
     }
+
 
     /**
      * Gestisce il salvataggio delle scene in memoria, per caricarle una sola volta e mantenere la configurazione attiva al cambio.

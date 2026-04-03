@@ -3,7 +3,6 @@ package cbr_multi.gui;
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.managers.MainManager;
 import cbrlib.packagedata.strategy.Strategy;
-import cbrlib.packagedata.strategy.inference.InferenceBase;
 import javafx.geometry.Orientation;
 import javafx.scene.control.*;
 import javafx.scene.input.ScrollEvent;
@@ -158,8 +157,13 @@ public abstract class ControllerGUI {
     public void onSaveStrategy(Strategy strategy, HashMap<String, TextField> mappaSettings, AtomicBoolean isSaved, Label warnLabel, Button saveBtn) {
         HashMap<String, String> values = new HashMap<>();
 
+        System.out.println("===== DEBUG SALVATAGGIO STRATEGIA =====");
+        System.out.println("Strategy object: " + strategy);
+        System.out.println("Strategy class: " + (strategy != null ? strategy.getClass().getName() : "null"));
+
         for (Map.Entry<String, TextField> entry : mappaSettings.entrySet()) {
             values.put(entry.getKey(), entry.getValue().getText());
+            System.out.println("Parametro GUI -> " + entry.getKey() + " = " + entry.getValue().getText());
         }
 
         try {
@@ -168,6 +172,7 @@ public abstract class ControllerGUI {
         } catch (Exception e) {
             isSaved.set(paramsNotSaved(warnLabel, saveBtn, "Valori invalidi"));
         }
+        System.out.println("Parametri salvati correttamente? " + isSaved.get());
     }
 
     private int getPriority(String s) {

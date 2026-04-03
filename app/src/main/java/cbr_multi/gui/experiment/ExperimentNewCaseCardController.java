@@ -34,8 +34,6 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         //do nothing
     }
 
-    //TODO: AGGIUNGERE WARNING TEXT PER I CAMPI CHE NE SONO SPROVVISTI, PER AGGIUNTIVA VALIDAZIONE FRONT-END E NOTIFICA
-
 
     public void setFields(String feature, ConfigManager configManager) {
         warning_label.setVisible(false);
@@ -147,7 +145,7 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         double min = (Double) range.get(0);
         double max = (Double) range.get(1);
         //step dinamico, forse overkill forse no, da valutare, in caso pensavo 0.1
-        double step = (max - min) / 100;
+        double step = Math.max((max - min) / 100, 0.1);
         //all'inizio il valore selezionato sarà il più basso possibile
         spinner.setValueFactory(
                 new javafx.scene.control.SpinnerValueFactory.DoubleSpinnerValueFactory(

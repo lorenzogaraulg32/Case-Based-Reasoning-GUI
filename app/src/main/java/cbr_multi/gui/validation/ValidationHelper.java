@@ -33,7 +33,7 @@ public class ValidationHelper {
     /**
      * visualizza i parametri usati per l'ultima validazione
      */
-    static void showValidationParameters(MainManager mainManager, String targetFeature, String validationStrategy, VBox result_container) {
+    static void showValidationParameters(MainManager mainManager, String targetFeature, String validationStrategy, String retrivalStrategy, String inferenceStrategy ,VBox result_container) {
         ExperimentManager experimentManager = mainManager.getExperimentManager();
 
         //titolo e separator
@@ -58,9 +58,9 @@ public class ValidationHelper {
         // lista di parametri utilizzati
         Label tf = new Label("Feature target: " + targetFeature);
         tf.getStyleClass().add("result_label");
-        Label rs = new Label("Strategia di recupero: " + experimentManager.getRetrivalStrategyName());
+        Label rs = new Label("Strategia di recupero: " + retrivalStrategy);
         rs.getStyleClass().add("result_label");
-        Label is = new Label("Strategia di Inferenza: " + experimentManager.getInferenceStrategyName());
+        Label is = new Label("Strategia di Inferenza: " + inferenceStrategy);
         is.getStyleClass().add("result_label");
 
         Label vs = new Label("Strategia di Validazione: " + validationStrategy);
@@ -89,7 +89,7 @@ public class ValidationHelper {
         VBox genericResultsContainer = parametersContainerCreator();
 
 
-        Label st2 = subTitle("Risultati Regrezzione", genericResultsContainer);
+        Label st2 = subTitle("Risultati Regressione", genericResultsContainer);
 
         String coc;
         String mae;
@@ -138,7 +138,7 @@ public class ValidationHelper {
 
         genericResultsContainer.getChildren().add(resultsContainerCreator(
                 "Coefficiente di correlazione: " + coc,
-                "Indica quanto bene il modello segue l’andamento dei dati"
+                "Indica quanto bene il modello segue l'andamento dei dati"
         ));
 
 

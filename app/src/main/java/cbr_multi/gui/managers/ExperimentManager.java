@@ -6,6 +6,7 @@ import cbrlib.caso.CaseResult;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
+import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.utils.Pair;
 import javafx.scene.control.Label;
@@ -17,7 +18,7 @@ import java.util.Hashtable;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static cbr_multi.gui.managers.StrategyValidator.*;
+import static cbr_multi.gui.utility.StrategyValidator.*;
 
 
 public class ExperimentManager {
@@ -29,10 +30,16 @@ public class ExperimentManager {
     private final AtomicBoolean retrivalParametersSaved = new AtomicBoolean(false);
 
     //gestione inferenza
-    private final ArrayList<InferenceModel> selectedInferences = new ArrayList<>();
+    private final ArrayList<InferenceModel> possibleInferences = new ArrayList<>();
 
+
+
+    /*---------------------------------/
+                ESPERIMENTO
+    /---------------------------------*/
 
     /**
+     * @param warn_label label da aggiornare per display errori
      * @param casoValues Array ordinato dei valori del caso
      * @param packData   il datapack caricato precedentemente
      * @return {@code true} se il check passa, {@code false} altrimenti
@@ -64,7 +71,7 @@ public class ExperimentManager {
         //check 3 inference Stategy e parametri
         boolean atLeastOne = false;
         Metadata targetMetadata = packData.getMetadataByNome(target);
-        for (InferenceModel inference : selectedInferences) {
+        for (InferenceModel inference : possibleInferences) {
             if (inference.isConsidered()) {
                 atLeastOne = true;
                 warning = checkInferenceSingle(targetMetadata, inference.getStrategy(), inference.getInferenceParameterSaved());
@@ -89,36 +96,6 @@ public class ExperimentManager {
         return true;
     }
 
-
-    public boolean runClassificationExperiment(ArrayList<CaseResult> retrived, PackData packData, Label warn_label) {
-
-        String target = getTargetFeature(packData);
-        try {
-            for (InferenceModel i : selectedInferences) {
-                i.setResults(packData.applyRegOperator(true, retrived, target, (Regression) i.getStrategy()));
-            }
-            return true;
-        } catch (Exception e) {
-            //todo parsing eccezione e notifica utente
-            return false;
-        }
-
-    }
-
-    public boolean runRegressionExperiment(ArrayList<CaseResult> retrived, PackData packData, Label warnLabel) {
-        String target = getTargetFeature(packData);
-        try {
-            for (InferenceModel i : selectedInferences) {
-                i.setResults(packData.applyRegOperator(true, retrived, target, (Regression) i.getStrategy()));
-            }
-            return true;
-
-        } catch (Exception e) {
-            //todo parsing eccezione e notifica utente
-            return false;
-        }
-    }
-
     public ArrayList<CaseResult> runRetrival(PackData packData, Case newCase, Label warn_label) {
         ArrayList<CaseResult> converted = new ArrayList<>();
         try {
@@ -130,11 +107,86 @@ public class ExperimentManager {
             return converted = packData.fromCaseToCaseResult(retrivalresult);
         } catch (Exception e) {
             e.printStackTrace();
-            warn_label.setText("K deve essere maggiore di 0");
+            warn_label.setText("Errore durante il recupero dei casi. Verifica i parametri della strategia di retrieval (0 non è ammesso)");
             return null;
         }
 
     }
+
+    public boolean runClassificationExperiment(ArrayList<CaseResult> retrived, PackData packData, Label warn_label) {
+
+        String target = getTargetFeature(packData);
+        boolean atLeastOne = false;
+        try {
+            for (InferenceModel i : possibleInferences) {
+                if (i.isConsidered()) {
+                    atLeastOne = true;
+                    i.setResults(packData.applyClasOperator(true, retrived, target, (Classification) i.getStrategy()));
+                }
+            }
+            if (atLeastOne) {
+                return true;
+            } else {
+                warn_label.setText("Nessuna strategia di inferenza selezionata!");
+                return false;
+            }
+
+        } catch (Exception e) {
+            //todo parsing eccezione e notifica utente
+            String msg;
+            if (e.getCause() != null) {
+                msg = e.getCause().getMessage();
+            } else {
+                msg = e.getMessage();
+            }
+
+            if (msg != null && !msg.isBlank()) {
+                if (msg.equalsIgnoreCase("this Feature has no metadata")) {
+                    warn_label.setText("La feature risultato non ha una configurazione");
+                }else if(msg.equalsIgnoreCase("this Feature is not supported for Classification")){
+                    warn_label.setText("Feature non supportata per Classificazione");
+                }
+            }
+            return false;
+        }
+
+    }
+
+    public boolean runRegressionExperiment(ArrayList<CaseResult> retrived, PackData packData, Label warn_label) {
+        String target = getTargetFeature(packData);
+        boolean atLeastOne = false;
+        try {
+            for (InferenceModel i : possibleInferences) {
+                if (i.isConsidered()) {
+                    atLeastOne = true;
+                    i.setResults(packData.applyRegOperator(true, retrived, target, (Regression) i.getStrategy()));
+
+                }
+            }
+            if (atLeastOne) {
+                return true;
+            } else {
+                warn_label.setText("Nessuna strategia di inferenza selezionata!");
+                return false;
+            }
+
+        } catch (Exception e) {
+            //todo parsing eccezione e notifica utente
+            String msg;
+            if (e.getCause() != null) {
+                msg = e.getCause().getMessage();
+            } else {
+                msg = e.getMessage();
+            }
+            return false;
+        }
+    }
+
+
+
+
+
+
 
     /*---------------------------------/
                   UTILITY
@@ -149,6 +201,12 @@ public class ExperimentManager {
         }
         return null;
     }
+
+
+
+
+
+
 
     /*---------------------------------/
               Getter e setter
@@ -183,8 +241,8 @@ public class ExperimentManager {
     }
 
 
-    public ArrayList<InferenceModel> getSelectedInferences() {
-        return selectedInferences;
+    public ArrayList<InferenceModel> getPossibleInferences() {
+        return possibleInferences;
     }
 
 

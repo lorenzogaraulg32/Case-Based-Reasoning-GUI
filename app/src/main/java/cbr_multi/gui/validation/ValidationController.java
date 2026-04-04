@@ -110,7 +110,6 @@ public class ValidationController extends ControllerGUI {
 
 
                 //1 reset del packdata con salvataggio vecchi valori
-
                 oldRoles = packData.getAllFeaturesUsage();
                 packData.resetAllFeaturesUsage();
                 packData.setUsageFeature(getMainManager().getValidationManager().getTargetFeature(), 2);
@@ -248,25 +247,28 @@ public class ValidationController extends ControllerGUI {
     /------------------------------------*/
 
     private void targetFeatureSectionInit() {
-        warn_label_selected_feature.setText("");
-        setBadLabel(warn_label_selected_feature);
         warn_label_selected_feature.setVisible(true);
 
         target_feature_box.getItems().clear();
         target_feature_box.getItems().addAll(getMainManager().getConfigManager().getPackData().getNomiFeature());
+
         target_feature_box.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            if (!newValue.equalsIgnoreCase(oldValue)) {
-                target_feature_conf_btn.setDisable(false);
-            }
-            if (newValue != null) {
+            if (newValue != null && !newValue.equals(oldValue)) {
                 getMainManager().getValidationManager().setTargetFeature(newValue);
+                getMainManager().getValidationManager().setTargetFeatureSaved(false);
+                warn_label_selected_feature.setText("Target non salvato!");
+                setBadLabel(warn_label_selected_feature);
+                warn_label_selected_feature.setVisible(true);
+                target_feature_conf_btn.setDisable(false);
             }
             System.out.println("===== DEBUG SELEZIONE TARGET =====");
             System.out.println("Target Feature selected: " + getMainManager().getValidationManager().getTargetFeature());
             System.out.println("Target Feature object: " + getMainManager().getValidationManager().getTargetFeature().getClass());
             System.out.println("====================================");
         });
-        target_feature_box.getSelectionModel().select(0);
+        if (!target_feature_box.getItems().isEmpty()) {
+            target_feature_box.getSelectionModel().select(0);
+        }
     }
 
     public void onSaveTarget(MouseEvent mouseEvent) {

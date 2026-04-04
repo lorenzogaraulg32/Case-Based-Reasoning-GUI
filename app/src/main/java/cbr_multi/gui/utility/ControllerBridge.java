@@ -1,4 +1,4 @@
-package cbr_multi.gui.managers;
+package cbr_multi.gui.utility;
 
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.experiment.ExperimentController;
@@ -123,10 +123,10 @@ public interface ControllerBridge {
         if (cachedView != null) {
             ExperimentResult experimentResultController = (ExperimentResult) cachedView.getController();
             experimentResultController.setFields(inferences, retrived);
+            navigator.showExperimentResults();
         } else {
             navigator.showExperimentResults();
-            navigator.showFiles();
-            updateExperimentNewCaseTable(navigator);
+            experimentResultValuesInit(navigator, inferences, retrived);
         }
     }
 }

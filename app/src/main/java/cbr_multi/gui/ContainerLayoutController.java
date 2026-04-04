@@ -27,6 +27,7 @@ public class ContainerLayoutController extends ControllerGUI {
     public void setNav(Navigator nav) {
         super.setNav(nav);
         menuController.setNav(nav);
+        menuController.init();
     }
 
     public void setContent(Node node) {

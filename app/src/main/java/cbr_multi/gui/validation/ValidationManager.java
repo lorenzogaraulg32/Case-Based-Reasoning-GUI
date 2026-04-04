@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static cbr_multi.gui.ControllerGUI.setBadLabel;
 import static cbr_multi.gui.ControllerGUI.setGoodLabel;
-import static cbr_multi.gui.managers.StrategyValidator.*;
+import static cbr_multi.gui.utility.StrategyValidator.*;
 
 public class ValidationManager {
 

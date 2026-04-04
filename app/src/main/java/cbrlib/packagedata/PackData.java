@@ -410,7 +410,6 @@ public class PackData {
     /**
      * La applyRegOperators (o applyRegressionOperator)
      * Esegue più algoritmi di regressione sulla stessa lista di CaseResult.
-     *
      * @param caseResults casi da analizzare
      * @param nomeFeature nome della feature da inferire
      * @param algo_clf lista di algoritmi di regressione

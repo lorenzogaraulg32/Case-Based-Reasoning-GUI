@@ -2,7 +2,7 @@ package cbr_multi.gui.files;
 
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ConfigManager;
-import cbr_multi.gui.managers.ControllerBridge;
+import cbr_multi.gui.utility.ControllerBridge;
 import cbr_multi.gui.managers.FileManager;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import javafx.scene.control.Button;
@@ -13,8 +13,8 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 
-import static cbr_multi.gui.cambio_scene.AlertFactory.incompatibleFileAlert;
-import static cbr_multi.gui.cambio_scene.AlertFactory.invalidFileAlert;
+import static cbr_multi.gui.utility.AlertFactory.incompatibleFileAlert;
+import static cbr_multi.gui.utility.AlertFactory.invalidFileAlert;
 
 public class FilesUploadController extends ControllerGUI implements ControllerBridge {
 

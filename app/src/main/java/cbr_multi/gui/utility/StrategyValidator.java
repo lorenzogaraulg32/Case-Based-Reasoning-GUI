@@ -1,4 +1,4 @@
-package cbr_multi.gui.managers;
+package cbr_multi.gui.utility;
 
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;

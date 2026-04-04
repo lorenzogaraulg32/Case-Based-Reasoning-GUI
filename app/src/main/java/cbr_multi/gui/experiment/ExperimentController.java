@@ -1,8 +1,8 @@
 package cbr_multi.gui.experiment;
 
 import cbr_multi.gui.ControllerGUI;
-import cbr_multi.gui.managers.ControllerBridge;
 import cbr_multi.gui.managers.ExperimentManager;
+import cbr_multi.gui.utility.ControllerBridge;
 import cbrlib.caso.Case;
 import cbrlib.caso.CaseResult;
 import cbrlib.packagedata.PackData;
@@ -64,6 +64,8 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
     public void init() {
         horizontalScrollingEnabler(new_case_scroll);
         retrivalStrategySectionInit();
+        //init inferenza con scelta classificazione
+        onClassificazioneSelected();
         warn_label.setText("");
         warn_label.setVisible(true);
         refresh();
@@ -227,7 +229,14 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
         radio_regressione.setSelected(false);
         isRegression = false;
         inferenceTypes.clear();
-        inferenceTypes.addAll(Classification.getAllSupportedTypes());
+        //filtro per omogeneità, in caso rimuovere per permettere di usarla come strategia di inferenzas
+        ArrayList<String> supported = new ArrayList<>();
+        for (String strat : Classification.getAllSupportedTypes()) {
+            if (!strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
+                supported.add(strat);
+            }
+        }
+        inferenceTypes.addAll(supported);
         inferenceSectionInit();
     }
 
@@ -237,16 +246,21 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
         radio_regressione.setSelected(true);
         isRegression = true;
         inferenceTypes.clear();
-        inferenceTypes.addAll(Regression.getAllSupportedTypes());
+        //filtro per omogeneità, in caso rimuovere per permettere di usarla come strategia di inferenza
+        ArrayList<String> supported = new ArrayList<>();
+        for (String strat : Regression.getAllSupportedTypes()) {
+            if (!strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
+                supported.add(strat);
+            }
+        }
+        inferenceTypes.addAll(supported);
         inferenceSectionInit();
     }
 
     private void inferenceSectionInit() {
         //di default selezioniamo la classificazione
-
-
         strategies_container.getChildren().clear();
-        getMainManager().getExperimentManager().getSelectedInferences().clear();
+        getMainManager().getExperimentManager().getPossibleInferences().clear();
         for (String inference : inferenceTypes) {
             strategies_container.getChildren().add(createNewInferenceCard(inference));
         }
@@ -266,7 +280,7 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
             cardController.setFields(inference, inferenceObj);
             cardController.setNav(getNav());
             card.getProperties().put("controller", cardController);
-            getMainManager().getExperimentManager().getSelectedInferences().add(cardController.getInferenceSettings());
+            getMainManager().getExperimentManager().getPossibleInferences().add(cardController.getInferenceSettings());
             return card;
         } catch (Exception e) {
             e.printStackTrace();
@@ -291,67 +305,80 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
 
         warn_label.setVisible(true);
         setBadLabel(warn_label);
-
+        /* come si crea il caso realmente
         HashMap<String, String> caso = getNewCaseFromTable();
         if (caso == null) {
             return;
         }
-        //ordino il caso
         String[] orderedValues = buildOrderedCaseValues(caso);
+        */
+
+        /*caso di test*/
+        HashMap<String, String> newCaseMap = new HashMap<>();
+
+        newCaseMap.put("age", "26");
+        newCaseMap.put("height", "181");
+        newCaseMap.put("weight", "74");
+        newCaseMap.put("team", "Bologna");
+        newCaseMap.put("experience_years", "5");
+        newCaseMap.put("preferred_foot", "right");
+        newCaseMap.put("skills", "passing-vision-control");
+        newCaseMap.put("injury_history", "none");
+        newCaseMap.put("speed", "7.4");
+        newCaseMap.put("stamina", "8.2");
+        newCaseMap.put("strength", "7.1");
+        newCaseMap.put("nationality", "Italy");
+        newCaseMap.put("contract_years", "4");
+        newCaseMap.put("market_value", "15.0");
+        newCaseMap.put("traits", "creative");
+        newCaseMap.put("passing_accuracy", "85");
+        newCaseMap.put("goals_last_season", "5");
+        newCaseMap.put("training_focus", "passing-vision");
+        newCaseMap.put("assists_last_season", "8");
+
+
+        String[] orderedValues = buildOrderedCaseValues(newCaseMap);
 
         //se il result è null la validazione è andata abuon fine, altrimenti mostro il msg di errore
         if (experimentManager.checkExperiment(orderedValues, packData, warn_label)) {
             setGoodLabel(warn_label);
             warn_label.setText("Esperimento in corso...");
-            //retrival
+
+            //caso nuovo usato per l'esperimento
             Case newCase = createCaseForExperiment(packData, orderedValues);
+
+            //risultati della retrival
             ArrayList<CaseResult> retrived = experimentManager.runRetrival(packData, newCase, warn_label);
+
+            if (retrived == null) {
+                return;
+            }
+
 
             if (isRegression) {
                 boolean esito = getMainManager().getExperimentManager().runRegressionExperiment(retrived, packData, warn_label);
                 if (!esito) {
+                    setBadLabel(warn_label);
                     return;
                 }
             } else {
                 boolean esito = getMainManager().getExperimentManager().runClassificationExperiment(retrived, packData, warn_label);
                 if (!esito) {
+                    setBadLabel(warn_label);
                     return;
                 }
             }
-            experimentResultValuesInit(getNav(), getMainManager().getExperimentManager().getSelectedInferences(), retrived);
-            getNav().showExperimentResults();
+
+            //redirect alla pagine di visualizzazione
+            experimentResultValuesInit(getNav(), getMainManager().getExperimentManager().getPossibleInferences(), retrived);
+
+            //notifica completamento
             warn_label.setText("Esperimento Completato!");
             setGoodLabel(warn_label);
         } else {
             //do nothing viene già stampato l'errore corrispondente
         }
     }
-
-    //display risultati inferenza
-
-        /* s
-        // tabella della targetFeature (risultato della previsione)
-        for(InferenceResult risultato : results)...{
-
-            // Chiamo entrambi i metodi che recuperano le mappe ciclo for e stampo
-            // Hashtable<String, String> stringResultInfo;
-            // Hashtable<String, Double> numericResultInfo;
-        }
-
-        //operatore di vista e omogeneità sono da fare scegliere ( recuperati da classi classificazione o regressione )
-
-        //stampo tutti i casi recuperati dal retrival ( ArrayList<CaseResult> converted )
-        //in una tabella
-        //in questa tabella per ogni caso recuperato, per ogni sua feature, visualizzo
-        la distanza rispetto al caso in input
-        operatore di vista calcola omogeneità e colora la tabella
-
-                //creo un altra tabella che ha il caso prototipale
-                //operatore di sintesi popola questa tabella
-                + valore numerico valori di vista
-
-        getResult() restituisce il valore della targetFeature del caso prototipale
-             */
 
 
     private Case createCaseForExperiment(PackData packData, String[] casoValues) {

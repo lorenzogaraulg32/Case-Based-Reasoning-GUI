@@ -43,8 +43,8 @@ public class Navigator {
             );
 
             Scene scene = new Scene(loader.load());
-            containerLayoutController = loader.getController();
-            containerLayoutController.setNav(this);
+            this.containerLayoutController = loader.getController();
+            this.containerLayoutController.setNav(this);
 
             stage.setScene(scene);
             stage.setMinHeight(HEIGHT);
@@ -110,7 +110,8 @@ public class Navigator {
 
 
     public void showExperimentResults() {
-        show("/ui/validation/experiment_result.fxml");
+        containerLayoutController.getMenuController().enableExperimentResultBtn();
+        show("/ui/experiment/experiment_result.fxml");
     }
 
     public Stage getStage() {

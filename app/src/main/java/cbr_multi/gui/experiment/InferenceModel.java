@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class InferenceModel {
     private String strategyName;
     private HashMap<String, TextField> mappaSettings = new HashMap<>();
-    private AtomicBoolean inferenceParameterSaved = new AtomicBoolean(false);
+    private final AtomicBoolean inferenceParameterSaved = new AtomicBoolean(false);
     private Strategy strategy;
     private boolean considered = false;
     private InferenceResult<?> result;
@@ -31,8 +31,8 @@ public class InferenceModel {
         return inferenceParameterSaved;
     }
 
-    public void setInferenceParameterSaved(AtomicBoolean inferenceParameterSaved) {
-        this.inferenceParameterSaved = inferenceParameterSaved;
+    public void setInferenceParameterSaved(boolean inferenceParameterSaved) {
+        this.inferenceParameterSaved.set(inferenceParameterSaved);
     }
 
     public Strategy getStrategy() {

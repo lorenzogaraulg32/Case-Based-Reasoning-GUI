@@ -75,7 +75,7 @@
                         <Insets top="-10.0" />
                     </VBox.margin>
                 </Separator>
-                <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="40.0" VBox.vgrow="NEVER">
+                <HBox maxWidth="1.7976931348623157E308" minHeight="20.0" spacing="40.0" VBox.vgrow="NEVER">
                     <RadioButton fx:id="radio_classificazione" mnemonicParsing="false" onMouseClicked="#onClassificazioneSelected" text="Classificazione">
                         <font>
                             <Font size="14.0" />
@@ -90,13 +90,16 @@
                   <Insets bottom="-20.0" />
                </padding>
                 </HBox>
-                <HBox fx:id="strategies_container" alignment="CENTER_LEFT" minHeight="175.0" spacing="80.0" VBox.vgrow="ALWAYS">
-                    <VBox.margin>
-                        <Insets top="10.0" />
-                    </VBox.margin>
-                </HBox>
+            <Separator prefWidth="200.0" />
+            <ScrollPane hbarPolicy="ALWAYS" maxHeight="185.0" minHeight="185.0" vbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+               <VBox.margin>
+                  <Insets bottom="10.0" top="10.0" />
+               </VBox.margin>
+               <content>
+                      <HBox fx:id="strategies_container" alignment="CENTER_LEFT" maxHeight="175.0" minHeight="175.0" />
+               </content>
+            </ScrollPane>
             </VBox>
-         <Separator prefWidth="200.0" styleClass="horizontal_blue" />
             <VBox alignment="TOP_CENTER" spacing="20.0" VBox.vgrow="NEVER">
                 <Label fx:id="warn_label" alignment="CENTER" styleClass="warning_label" text="Datapack non caricato, impossibile effettuare esperimenti" />
                 <Button fx:id="experiment_btn" mnemonicParsing="false" onMouseClicked="#onExperimentClick" styleClass="green_btn" text="Esegui Esperimento" />

@@ -1,6 +1,7 @@
 package cbr_multi.gui.managers;
 
 import cbr_multi.gui.cambio_scene.Navigator;
+import cbr_multi.gui.utility.ControllerBridge;
 import cbrlib.caso.loader.CaseLoaderCSV;
 import cbrlib.metadata.MetadataProprieta;
 import cbrlib.metadata.loader.MetadataLoaderJson;
@@ -17,8 +18,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static cbr_multi.gui.cambio_scene.AlertFactory.infoAlert;
-import static cbr_multi.gui.cambio_scene.AlertFactory.overrideAlert;
+import static cbr_multi.gui.utility.AlertFactory.infoAlert;
+import static cbr_multi.gui.utility.AlertFactory.overrideAlert;
 import static cbrlib.caso.loader.CaseLoaderCSV.CSV_SEPARETOR;
 
 /**

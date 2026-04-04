@@ -1,4 +1,4 @@
-package cbr_multi.gui.cambio_scene;
+package cbr_multi.gui.utility;
 
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;

@@ -4,6 +4,7 @@ import cbr_multi.gui.ControllerGUI;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.MouseEvent;
 
 /*
  * Controller per bottoni cambio scena
@@ -17,10 +18,11 @@ public class MenuController extends ControllerGUI {
     public Button experiment_btn;
     public Button validation_btn;
     public Label header;
+    public Button experiment_res_btn;
 
     @Override
     public void init() {
-
+        //experiment_res_btn.setDisable(true);
     }
 
     @Override
@@ -35,6 +37,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().remove("active");
+        experiment_res_btn.getStyleClass().remove("active");
         header.setText("Caricamento dei files");
     }
 
@@ -45,6 +48,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().remove("active");
+        experiment_res_btn.getStyleClass().remove("active");
         header.setText("Impostazione dei metadati");
     }
 
@@ -55,6 +59,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().add("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().remove("active");
+        experiment_res_btn.getStyleClass().remove("active");
         header.setText("Definizione dei ruoli");
     }
 
@@ -65,6 +70,7 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().add("active");
         validation_btn.getStyleClass().remove("active");
+        experiment_res_btn.getStyleClass().remove("active");
         header.setText("Esperimento");
     }
 
@@ -75,6 +81,23 @@ public class MenuController extends ControllerGUI {
         features_roles_btn.getStyleClass().remove("active");
         experiment_btn.getStyleClass().remove("active");
         validation_btn.getStyleClass().add("active");
+        experiment_res_btn.getStyleClass().remove("active");
         header.setText("Validazione");
+    }
+
+    public void onResultClicked() {
+        getNav().showExperimentResults();
+        experiment_res_btn.getStyleClass().add("active");
+        files_upload_btn.getStyleClass().remove("active");
+        metadata_settings_button.getStyleClass().remove("active");
+        features_roles_btn.getStyleClass().remove("active");
+        experiment_btn.getStyleClass().remove("active");
+        validation_btn.getStyleClass().remove("active");
+        header.setText("Risultati Esperimento");
+    }
+
+
+    public void enableExperimentResultBtn(){
+        experiment_res_btn.setDisable(false);
     }
 }

@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.*;
 
-import static cbr_multi.gui.cambio_scene.AlertFactory.infoAlert;
+import static cbr_multi.gui.utility.AlertFactory.infoAlert;
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus;
 import static cbr_multi.gui.metadata_settings.MetadataSettingsCardController.metadataStatus.*;
 

@@ -127,7 +127,6 @@ public abstract class ControllerGUI {
      * @return se è salvato o meno
      */
     protected boolean paramsSaved(Label warn_label, Button btn, String text) {
-
         warn_label.setText(text);
         setGoodLabel(warn_label);
         btn.setDisable(true);

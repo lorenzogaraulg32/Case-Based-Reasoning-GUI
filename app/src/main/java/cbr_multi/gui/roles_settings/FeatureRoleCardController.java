@@ -2,7 +2,7 @@ package cbr_multi.gui.roles_settings;
 
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ConfigManager;
-import cbr_multi.gui.managers.ControllerBridge;
+import cbr_multi.gui.utility.ControllerBridge;
 import cbrlib.metadata.Metadata;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;

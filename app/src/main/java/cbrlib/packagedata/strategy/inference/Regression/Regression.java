@@ -21,7 +21,7 @@ public abstract class Regression extends InferenceBase {
         ArrayList<Double> extractedValues = new ArrayList<>();
         for (CaseResult elm: analizeResult)
         {
-            Object value = elm.getFeatureResult(TargetFeature).getValore();
+            Object value = elm.getFeature(TargetFeature).getValore();
             if (! (value == null) )
             {
                 if ( !(value instanceof Double) )

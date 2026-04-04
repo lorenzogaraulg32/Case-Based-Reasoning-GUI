@@ -59,7 +59,7 @@ public class Omogeneity extends Classification {
         int AnalyzedElm = 0;
         for (CaseResult caseElm : analizeResult)
         {
-            Feature feature = caseElm.getFeatureResult(TargetFeature);
+            Feature feature = caseElm.getFeature(TargetFeature);
             if (feature.getValoreToString() != null)
             {
                 int tmp = frequencyMap.getOrDefault(feature.getValoreToString(), 0)+1;

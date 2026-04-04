@@ -51,7 +51,7 @@ public class MajorityVotingPesata extends Classification {
         //conto quante volte un valore compare in una determinata feature
         for (CaseResult caseResult : analizeResult)
         {
-            Feature featureType = caseResult.getFeatureResult(TargetFeature);
+            Feature featureType = caseResult.getFeature(TargetFeature);
 
             //tutti i valori contati devono non essere nulli
             if (featureType.getValoreToString() != null)

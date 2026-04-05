@@ -5,6 +5,7 @@ import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
@@ -12,6 +13,7 @@ import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Media_campionaria")
 @CommonName(name = "Media_campionaria")
+@OperatorInfo(Inference = true, Validation = true)
 public class MediaCampionaria extends Regression {
 
     public MediaCampionaria()

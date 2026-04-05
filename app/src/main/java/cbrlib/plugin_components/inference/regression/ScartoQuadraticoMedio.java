@@ -5,6 +5,7 @@ import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
@@ -15,6 +16,7 @@ import java.util.Set;
 
 @PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Scarto_Quadratico_Medio")
 @CommonName(name = "Scarto_Quadratico_Medio")
+@OperatorInfo(Inference = true)
 public class ScartoQuadraticoMedio extends Regression {
 
     public ScartoQuadraticoMedio() {super(); this.RequireParametersSet = true;}

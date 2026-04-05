@@ -2,6 +2,8 @@ package cbrlib.plugincomponentssystem.annotation.specification;
 
 public enum OperationType {
 
+    None("None"),
+
     //Inference Type
     InferenceClassification("Classification"),
     InferenceRegression("Regression"),

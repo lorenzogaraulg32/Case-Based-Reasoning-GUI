@@ -18,6 +18,7 @@ import cbrlib.packagedata.strategy.inference.classificazione.validation.Multicla
 import cbrlib.packagedata.strategy.inference.classificazione.validation.ValidationClassificationFoldsResults;
 import cbrlib.packagedata.strategy.retrival.RetrivalStrategy;
 import cbrlib.packagedata.strategy.validation.ValidationStrategy;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
 import cbrlib.plugincomponentssystem.annotation.SupportedOperation;
 import cbrlib.utils.Pair;
@@ -387,6 +388,7 @@ public class PackData {
             Logger.writeLogsErr("PackData", "this Feature has no metadata");
             throw new IllegalArgumentException("this Feature has no metadata");
         }
+        //check if feature is supported for classification
         else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.InferenceClassification)) )
         {
             Logger.writeLogsErr("PackData", "this Feature is not supported for Classification");
@@ -394,8 +396,16 @@ public class PackData {
             //comment this line for bypass
             throw new IllegalArgumentException("this Feature is not supported for Classification");
         }
+        //check if the Operator support inference
+        else if ( !(algo_clf.getClass().getAnnotation(OperatorInfo.class).Inference()) )
+        {
+            Logger.writeLogsErr("PackData", "this Operation is not supported for Classification");
 
-        //check if feature is a result feature
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Operation is not supported for Classification");
+        }
+
+        //check if feature is a result feature, can bypassed
         if ( this.featureUsage.get(TargetFeature) == null || ( onlyResultFeature && this.featureUsage.get(TargetFeature) != 2 ) )
         {
             Logger.writeLogsErr("PackData", "this Feature is not a Result Feature");
@@ -454,6 +464,14 @@ public class PackData {
             //comment this line for bypass
             throw new IllegalArgumentException("this Feature is not supported for Regression");
         }
+        //check if the Operator support inference
+        else if ( !(regCalc.getClass().getAnnotation(OperatorInfo.class).Inference()) )
+        {
+            Logger.writeLogsErr("PackData", "this Operation is not supported for Regression");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Operation is not supported for Regression");
+        }
 
         //check if feature is a result feature
         if ( this.featureUsage.get(TargetFeature) == null || ( onlyResultFeature && this.featureUsage.get(TargetFeature) != 2 ) )
@@ -499,6 +517,15 @@ public class PackData {
             //comment this line for bypass
             throw new IllegalArgumentException("this Feature is not supported for ValidationForClassification");
         }
+        //check if the Operator support inference
+        else if ( !(algo_clf.getClass().getAnnotation(OperatorInfo.class).Validation()) )
+        {
+            Logger.writeLogsErr("PackData", "this Operation is not supported for Classification");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Operation is not supported for Classification");
+        }
+
 
         //istanzio il risultato e inizializzo la variabile MatrixTemp
         ValidationClassificationFoldsResults results = new ValidationClassificationFoldsResults();
@@ -553,11 +580,11 @@ public class PackData {
      * @param nomeFeature nome della feature obiettivo
      * @param RtvlStrtg strategia di retrieval
      * @param strategy strategia di validazione
-     * @param algo_clf algoritmo di regressione
+     * @param regCalc algoritmo di regressione
      * @return risultati aggregati della validazione
      * @throws IllegalArgumentException se la feature non è valida o non supporta la regressione
      */
-    public ValidationRegressionFoldsResults validationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression algo_clf)
+    public ValidationRegressionFoldsResults validationForRegression(String nomeFeature, RetrivalStrategy RtvlStrtg, ValidationStrategy strategy, Regression regCalc)
     {
         //check compatibility with SupportedInference annotation
         Metadata config = this.metaData.get(nomeFeature);
@@ -572,6 +599,14 @@ public class PackData {
 
             //comment this line for bypass
             throw new IllegalArgumentException("this Feature is not supported for ValidationForRegression");
+        }
+        //check if the Operator support inference
+        else if ( !(regCalc.getClass().getAnnotation(OperatorInfo.class).Validation() ) )
+        {
+            Logger.writeLogsErr("PackData", "this Operation is not supported for Regression");
+
+            //comment this line for bypass
+            throw new IllegalArgumentException("this Operation is not supported for Regression");
         }
 
 
@@ -602,7 +637,7 @@ public class PackData {
                 ArrayList<CaseResult> ConvertedCase = fromCaseToCaseResult(knnResult);
 
                 //eseguire la Regressione con l'algoritmo specificato
-                Double InferenceResult = this.applyRegOperator(true,ConvertedCase, nomeFeature, algo_clf).getResult();
+                Double InferenceResult = this.applyRegOperator(true,ConvertedCase, nomeFeature, regCalc).getResult();
 
                 // confrontare il risultato con il suo actuale
                 Double RealValue = (Double) TestCase.getFeature(nomeFeature).getValore();

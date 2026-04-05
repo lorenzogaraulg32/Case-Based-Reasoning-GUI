@@ -73,6 +73,29 @@ public class RetriveAvailablePluginTest {
 
 
     @Test
+    void testClassificationStrategy()
+    {
+        ArrayList<String> ClassificationTypes = Classification.getAllSupportedTypes();
+        //System.out.println(ValidationTypes);
+
+        assertTrue(ClassificationTypes.contains("Majority Voting"));
+        assertTrue(ClassificationTypes.contains("Majority Voting pesato sulla distanza"));
+
+    }
+
+    @Test
+    void testClassificationFilteredStrategy()
+    {
+        ArrayList<String> ClassificationTypes = Classification.getAllSupportedTypes(true);
+        //System.out.println(ValidationTypes);
+
+        assertTrue(ClassificationTypes.contains("Majority Voting"));
+        assertTrue(ClassificationTypes.contains("Majority Voting pesato sulla distanza"));
+
+    }
+
+
+    @Test
     void testRegressionStrategy()
     {
         ArrayList<String> RegressionTypes = Regression.getAllSupportedTypes();
@@ -84,17 +107,16 @@ public class RetriveAvailablePluginTest {
 
     }
 
-
     @Test
-    void testClassificationStrategy()
+    void testRegressionFilteredStrategy()
     {
-        ArrayList<String> ClassificationTypes = Classification.getAllSupportedTypes();
+        ArrayList<String> RegressionTypes = Regression.getAllSupportedTypes(true);
         //System.out.println(ValidationTypes);
 
-        assertTrue(ClassificationTypes.contains("Majority Voting"));
-        assertTrue(ClassificationTypes.contains("Majority Voting pesato sulla distanza"));
-
+        assertTrue(RegressionTypes.contains("Media_campionaria"));
+        assertFalse(RegressionTypes.contains("Varianza_campionaria"));
     }
+
 
 
 

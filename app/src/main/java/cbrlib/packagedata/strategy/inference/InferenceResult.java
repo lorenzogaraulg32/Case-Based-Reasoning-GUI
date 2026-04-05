@@ -2,7 +2,7 @@ package cbrlib.packagedata.strategy.inference;
 
 import java.util.Hashtable;
 
-public class InferenceResult<T> {
+public class InferenceResult<T > {
 
 
     private final T result;

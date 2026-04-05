@@ -4,6 +4,7 @@ import cbrlib.caso.CaseResult;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
@@ -12,6 +13,7 @@ import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Varianza_campionaria")
 @CommonName(name = "Varianza_campionaria")
+@OperatorInfo(Inference = true)
 public class VarianzaCampionaria extends Regression {
 
     public VarianzaCampionaria() {super(); this.RequireParametersSet = true;}

@@ -9,22 +9,15 @@ import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.plugincomponentssystem.annotation.SupportedOperation;
 import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
-import javafx.geometry.Orientation;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.Separator;
+import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ExperimentResult extends ControllerGUI {
-
-    //campi grafici
-    public ChoiceBox<String> inference_box;
-    public VBox main_container;
-    public VBox case_numbers_container;
-    public VBox case_container;
 
     //risultati da visualizzare
     ArrayList<InferenceModel> inferences;
@@ -32,15 +25,52 @@ public class ExperimentResult extends ControllerGUI {
 
     //ciò che è attivo al momento
     InferenceModel activeInference;
-    ViewMode viewMode;
-    //nome feature  - colore
-    Map<String, String> omoColorMap = new HashMap<>();
-    Map<String, Double> omoValueMap = new HashMap<>();
+    Regression activeViewNumeric;
+    Classification activeViewCategoriche;
 
-    //enum per la view mode
-    private enum ViewMode {
-        RAW_VALUES,
-        OMOGENEITY,
+    //grafica generale
+    public ChoiceBox<String> inference_box;
+    public ScrollPane main_container;
+    public Label warn_label;
+    public Button show_res_btn;
+
+    //operatore di vista categorico
+    public ChoiceBox<String> op_vista_box_categoriche;
+    public VBox cat_container;
+    public Label warn_label_cat;
+    public Button cat_strat_btn;
+    public VBox cat_param_container;
+    public HashMap<String, TextField> catParameterFields = new HashMap<>();
+    private final AtomicBoolean catParametersSaved = new AtomicBoolean(false);
+
+    //operatore di vista numerico
+    public ChoiceBox<String> op_vista_box_numeriche;
+    public Label warn_label_num;
+    public Button numeric_strat_btn;
+    public VBox num_param_container;
+    public VBox num_container;
+    public HashMap<String, TextField> numericParameterFields = new HashMap<>();
+    private final AtomicBoolean numericParametersSaved = new AtomicBoolean(false);
+
+    //sezione risultati
+    public VBox result_container;
+    public VBox case_numbers_container;
+    public VBox case_container;
+
+    //nome feature - colore/valore
+    Map<String, String> viewColorMap = new HashMap<>();
+    Map<String, Double> viewValueMap = new HashMap<>();
+
+
+    @Override
+    public void init() {
+        choicheBoxInit();
+        result_container.setVisible(false);
+        warn_label.setText("");
+    }
+
+    @Override
+    public void refresh() {
     }
 
 
@@ -48,25 +78,32 @@ public class ExperimentResult extends ControllerGUI {
         main_container.setDisable(false);
         this.inferences = inferences;
         this.retrived = retrived;
-        viewMode = ViewMode.RAW_VALUES;
         choicheBoxPopulate();
 
 
         System.out.println(activeInference.getResults().getStringResultInfo());
         System.out.println(activeInference.getResults().getNumericResultInfo());
 
-        /*Usa activeInference.getResults() per mostrare:
+        /*
+        Usa activeInference.getResults() per mostrare:
         risultato target
         eventuali info finali
         */
 
     }
 
+
+
+
+    /*------------------------------------/
+              SEZIONE INFERENZE E
+              OPERATORI DI VISTA
+    /------------------------------------*/
+
     private void choicheBoxPopulate() {
+        //Inferenza
         inference_box.getItems().clear();
         activeInference = null;
-        //la visita dei risultati permette di vedere i risultati per ogni inferenza,
-        //quindi riempio un choice_box con quelle selezionate dall'utente quando esegue l'esperimento
         for (InferenceModel i : inferences) {
             if (i.isConsidered()) {
                 inference_box.getItems().add(i.getStrategyName());
@@ -75,10 +112,22 @@ public class ExperimentResult extends ControllerGUI {
         if (!inference_box.getItems().isEmpty()) {
             inference_box.getSelectionModel().select(0);
         }
+
+        //operatori di vista
+        op_vista_box_categoriche.getItems().clear();
+        activeViewCategoriche = null;
+        op_vista_box_categoriche.getItems().addAll(Classification.getAllSupportedTypes(false));
+        op_vista_box_categoriche.getSelectionModel().select(0);
+
+        op_vista_box_numeriche.getItems().clear();
+        activeViewNumeric = null;
+        op_vista_box_numeriche.getItems().addAll(Regression.getAllSupportedTypes(false));
+        op_vista_box_numeriche.getSelectionModel().select(0);
+
     }
 
     private void choicheBoxInit() {
-        //in base alla strategia scelta carico la tabella
+        //inference box
         inference_box.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null && !newVal.equals(oldVal)) {
                 activeInference = null;
@@ -90,33 +139,117 @@ public class ExperimentResult extends ControllerGUI {
                         }
                     }
                 }
-                if (activeInference != null) {
-                    loadCaseTable();
-                }
-
             }
         });
 
+        //operatori di vista
+        op_vista_box_categoriche.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && !newVal.equals(oldVal)) {
+                try {
+                    activeViewCategoriche = Classification.newClassificationStrategy(op_vista_box_categoriche.getSelectionModel().getSelectedItem());
+                    showSettings(cat_param_container,
+                            warn_label_cat,
+                            cat_strat_btn,
+                            catParametersSaved,
+                            catParameterFields,
+                            activeViewCategoriche
+                    );
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+
+        op_vista_box_numeriche.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && !newVal.equals(oldVal)) {
+                try {
+                    activeViewNumeric = Regression.newRegressionStrategy(op_vista_box_numeriche.getSelectionModel().getSelectedItem());
+                    showSettings(num_param_container,
+                            warn_label_num,
+                            numeric_strat_btn,
+                            numericParametersSaved,
+                            numericParameterFields,
+                            activeViewNumeric
+                    );
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
     }
 
-    /**
-     * Crea e colora la tabella dei casi recuperati
-     */
+    public void onSaveNum(MouseEvent mouseEvent) {
+        onSaveStrategy(activeViewNumeric,
+                numericParameterFields,
+                numericParametersSaved,
+                warn_label_num,
+                numeric_strat_btn);
+    }
+
+    public void onSaveCat(MouseEvent mouseEvent) {
+        onSaveStrategy(activeViewCategoriche,
+                catParameterFields,
+                catParametersSaved,
+                warn_label_cat,
+                cat_strat_btn);
+    }
+
+    //mettiamo che per visualizzare i risultati serve che le strategie siano scelte e aposto, poi con un pulsante diventano visualizzabili
+    public void showResults(MouseEvent mouseEvent) {
+        //altri check in caso da mettere qua!
+        warn_label.setVisible(true);
+        result_container.setVisible(false);
+        setBadLabel(warn_label);
+        //controllo vista categorica
+        if (!catParametersSaved.get()) {
+            warn_label.setText("Parametri visualizzazione categorica non salvati");
+            return;
+        }
+        //controllo vista numerica
+        if (!numericParametersSaved.get()) {
+            warn_label.setText("Parametri visualizzazione numerica non salvati");
+            return;
+        }
+        //controllo inferenza
+        if (activeInference == null) {
+            warn_label.setText("Inferenza non selezionata");
+            return;
+        }
+
+        if (retrived == null || retrived.isEmpty()) {
+            setBadLabel(warn_label);
+            warn_label.setText("Nessun caso recuperato.");
+            return;
+        }
+
+        setGoodLabel(warn_label);
+        warn_label.setText("Risultati calcolati!");
+        result_container.setVisible(true);
+        loadCaseTable();
+        //altri risultati da caricare qua!
+
+    }
+
+
+    /*------------------------------------/
+                TABELLA CASI
+    /------------------------------------*/
     private void loadCaseTable() {
         //clear delle mappe e dei container
-        omoColorMap.clear();
-        omoValueMap.clear();
+        viewColorMap.clear();
+        viewValueMap.clear();
         case_numbers_container.getChildren().clear();
         case_container.getChildren().clear();
 
         InferenceResult<?> risultato = activeInference.getResults();
         PackData packData = getMainManager().getConfigManager().getPackData();
 
-
         ArrayList<String> nomiFeature = packData.getNomiFeature();
 
         //creare header tabella, sono tutte label con lo stile specificato
         case_container.getChildren().add(createHeader());
+        //se le strategie di vista falliscono quà lo so già!
+
         //aggiungo l'angolo
         createCorner();
 
@@ -126,10 +259,7 @@ public class ExperimentResult extends ControllerGUI {
             Label number = new Label("CASO #" + i);
             number.getStyleClass().addAll("value", "header");
             case_numbers_container.getChildren().add(number);
-            Separator sep = new Separator(Orientation.HORIZONTAL);
-            sep.getStyleClass().addAll("horizontal_white");
-            case_numbers_container.getChildren().add(sep);
-
+            addHorizontalWhiteSeparator(case_numbers_container);
             HBox card = new HBox();
 
             //mostro valori delle features dei casi recuperati e coloro la cella in base all'omogeneità
@@ -138,14 +268,10 @@ public class ExperimentResult extends ControllerGUI {
                 value.getStyleClass().addAll("value");
                 card.getChildren().add(value);
                 parseColor(value, nome);
-                sep = new Separator(Orientation.VERTICAL);
-                sep.getStyleClass().addAll("vertical_gray_separator");
-                card.getChildren().add(sep);
+                addVerticalBlackSeparator(card);
             }
             case_container.getChildren().add(card);
-            sep = new Separator(Orientation.HORIZONTAL);
-            sep.getStyleClass().addAll("horizontal_black");
-            case_container.getChildren().add(sep);
+            addHorizontalBlackSeparator(case_container);
             i++;
 
         }
@@ -153,80 +279,6 @@ public class ExperimentResult extends ControllerGUI {
         int numberOfCaseAnalized = risultato.getAnalyzedPopulationInc();
         Object resultValue = risultato.getResult();
     }
-
-    private void parseColor(Label label, String nomeFeature) {
-        String omogeneityValue = omoColorMap.get(nomeFeature);
-        switch (omogeneityValue) {
-            case "High":
-                label.getStyleClass().addAll("value", "high");
-                break;
-            case "Medium":
-                label.getStyleClass().addAll("value", "medium");
-                break;
-            case "Low":
-                label.getStyleClass().addAll("value", "low");
-                break;
-        }
-
-    }
-
-    private HBox createHeader() {
-
-        System.out.println(retrived.size());
-
-        HBox header = new HBox();
-        header.getStyleClass().addAll("header");
-        ArrayList<String> nomiFeature = getMainManager().getConfigManager().getPackData().getNomiFeature();
-        for (String nome : nomiFeature) {
-            //devo escludere le feature che hanno ruolo 0.
-            getOmoForFeature(getMainManager().getConfigManager().getPackData(), retrived, nome);
-            Label nLabel = new Label(nome);
-            nLabel.getStyleClass().addAll("value", "header");
-            header.getChildren().add(nLabel);
-            Separator sep = new Separator(Orientation.VERTICAL);
-            sep.getStyleClass().addAll("vertical_white");
-            header.getChildren().add(sep);
-        }
-        return header;
-    }
-
-    private void createCorner() {
-        Label corner = new Label("CASI / FEATURE");
-        corner.getStyleClass().addAll("value", "header");
-        case_numbers_container.getChildren().add(corner);
-        Separator sep = new Separator(Orientation.HORIZONTAL);
-        sep.getStyleClass().addAll("horizontal_white");
-        case_numbers_container.getChildren().add(sep);
-    }
-
-
-//classificazione, livello di omogeneità è in StringResultinfo<>
-
-//display risultati inferenza
-
-        /*
-        tabella della targetFeature (risultato della previsione)
-        for(InferenceResult risultato : results)...{
-
-            // Chiamo entrambi i metodi che recuperano le mappe ciclo for e stampo
-            // Hashtable<String, String> stringResultInfo;
-            // Hashtable<String, Double> numericResultInfo;
-        }
-
-        //operatore di vista e omogeneità sono da fare scegliere ( recuperati da classi classificazione o regressione )
-
-        //stampo tutti i casi recuperati dal retrival ( ArrayList<CaseResult> converted )
-        //in una tabella
-        //in questa tabella per ogni caso recuperato, per ogni sua feature, visualizzo
-        la distanza rispetto al caso in input
-        operatore di vista calcola omogeneità e colora la tabella
-
-                //creo un altra tabella che ha il caso prototipale
-                //operatore di sintesi popola questa tabella
-                + valore numerico valori di vista
-
-        getResult() restituisce il valore della targetFeature del caso prototipale
-             */
 
 
     /**
@@ -236,18 +288,7 @@ public class ExperimentResult extends ControllerGUI {
      * @param retrieved   il risultato della retrival
      * @param nomeFeature la feature sulla quale calcolare l'omogeneità
      */
-    public void getOmoForFeature(PackData packData, ArrayList<CaseResult> retrieved, String nomeFeature) {
-
-        if (retrieved == null || retrieved.isEmpty()) {
-            System.out.println("Nessun caso recuperato.");
-            return;
-        }
-
-        //creo le strategie di inferenza omogeneità per il calcolo
-        Classification omogeneityClf = new cbrlib.plugin_components.inference.classificazione.Omogeneity();
-        omogeneityClf.setParameter(new HashMap<>());
-        Regression omogeneityReg = new cbrlib.plugin_components.inference.regression.Omogeneity();
-        omogeneityReg.setParameter(new HashMap<>());
+    public void getVistaParametesrFeature(PackData packData, ArrayList<CaseResult> retrieved, String nomeFeature) {
 
         //recupero il metadato
         Metadata metadata = packData.getMetadataByNome(nomeFeature);
@@ -261,7 +302,7 @@ public class ExperimentResult extends ControllerGUI {
         try {
             // FEATURE CATEGORICA
             if (supportedTypes.contains(OperationType.InferenceClassification)) {
-                InferenceResult<String> result = packData.applyClasOperator(false, retrieved, nomeFeature, omogeneityClf);
+                InferenceResult<String> result = packData.applyClasOperator(false, retrieved, nomeFeature, activeViewCategoriche);
 
                 if (result == null) System.out.println(nomeFeature + " -> risultato nullo");
 
@@ -273,14 +314,14 @@ public class ExperimentResult extends ControllerGUI {
                 if (numericInfo != null) {
                     numeric = numericInfo.get("Omogenity_number");
                 }
-                omoColorMap.put(nomeFeature, level);
-                omoValueMap.put(nomeFeature, numeric);
+                viewColorMap.put(nomeFeature, level);
+                viewValueMap.put(nomeFeature, numeric);
                 //stampa debug
                 System.out.println(nomeFeature + " [CATEGORICA] -> livello: " + level + ", valore: " + numeric);
             }
             // FEATURE NUMERICA
             else if (supportedTypes.contains(OperationType.InferenceRegression)) {
-                InferenceResult<Double> result = packData.applyRegOperator(false, retrieved, nomeFeature, omogeneityReg);
+                InferenceResult<Double> result = packData.applyRegOperator(false, retrieved, nomeFeature, activeViewNumeric);
 
                 if (result == null) System.out.println(nomeFeature + " -> risultato nullo");
 
@@ -293,28 +334,81 @@ public class ExperimentResult extends ControllerGUI {
                     level = stringInfo.get("Omogenity_Level");
                 }
 
-                omoColorMap.put(nomeFeature, level);
-                omoValueMap.put(nomeFeature, numeric);
+                viewColorMap.put(nomeFeature, level);
+                viewValueMap.put(nomeFeature, numeric);
                 //stampa debug
                 System.out.println(nomeFeature + " [NUMERICA] -> livello: " + level + ", valore: " + numeric);
             } else {
                 System.out.println(nomeFeature + " -> feature non supportata né per classification né per regression");
             }
 
+
         } catch (Exception e) {
             System.out.println(nomeFeature + " -> errore nel calcolo omogeneità: " + e.getMessage());
+
+            //! Questo è il workaroud per quando l'utente sceglie strategie che non hanno colorazione/valori nelle mappe,
+            //! quindi in teoria non sono ancora supportate come operatori di vista
+            warn_label.setText("Startegie scelte non supportate dal sistema");
+            setBadLabel(warn_label);
         }
     }
 
-
-    @Override
-    public void init() {
-        choicheBoxInit();
+    private void parseColor(Label label, String nomeFeature) {
+        try {
+            String v = viewColorMap.get(nomeFeature);
+            switch (v) {
+                case "High":
+                    label.getStyleClass().addAll("value", "high");
+                    break;
+                case "Medium":
+                    label.getStyleClass().addAll("value", "medium");
+                    break;
+                case "Low":
+                    label.getStyleClass().addAll("value", "low");
+                    break;
+            }
+        } catch (Exception e) {
+            //se finiamo qua vuol dire che nella mappa dei colori non è presente alcun valore per la feature, quindi semplicemente return
+            warn_label.setText("Vista non supportata per alcune features");
+            warn_label.setVisible(true);
+            setBadLabel(warn_label);
+        }
     }
 
-    @Override
-    public void refresh() {
-        //pluto
+    private HBox createHeader() {
+        HBox header = new HBox();
+        header.getStyleClass().addAll("header");
+        ArrayList<String> nomiFeature = getMainManager().getConfigManager().getPackData().getNomiFeature();
+        for (String nome : nomiFeature) {
+            //devo escludere le feature che hanno ruolo 0.
+            getVistaParametesrFeature(getMainManager().getConfigManager().getPackData(), retrived, nome);
+            Label nLabel = new Label(nome);
+            nLabel.getStyleClass().addAll("value", "header");
+            header.getChildren().add(nLabel);
+            addVerticalWhiteSeparator(header);
+        }
+        return header;
     }
+
+    private void createCorner() {
+        Label corner = new Label("CASI / FEATURE");
+        corner.getStyleClass().addAll("value", "header");
+        case_numbers_container.getChildren().add(corner);
+        addHorizontalWhiteSeparator(case_numbers_container);
+    }
+
+
+//classificazione, livello di omogeneità è in StringResultinfo<>
+
+//display risultati inferenza
+/*
+
+                //creo un altra tabella che ha il caso prototipale
+                //operatore di sintesi popola questa tabella
+                + valore numerico valori di vista
+
+        getResult() restituisce il valore della targetFeature del caso prototipale
+             */
+
 
 }

@@ -211,6 +211,18 @@ public abstract class ControllerGUI {
         table.getChildren().add(separator);
     }
 
+    public static void addHorizontalWhiteSeparator(VBox table) {
+        Separator separator = new Separator(Orientation.HORIZONTAL);
+        separator.getStyleClass().add("horizontal_white");
+        table.getChildren().add(separator);
+    }
+
+    public static void addVerticalWhiteSeparator(HBox table) {
+        Separator separator = new Separator(Orientation.VERTICAL);
+        separator.getStyleClass().add("vertical_white");
+        table.getChildren().add(separator);
+    }
+
     //blocca lo scrolling verticale e abilita quello orizzontale
     public static void horizontalScrollingEnabler(ScrollPane scroll) {
         scroll.addEventFilter(ScrollEvent.SCROLL, event -> {

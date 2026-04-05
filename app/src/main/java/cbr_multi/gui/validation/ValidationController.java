@@ -87,10 +87,8 @@ public class ValidationController extends ControllerGUI {
 
         if (validationManager.checkValidationRequisites(warn_label, getMainManager())) {
 
-
             Hashtable<String, Integer> oldRoles = new Hashtable<>();
             PackData packData = getMainManager().getConfigManager().getPackData();
-
 
             try {
                 //1 reset del packdata con salvataggio vecchi valori
@@ -123,18 +121,8 @@ public class ValidationController extends ControllerGUI {
                     showValidationClassificationResultsGenerics(res, result_container);
                     result_container.getChildren().add(new Separator(Orientation.HORIZONTAL));
                     result_container.getChildren().add(showClassAndMatrix(res));
-                    System.out.println("Branch eseguito: CLASSIFICATION");
-                    System.out.println("===== DEBUG RISULTATO VALIDAZIONE =====");
-                    System.out.println("Result object: " + result);
-                    System.out.println("Result class: " + (result != null ? result.getClass().getName() : "null"));
-                    System.out.println("=======================================");
                 } else if (result instanceof ValidationRegressionFoldsResults res) {
                     showValidationRegressionResults(res, result_container);
-                    System.out.println("Branch eseguito: REGRESSION");
-                    System.out.println("===== DEBUG RISULTATO VALIDAZIONE =====");
-                    System.out.println("Result object: " + result);
-                    System.out.println("Result class: " + (result != null ? result.getClass().getName() : "null"));
-                    System.out.println("=======================================");
                 } else {
                     System.out.println("ERRORE: inferenceStrategy non è né Classification né Regression");
                     throw new Exception("Errore durante il rilevamento delle classe dei risultati");
@@ -197,14 +185,6 @@ public class ValidationController extends ControllerGUI {
                                 getMainManager().getValidationManager().getValidationParametersSaved(),
                                 getMainManager().getValidationManager().getValidationParamFields(),
                                 getMainManager().getValidationManager().getValidationStrategy());
-                        System.out.println("===== DEBUG SELEZIONE VALIDAZIONE =====");
-                        System.out.println("validazione name selected: " + newValue);
-                        System.out.println("validazione object: " + getMainManager().getValidationManager().getValidationStrategy());
-                        System.out.println("validazione class: " +
-                                (getMainManager().getValidationManager().getValidationStrategy() != null
-                                        ? getMainManager().getValidationManager().getValidationStrategy().getClass().getName()
-                                        : "null"));
-                        System.out.println("====================================");
                     } catch (Exception e) {
                         //l'eccezione è solo quando arriva null al metodo che crea la nuova validation strategy
                         System.out.println("La strategia di validazione e' nulla!");
@@ -301,15 +281,6 @@ public class ValidationController extends ControllerGUI {
                                 getMainManager().getValidationManager().getRetrivalParametersSaved(),
                                 getMainManager().getValidationManager().getRetrivalParameterFields(),
                                 getMainManager().getValidationManager().getRetrivalStrategy());
-                        System.out.println("===== DEBUG SELEZIONE RETRIVAL =====");
-
-                        System.out.println("Retrival name selected: " + newValue);
-                        System.out.println("Retrival object: " + getMainManager().getValidationManager().getRetrivalStrategy());
-                        System.out.println("Retrival class: " +
-                                (getMainManager().getValidationManager().getRetrivalStrategy() != null
-                                        ? getMainManager().getValidationManager().getRetrivalStrategy().getClass().getName()
-                                        : "null"));
-                        System.out.println("====================================");
                     } catch (Exception e) {
                         System.out.println("La strategia di retrival e' nulla!");
                         e.printStackTrace();
@@ -355,16 +326,6 @@ public class ValidationController extends ControllerGUI {
                                 getMainManager().getValidationManager().getInferenceParameterFields(),
                                 getMainManager().getValidationManager().getInferenceStrategy()
                         );
-                        System.out.println("===== DEBUG SELEZIONE INFERENZA =====");
-                        System.out.println("Radio classificazione selezionato: " + radio_classificazione.isSelected());
-                        System.out.println("Radio regressione selezionato: " + radio_regressione.isSelected());
-                        System.out.println("Inference name selected: " + newValue);
-                        System.out.println("Inference object: " + getMainManager().getValidationManager().getInferenceStrategy());
-                        System.out.println("Inference class: " +
-                                (getMainManager().getValidationManager().getInferenceStrategy() != null
-                                        ? getMainManager().getValidationManager().getInferenceStrategy().getClass().getName()
-                                        : "null"));
-                        System.out.println("====================================");
                     } catch (Exception e) {
                         System.out.println("La strategia di inferenza è nulla!");
                         e.printStackTrace();

@@ -4,6 +4,7 @@ import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.caso.CaseResult;
@@ -13,6 +14,7 @@ import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.ClassificationComponent, commonName = "Majority Voting")
 @CommonName(name = "Majority Voting")
+@OperatorInfo(Inference = true, Validation = true)
 public class MajorityVoting extends Classification {
 
 

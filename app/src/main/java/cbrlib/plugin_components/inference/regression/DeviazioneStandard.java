@@ -4,6 +4,7 @@ import cbrlib.caso.CaseResult;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
@@ -12,6 +13,7 @@ import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Deviazione_Standard")
 @CommonName(name = "Deviazione_Standard")
+@OperatorInfo(Inference = true)
 public class DeviazioneStandard extends Regression {
 
     public DeviazioneStandard() { super(); this.RequireParametersSet = true; }

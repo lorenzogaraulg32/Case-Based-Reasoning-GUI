@@ -6,6 +6,7 @@ import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
@@ -13,6 +14,7 @@ import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Omogeneita")
 @CommonName(name = "Omogeneita")
+@OperatorInfo(Inference = true)
 public class Omogeneity extends Regression {
 
     public Omogeneity() {super();}

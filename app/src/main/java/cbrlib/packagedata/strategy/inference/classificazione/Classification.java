@@ -5,6 +5,7 @@ import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
@@ -42,7 +43,6 @@ public abstract class Classification extends InferenceBase {
     }
 
 
-
     /**
      * this function return the name of all Supported Type of RegressionComponent
      * @return ArrayList<String> where String is the name of one of supported types
@@ -51,6 +51,13 @@ public abstract class Classification extends InferenceBase {
     {
         return LoaderPluginable.getCommonName(PluginableType.ClassificationComponent.label);
     }
+
+
+    public static ArrayList<String> getAllSupportedTypes(Boolean OnlySupportValidation)
+    {
+        return getFilteredSupportedTypes(PluginableType.ClassificationComponent, OnlySupportValidation);
+    }
+
 
     /**
      *

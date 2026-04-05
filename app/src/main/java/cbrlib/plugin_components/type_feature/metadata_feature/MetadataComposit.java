@@ -29,7 +29,7 @@ public class MetadataComposit extends MetadataBase {
         String rang = conf.range;
 
 
-        this.range = new ArrayList<String>();
+        this.range = new ArrayList<>();
         //System.out.println("range: " + rang.length());
 
         if ((rang != null) && !(conf.range.isBlank())) {

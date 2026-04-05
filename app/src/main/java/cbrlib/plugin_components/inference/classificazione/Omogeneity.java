@@ -7,6 +7,7 @@ import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.plugincomponentssystem.annotation.CommonName;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.PluginableItem;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
@@ -14,6 +15,7 @@ import java.util.*;
 
 @PluginableItem(typeAddon = PluginableType.ClassificationComponent, commonName = "Omogeneita")
 @CommonName(name = "Omogeneita")
+@OperatorInfo(Inference = true)
 public class Omogeneity extends Classification {
 
     public Omogeneity() {super();}

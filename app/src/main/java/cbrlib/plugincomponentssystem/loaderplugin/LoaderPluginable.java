@@ -127,7 +127,6 @@ public class LoaderPluginable {
     public static ArrayList<String> getCommonName (String name)
     {
         LocalLoadPluginable();
-
         //assert (pluginableItem != null);
 
         return new ArrayList<String>( pluginableItem.get(name).keySet() );

@@ -5,6 +5,7 @@ import cbrlib.logging_exception.logger.Logger;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
+import cbrlib.plugincomponentssystem.annotation.OperatorInfo;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
 
@@ -73,6 +74,22 @@ public abstract class Regression extends InferenceBase {
     {
         return LoaderPluginable.getCommonName(PluginableType.RegressionComponent.label);
     }
+
+
+    /**
+     * Retrieves all supported types of regression components based on the specified validation support condition.
+     *
+     * @param OnlySupportValidation a boolean flag indicating whether to include only types that support validation.
+     *                             If true, only types with validation support will be included; otherwise, all types are included regardless of validation.
+     * @return an ArrayList of strings representing the names of supported regression component types.
+     */
+    public static ArrayList<String> getAllSupportedTypes(Boolean OnlySupportValidation)
+    {
+        return getFilteredSupportedTypes(PluginableType.RegressionComponent, OnlySupportValidation);
+    }
+
+
+
 
     /**
      *

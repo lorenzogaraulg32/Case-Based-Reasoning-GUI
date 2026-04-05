@@ -93,24 +93,10 @@ public class ValidationController extends ControllerGUI {
 
 
             try {
-
-                System.out.println("===== VALIDATION DEBUG START =====");
-                System.out.println("PackData null? " + (packData == null));
-                System.out.println("Target feature: " + validationManager.getTargetFeature());
-
-                System.out.println("Inference object: " + validationManager.getInferenceStrategy());
-                System.out.println("Inference class: " + (validationManager.getInferenceStrategy() != null ? validationManager.getInferenceStrategy().getClass().getName() : "null"));
-
-                System.out.println("Retrival object: " + validationManager.getRetrivalStrategy());
-                System.out.println("Retrival class: " + (validationManager.getRetrivalStrategy() != null ? validationManager.getRetrivalStrategy().getClass().getName() : "null"));
-
-                System.out.println("Validation object: " + validationManager.getValidationStrategy());
-                System.out.println("Validation class: " + (validationManager.getValidationStrategy() != null ? validationManager.getValidationStrategy().getClass().getName() : "null"));
-                System.out.println("==================================");
-
-
                 //1 reset del packdata con salvataggio vecchi valori
                 oldRoles = packData.getAllFeaturesUsage();
+
+                //imposto come soluzione quella scelta dall'utente in questa pagina
                 packData.resetAllFeaturesUsage();
                 packData.setUsageFeature(getMainManager().getValidationManager().getTargetFeature(), 2);
 
@@ -177,7 +163,7 @@ public class ValidationController extends ControllerGUI {
                 warn_label.setVisible(true);
                 setBadLabel(warn_label);
             } finally {
-                //indipendentemente dall'esito devo ripristinale lo stato del datapack così da rimanere coerente con la schermata esperimento e ruolo features!
+                //infine indipendentemente dall'esito devo ripristinare lo stato del datapack così da rimanere coerente con la schermata esperimento e ruolo features!
                 packData.resetAllFeaturesUsage();
                 for (String feature : packData.getNomiFeature()) {
                     Integer oldValue = oldRoles.get(feature);
@@ -395,14 +381,7 @@ public class ValidationController extends ControllerGUI {
         radio_classificazione.setSelected(true);
         radio_regressione.setSelected(false);
         inference_choice_box.getItems().clear();
-
-        ArrayList<String> supported = new ArrayList<>();
-        for (String strat : Classification.getAllSupportedTypes()) {
-            if (!strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
-                supported.add(strat);
-            }
-        }
-        inference_choice_box.getItems().addAll(supported);
+        inference_choice_box.getItems().addAll(Classification.getAllSupportedTypes(true));
         inference_choice_box.getSelectionModel().select(0);
     }
 
@@ -411,13 +390,7 @@ public class ValidationController extends ControllerGUI {
         radio_classificazione.setSelected(false);
         radio_regressione.setSelected(true);
         inference_choice_box.getItems().clear();
-        ArrayList<String> supported = new ArrayList<>();
-        for (String strat : Regression.getAllSupportedTypes()) {
-            if (!strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
-                supported.add(strat);
-            }
-        }
-        inference_choice_box.getItems().addAll(supported);
+        inference_choice_box.getItems().addAll(Regression.getAllSupportedTypes(true));
         inference_choice_box.getSelectionModel().select(0);
     }
 

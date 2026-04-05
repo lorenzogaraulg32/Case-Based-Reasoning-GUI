@@ -19,10 +19,10 @@
         <Separator orientation="VERTICAL" prefHeight="200.0" styleClass="vertical_white" />
         <Button fx:id="experiment_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onExperimentClicked" styleClass="menu_btn" text="Esperimento" />
         <Separator orientation="VERTICAL" prefHeight="200.0" styleClass="vertical_white" />
-        <Button fx:id="validation_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onValidationClicked" styleClass="menu_btn" text="Validazione" />
-        <Separator orientation="VERTICAL" prefHeight="200.0" styleClass="vertical_white" />
       <Button fx:id="experiment_res_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onResultClicked" styleClass="menu_btn" text="Risultati Esperimento" />
       <Separator orientation="VERTICAL" prefHeight="200.0" styleClass="vertical_white" />
+        <Button fx:id="validation_btn" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#onValidationClicked" styleClass="menu_btn" text="Validazione" />
+        <Separator orientation="VERTICAL" prefHeight="200.0" styleClass="vertical_white" />
 
     </HBox>
     <Label fx:id="header" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="title" text="Header Text">

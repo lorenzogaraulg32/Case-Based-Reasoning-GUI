@@ -4,7 +4,6 @@ import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ConfigManager;
 import cbr_multi.gui.utility.ControllerBridge;
 import cbrlib.metadata.Metadata;
-import cbrlib.plugincomponentssystem.annotation.CommonName;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
@@ -173,20 +172,17 @@ public class FeatureRoleCardController extends ControllerGUI implements Controll
         if ("default".equalsIgnoreCase(distFunc)) return true;
 
         //recupero la classe che rappresenta tipo e funzione di distanza correnti
-        Class<?> tipoClass = tipiConsentiti.get(tipo);
         Class<?> distanceClass = distanceConsentiti.get(distFunc);
-        if (tipoClass == null || distanceClass == null) return false;
+        if (distanceClass == null) return false;
+
+        SupportedFeature supportedTypes = distanceClass.getAnnotation(SupportedFeature.class);
+        if (supportedTypes == null) return false;
 
         //recupero le annotazioni della classe
-        CommonName tipoAnnotation = tipoClass.getAnnotation(CommonName.class);
-        SupportedFeature supportedTypes = distanceClass.getAnnotation(SupportedFeature.class);
-
-        if (tipoAnnotation == null || supportedTypes == null) return false;
-
-        //controllo se nei tipi supportati dalla funzione c'è il tipo selezionato
-        String metaName = tipoAnnotation.name();
-        for (String s : supportedTypes.value()) {
-            if (metaName.equalsIgnoreCase(s)) return true;
+        for (String supported : supportedTypes.value()) {
+            if (tipo.equalsIgnoreCase(supported)) {
+                return true;
+            }
         }
         return false;
     }

@@ -4,7 +4,6 @@ import cbr_multi.gui.ControllerGUI;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.input.MouseEvent;
 
 /*
  * Controller per bottoni cambio scena
@@ -22,7 +21,7 @@ public class MenuController extends ControllerGUI {
 
     @Override
     public void init() {
-        //experiment_res_btn.setDisable(true);
+        experiment_res_btn.setDisable(true);
     }
 
     @Override

@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 
-@PluginableItem(typeAddon = PluginableType.MetadataType)
+@PluginableItem(typeAddon = PluginableType.MetadataType, commonName = "stringa")
 @CommonName(name = "stringa")
 @SupportedOperation(SupportedType = {OperationType.InferenceClassification, OperationType.ValidationClassification})
 public class MetadataString extends MetadataBase {

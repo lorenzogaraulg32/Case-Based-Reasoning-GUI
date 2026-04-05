@@ -229,7 +229,7 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
         radio_regressione.setSelected(false);
         isRegression = false;
         inferenceTypes.clear();
-        //filtro per omogeneità, in caso rimuovere per permettere di usarla come strategia di inferenzas
+        //filtro per omogeneità, in caso rimuovere per permettere di usarla come strategia di inferenza
         ArrayList<String> supported = new ArrayList<>();
         for (String strat : Classification.getAllSupportedTypes()) {
             if (!strat.toLowerCase().contains("Omogeneita".toLowerCase())) {

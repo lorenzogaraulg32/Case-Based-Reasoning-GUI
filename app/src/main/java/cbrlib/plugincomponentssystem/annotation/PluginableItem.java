@@ -13,5 +13,6 @@ import java.lang.annotation.Target;
 public @interface PluginableItem {
 
     PluginableType typeAddon();
+    String commonName();
 
 }

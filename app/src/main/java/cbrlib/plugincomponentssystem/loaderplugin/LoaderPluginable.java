@@ -18,6 +18,7 @@ public class LoaderPluginable {
 
     public static void LoadPluginable() throws IOException
     {
+        //se pluginableItem allora inizia il caricamento
         if (pluginableItem == null)
         {
             pluginableItem = new Hashtable<>();
@@ -32,11 +33,11 @@ public class LoaderPluginable {
                 {
                     //System.out.println("analize class: "+component.getSimpleName());
 
-                    //         verifico la componente sia corretta                                       // verifico che sia presente l'annotazione CommonName
-                    if ( ( component.getAnnotation(PluginableItem.class).typeAddon().equals(tipo) ) && ( component.isAnnotationPresent(CommonName.class) ) )
+                    //         verifico la componente sia corretta
+                    if ( component.getAnnotation(PluginableItem.class).typeAddon().equals(tipo) )
                     {
-                        CommonName ann = component.getAnnotation(CommonName.class);
-                        components.put(ann.name(), component);
+                        PluginableItem ann = component.getAnnotation(PluginableItem.class);
+                        components.put(ann.commonName(), component);
                         //System.out.println("add class: "+ component.getSimpleName());
                     }
                 }

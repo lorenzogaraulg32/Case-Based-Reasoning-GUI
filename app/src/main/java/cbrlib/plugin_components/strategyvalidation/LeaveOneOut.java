@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Set;
 
-@PluginableItem(typeAddon = PluginableType.ValidationStrategy)
+@PluginableItem(typeAddon = PluginableType.ValidationStrategy, commonName = "LeaveOneOut")
 @CommonName(name = "LeaveOneOut")
 public class LeaveOneOut extends ValidationStrategy {
 

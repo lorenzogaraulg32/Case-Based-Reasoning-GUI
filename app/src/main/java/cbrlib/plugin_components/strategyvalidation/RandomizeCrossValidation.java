@@ -9,7 +9,7 @@ import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.ValidationStrategy)
+@PluginableItem(typeAddon = PluginableType.ValidationStrategy, commonName = "RandomizeCrossValidation")
 @CommonName(name = "RandomizeCrossValidation")
 public class RandomizeCrossValidation extends ValidationStrategy {
 

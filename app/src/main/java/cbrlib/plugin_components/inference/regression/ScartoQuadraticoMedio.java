@@ -13,7 +13,7 @@ import java.util.Collections;
 import java.util.Hashtable;
 import java.util.Set;
 
-@PluginableItem(typeAddon = PluginableType.RegressionComponent)
+@PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Scarto_Quadratico_Medio")
 @CommonName(name = "Scarto_Quadratico_Medio")
 public class ScartoQuadraticoMedio extends Regression {
 

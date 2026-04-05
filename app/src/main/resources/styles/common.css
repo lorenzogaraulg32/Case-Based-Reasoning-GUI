@@ -9,6 +9,15 @@
     -fx-border-width: 1 0 0 0;
 }
 
+.separator.vertical_gray_separator {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.separator.vertical_gray_separator .line {
+    -fx-border-color: #878787FF;
+    -fx-border-width: 0 1 0 0;
+}
 
 .separator.separator.horizontal_blue {
     -fx-padding: 0;

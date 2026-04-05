@@ -5,14 +5,34 @@
     -fx-max-height: 30px;
     -fx-min-height: 30px;
     -fx-pref-height: 30px;
+    -fx-text-fill: black;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-padding: 0 5 0 5;
 }
 
 .value.header {
-    -fx-pref-width: 115px;
-    -fx-min-width: 115px;
-    -fx-max-width: 115px;
-    -fx-max-height: 30px;
-    -fx-min-height: 30px;
-    -fx-pref-height: 30px;
     -fx-background-color: #0b0b64;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+
+.header {
+    -fx-background-color: #0b0b64;
+}
+
+.value.high {
+    -fx-background-color: #D0FFBC;
+}
+
+
+.value.medium {
+    -fx-background-color: #F7F4C5;
+}
+
+
+.value.low {
+    -fx-background-color: #ffb09c;
 }

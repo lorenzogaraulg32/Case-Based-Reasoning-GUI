@@ -18,7 +18,7 @@ import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.MetadataType)
+@PluginableItem(typeAddon = PluginableType.MetadataType, commonName = "numero")
 @CommonName(name = "numero")
 @SupportedOperation(SupportedType = {OperationType.InferenceRegression, OperationType.ValidationRegression})
 public class MetadataDouble extends MetadataBase {

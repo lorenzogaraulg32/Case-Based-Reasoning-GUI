@@ -9,7 +9,7 @@ import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.metadata.distance.FeatureDistanceFunction;
 import org.apache.commons.lang3.StringUtils;
 
-@PluginableItem(typeAddon = PluginableType.FeatureDistanceFunction)
+@PluginableItem(typeAddon = PluginableType.FeatureDistanceFunction, commonName = "Levenshtein")
 @CommonName(name = "Levenshtein")
 @SupportedFeature(value = {"stringa","composito"})
 public class LevenshteinDistance implements FeatureDistanceFunction

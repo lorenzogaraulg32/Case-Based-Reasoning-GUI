@@ -11,7 +11,7 @@ import cbrlib.utils.Pair;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.RetrivalStrategy)
+@PluginableItem(typeAddon = PluginableType.RetrivalStrategy, commonName = "RangeQuery")
 @CommonName(name = "RangeQuery")
 public class RangeQuery extends RetrivalStrategy {
 

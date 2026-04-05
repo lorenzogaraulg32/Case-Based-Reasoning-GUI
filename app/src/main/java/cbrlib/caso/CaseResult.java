@@ -64,13 +64,15 @@ public class CaseResult {
     //specific utility
 
     /**
-     * Restituisce i nomi di tutte le feature base.
-     * @return lista dei nomi delle feature base
+     * Restituisce true o false se la feature appartenente al gruppo base.
+     * @param nome nome della feature
+     * @return se la feature è una feature base true altrimenti false
      */
-    public Feature getFeatureBase(String nome)
+    public Boolean isFeatureBase(String nome)
     {
-        return this.featureBase.get(nome);
+        return this.featureBase.get(nome) != null;
     }
+
     /**
      * Restituisce i nomi di tutte le feature base.
      * @return lista dei nomi delle feature base
@@ -82,13 +84,13 @@ public class CaseResult {
 
 
     /**
-     * Restituisce una feature appartenente al gruppo risultato.
+     * Restituisce true o false se la feature appartenente al gruppo risultato.
      * @param nome nome della feature
-     * @return la feature se presente e classificata come risultato, altrimenti null
+     * @return se la feature è una feature risultato true altrimenti false
      */
-    public Feature getFeatureResult(String nome)
+    public Boolean isFeatureResult(String nome)
     {
-        return this.featureResult.get(nome);
+        return this.featureResult.get(nome) != null;
     }
     /**
      * Restituisce i nomi di tutte le feature risultato.

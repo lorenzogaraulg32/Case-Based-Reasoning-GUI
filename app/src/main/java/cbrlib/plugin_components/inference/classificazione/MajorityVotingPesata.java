@@ -11,7 +11,7 @@ import cbrlib.feature.Feature;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.ClassificationComponent)
+@PluginableItem(typeAddon = PluginableType.ClassificationComponent, commonName = "Majority Voting pesato sulla distanza")
 @CommonName(name = "Majority Voting pesato sulla distanza")
 public class MajorityVotingPesata extends Classification {
 
@@ -51,7 +51,7 @@ public class MajorityVotingPesata extends Classification {
         //conto quante volte un valore compare in una determinata feature
         for (CaseResult caseResult : analizeResult)
         {
-            Feature featureType = caseResult.getFeatureResult(TargetFeature);
+            Feature featureType = caseResult.getFeature(TargetFeature);
 
             //tutti i valori contati devono non essere nulli
             if (featureType.getValoreToString() != null)

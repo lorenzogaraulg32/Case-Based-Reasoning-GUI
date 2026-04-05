@@ -16,7 +16,7 @@ import com.google.gson.JsonObject;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.MetadataType)
+@PluginableItem(typeAddon = PluginableType.MetadataType, commonName = "composito")
 @CommonName(name = "composito")
 @SupportedOperation(SupportedType = {OperationType.InferenceClassification})
 public class MetadataComposit extends MetadataBase {

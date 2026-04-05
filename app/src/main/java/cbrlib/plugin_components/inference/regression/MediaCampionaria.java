@@ -10,7 +10,7 @@ import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.RegressionComponent)
+@PluginableItem(typeAddon = PluginableType.RegressionComponent, commonName = "Media_campionaria")
 @CommonName(name = "Media_campionaria")
 public class MediaCampionaria extends Regression {
 

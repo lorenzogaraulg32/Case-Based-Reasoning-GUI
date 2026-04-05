@@ -9,8 +9,10 @@ import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.plugincomponentssystem.annotation.SupportedOperation;
 import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
+import javafx.geometry.Orientation;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -101,17 +103,79 @@ public class ExperimentResult extends ControllerGUI {
      * Crea e colora la tabella dei casi recuperati
      */
     private void loadCaseTable() {
-        //clear delle mappe
+        //clear delle mappe e dei container
         omoColorMap.clear();
         omoValueMap.clear();
-
         case_numbers_container.getChildren().clear();
         case_container.getChildren().clear();
 
         InferenceResult<?> risultato = activeInference.getResults();
+        PackData packData = getMainManager().getConfigManager().getPackData();
+
+
+        ArrayList<String> nomiFeature = packData.getNomiFeature();
 
         //creare header tabella, sono tutte label con lo stile specificato
+        case_container.getChildren().add(createHeader());
+        //aggiungo l'angolo
+        createCorner();
+
+        int i = 1;
+        for (CaseResult retrivedCase : retrived) {
+            //aggiungo header verticale (numero caso)
+            Label number = new Label("CASO #" + i);
+            number.getStyleClass().addAll("value", "header");
+            case_numbers_container.getChildren().add(number);
+            Separator sep = new Separator(Orientation.HORIZONTAL);
+            sep.getStyleClass().addAll("horizontal_white");
+            case_numbers_container.getChildren().add(sep);
+
+            HBox card = new HBox();
+
+            //mostro valori delle features dei casi recuperati e coloro la cella in base all'omogeneità
+            for (String nome : nomiFeature) {
+                Label value = new Label(retrivedCase.getFeature(nome).getValoreToString());
+                value.getStyleClass().addAll("value");
+                card.getChildren().add(value);
+                parseColor(value, nome);
+                sep = new Separator(Orientation.VERTICAL);
+                sep.getStyleClass().addAll("vertical_gray_separator");
+                card.getChildren().add(sep);
+            }
+            case_container.getChildren().add(card);
+            sep = new Separator(Orientation.HORIZONTAL);
+            sep.getStyleClass().addAll("horizontal_black");
+            case_container.getChildren().add(sep);
+            i++;
+
+        }
+        //info: popolazione analizzata
+        int numberOfCaseAnalized = risultato.getAnalyzedPopulationInc();
+        Object resultValue = risultato.getResult();
+    }
+
+    private void parseColor(Label label, String nomeFeature) {
+        String omogeneityValue = omoColorMap.get(nomeFeature);
+        switch (omogeneityValue) {
+            case "High":
+                label.getStyleClass().addAll("value", "high");
+                break;
+            case "Medium":
+                label.getStyleClass().addAll("value", "medium");
+                break;
+            case "Low":
+                label.getStyleClass().addAll("value", "low");
+                break;
+        }
+
+    }
+
+    private HBox createHeader() {
+
+        System.out.println(retrived.size());
+
         HBox header = new HBox();
+        header.getStyleClass().addAll("header");
         ArrayList<String> nomiFeature = getMainManager().getConfigManager().getPackData().getNomiFeature();
         for (String nome : nomiFeature) {
             //devo escludere le feature che hanno ruolo 0.
@@ -119,57 +183,26 @@ public class ExperimentResult extends ControllerGUI {
             Label nLabel = new Label(nome);
             nLabel.getStyleClass().addAll("value", "header");
             header.getChildren().add(nLabel);
+            Separator sep = new Separator(Orientation.VERTICAL);
+            sep.getStyleClass().addAll("vertical_white");
+            header.getChildren().add(sep);
         }
-
-        case_container.getChildren().add(header);
-
-        //todo
-        int i = 0;
-        for (CaseResult retrivedCase : retrived) {
-            if (i == 0) {
-                //aggiungo l'angolo
-                Label corner = new Label("CASI / FEATURE");
-                corner.getStyleClass().addAll("value", "header");
-                case_numbers_container.getChildren().add(corner);
-            } else {
-                //aggiungo header verticale
-                Label number = new Label("CASO #" + i);
-                number.getStyleClass().addAll("value", "header");
-                case_numbers_container.getChildren().add(number);
-
-                HBox card = new HBox();
-
-                switch (viewMode) {
-                    case RAW_VALUES: {
-                        //mostro valori delle features dei casi recuperati e coloro la cella in base all'omogeneità
-                        for (String nome : nomiFeature) {
-                            Label Value = new Label(retrivedCase.getFeature(nome).getValoreToString());
-                            Value.getStyleClass().addAll("value");
-                            card.getChildren().add(Value);
-                        }
-                        return;
-                    }
-                    case OMOGENEITY:
-                        //mostro il valore numerico (probabilmente distanza) dei casi recuperati rispetto alla soluzione e coloro la cella in base all'omogeneità
-                        for (String nome : nomiFeature) {
-
-                        }
-                        return;
-
-                }
-            }
-            //info: popolazione analizzata
-            int numberOfCaseAnalized = risultato.getAnalyzedPopulationInc();
-            Object resultValue = risultato.getResult();
-            i++;
-        }
-
-
+        return header;
     }
 
-    //classificazione, livello di omogeneità è in StringResultinfo<>
+    private void createCorner() {
+        Label corner = new Label("CASI / FEATURE");
+        corner.getStyleClass().addAll("value", "header");
+        case_numbers_container.getChildren().add(corner);
+        Separator sep = new Separator(Orientation.HORIZONTAL);
+        sep.getStyleClass().addAll("horizontal_white");
+        case_numbers_container.getChildren().add(sep);
+    }
 
-    //display risultati inferenza
+
+//classificazione, livello di omogeneità è in StringResultinfo<>
+
+//display risultati inferenza
 
         /*
         tabella della targetFeature (risultato della previsione)

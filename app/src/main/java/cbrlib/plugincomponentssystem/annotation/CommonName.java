@@ -10,6 +10,7 @@ import java.lang.annotation.Target;
  * serve a mappare il nome della classe con un nome comune
  * da usare nei metadati esterni
  */
+@Deprecated
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface CommonName {

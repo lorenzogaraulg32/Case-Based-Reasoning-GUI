@@ -12,8 +12,8 @@ import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 
 import java.util.*;
 
-@PluginableItem(typeAddon = PluginableType.ClassificationComponent)
-@CommonName(name = "Omogeneita Classificazione")
+@PluginableItem(typeAddon = PluginableType.ClassificationComponent, commonName = "Omogeneita")
+@CommonName(name = "Omogeneita")
 public class Omogeneity extends Classification {
 
     public Omogeneity() {super();}
@@ -60,7 +60,7 @@ public class Omogeneity extends Classification {
         int AnalyzedElm = 0;
         for (CaseResult caseElm : analizeResult)
         {
-            Feature feature = caseElm.getFeatureResult(TargetFeature);
+            Feature feature = caseElm.getFeature(TargetFeature);
             if (feature.getValoreToString() != null)
             {
                 int tmp = frequencyMap.getOrDefault(feature.getValoreToString(), 0)+1;

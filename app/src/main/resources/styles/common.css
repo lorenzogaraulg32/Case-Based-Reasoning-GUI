@@ -251,4 +251,6 @@
     -fx-cursor: hand;
 }
 
-
+.collapse_all:hover {
+    -fx-cursor: hand;
+}

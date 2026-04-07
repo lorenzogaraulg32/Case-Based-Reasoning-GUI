@@ -78,4 +78,11 @@ public class Collapser {
         return icon;
     }
 
+    public boolean isCollapsed() {
+        return isCollapsed;
+    }
+
+    public void setCollapsed(boolean collapsed) {
+        isCollapsed = collapsed;
+    }
 }

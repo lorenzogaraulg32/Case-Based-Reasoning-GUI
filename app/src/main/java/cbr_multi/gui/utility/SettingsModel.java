@@ -36,7 +36,7 @@ public class SettingsModel {
     }
 
 
-    public void showSettings(AtomicBoolean isSaved, HashMap<String, TextField> mappaSettings, Strategy strategy) {
+    public void showSettings(AtomicBoolean isSaved, HashMap<String, TextField> mappaSettings, Strategy strategy, boolean label) {
         //clear del container e della mappa
         param_container.getChildren().clear();
         mappaSettings.clear();
@@ -61,7 +61,7 @@ public class SettingsModel {
 
         //creazione dei cmapi che compongono la sezione setttings con i loro listener
         for (String param : parametri) {
-            HBox hbox = createParameterSection(param);
+            HBox hbox = createParameterSection(param, label);
             TextField tf = getTextFieldFromHBox(hbox);
             if (tf == null) {
                 System.out.println("Errore impossibile, il tf è null!");
@@ -85,17 +85,19 @@ public class SettingsModel {
     /**
      * @return L'hbox che contiene gli elementi grafici utili per impostare i settings di tipo inferenza/retrival/validazione
      */
-    private HBox createParameterSection(String parametro) {
+    private HBox createParameterSection(String parametro, boolean isLabel) {
         HBox hbox = new HBox();
         hbox.getStyleClass().add("strategy_card");
-
-        Label label = new Label(parametro);
-        label.getStyleClass().add("strategy_card_label");
-
         TextField field = new TextField();
-        field.getStyleClass().add("strategy_card_field");
-
-        hbox.getChildren().add(label);
+        if (isLabel) {
+            field.getStyleClass().add("strategy_card_field");
+            Label label = new Label(parametro);
+            label.getStyleClass().add("strategy_card_label");
+            hbox.getChildren().add(label);
+        } else {
+            field.getStyleClass().add("strategy_card_field_small");
+            field.setPromptText(parametro);
+        }
         hbox.getChildren().add(field);
         return hbox;
     }

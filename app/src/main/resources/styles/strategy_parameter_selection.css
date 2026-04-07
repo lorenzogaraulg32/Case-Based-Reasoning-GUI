@@ -19,6 +19,11 @@
     -fx-pref-width: 150px
 }
 
+.strategy_card_field_small {
+    -fx-max-width: 130px;
+    -fx-min-width: 130px;
+    -fx-pref-width: 130px
+}
 
 .strategy_save_btn {
     -fx-background-color: red;

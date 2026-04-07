@@ -65,6 +65,8 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
     Collapser inferenceCollapser;
 
 
+    ArrayList<Collapser> allCollapser = new ArrayList<>();
+
     @Override
     public void init() {
         horizontalScrollingEnabler(new_case_scroll);
@@ -199,7 +201,7 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
                         retrivalSettingsModel = new SettingsModel(retrival_param_container, retrival_conf_btn, warn_label_retrival_strategy);
                         retrivalSettingsModel.showSettings(getMainManager().getExperimentManager().getRetrivalParametersSaved(),
                                 getMainManager().getExperimentManager().getRetrivalParameterFields(),
-                                getMainManager().getExperimentManager().getRetrivalStrategy());
+                                getMainManager().getExperimentManager().getRetrivalStrategy(), true);
                     } catch (Exception e) {
                         System.out.println("La strategia di retrival e' nulla!");
                         e.printStackTrace();
@@ -435,8 +437,30 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
         retrivalCollapser = new Collapser(retrival_section);
         inferenceCollapser = new Collapser(inference_section);
 
+        allCollapser.add(retrivalCollapser);
+        allCollapser.add(inferenceCollapser);
+
         retrivalCollapser.collapseViewSection(rc_btn);
         inferenceCollapser.collapseViewSection(ic_btn);
+    }
+
+
+    public void collapseBehaviourAll(MouseEvent mouseEvent) {
+        boolean atLeastOneExtended = false;
+        for (Collapser collapser : allCollapser) {
+            if (!collapser.isCollapsed()) {
+                atLeastOneExtended = true;
+                break;
+            }
+        }
+
+        for (Collapser collapser : allCollapser) {
+            collapser.setCollapsed(!atLeastOneExtended);
+        }
+
+        retrivalCollapser.collapseViewSection(rc_btn);
+        inferenceCollapser.collapseViewSection(ic_btn);
+
     }
 
 }

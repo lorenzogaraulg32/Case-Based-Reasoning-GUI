@@ -37,7 +37,8 @@ public class InferenceCard extends ControllerGUI {
         inferenceSettingsModel = new SettingsModel(inference_param_container, save_btn, warn_label);
         inferenceSettingsModel.showSettings(inferenceModel.getInferenceParameterSaved(),
                 inferenceModel.getMappaSettings(),
-                inferenceModel.getStrategy()
+                inferenceModel.getStrategy(),
+                true
         );
 
         //listener sul checkBox

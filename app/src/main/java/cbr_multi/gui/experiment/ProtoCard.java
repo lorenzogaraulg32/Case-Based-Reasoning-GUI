@@ -3,10 +3,8 @@ package cbr_multi.gui.experiment;
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.utility.Collapser;
 import cbr_multi.gui.utility.SettingsModel;
-import cbrlib.caso.CaseResult;
 import cbrlib.metadata.Metadata;
 import cbrlib.metadata.default_type.MetadataString;
-import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
@@ -17,10 +15,8 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -124,7 +120,8 @@ public class ProtoCard extends ControllerGUI {
                     settingsModel = new SettingsModel(param_container, save_btn, warn_label);
                     settingsModel.showSettings(paramSaved,
                             paramFields,
-                            selectedInference);
+                            selectedInference,
+                            false);
                     saveParam();
                 }
             }
@@ -167,7 +164,6 @@ public class ProtoCard extends ControllerGUI {
     public void collapseSection(MouseEvent mouseEvent) {
         collapser.collapseViewSection(c_btn);
     }
-
 
 
 }

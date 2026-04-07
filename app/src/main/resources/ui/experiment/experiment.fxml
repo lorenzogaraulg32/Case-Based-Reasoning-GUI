@@ -38,6 +38,13 @@
             </VBox>
 
             <Separator prefWidth="200.0" styleClass="horizontal_blue" />
+            <HBox alignment="TOP_RIGHT">
+                <padding>
+                    <Insets right="20.0"/>
+                </padding>
+                <Label fx:id="collapse_all" styleClass="collapse_all" onMouseClicked="#collapseBehaviourAll"
+                       text="expande/collapse all" textFill="RED" underline="true"/>
+            </HBox>
             <HBox spacing="10.0">
                 <Label styleClass="sub_title" text="Strategia di recupero" />
                 <Button fx:id="rc_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#collapseRetrivalSection" styleClass="collapse_button" />

@@ -11,11 +11,15 @@ import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.classificazione.Classification;
 import cbrlib.plugincomponentssystem.annotation.SupportedOperation;
 import cbrlib.plugincomponentssystem.annotation.specification.OperationType;
+import javafx.fxml.FXMLLoader;
+import javafx.geometry.Orientation;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -74,6 +78,7 @@ public class ExperimentResult extends ControllerGUI {
     public VBox retrived_container;
     public VBox retrived_vertical_header;
     public VBox retrived_value_container;
+    public ScrollPane case_scroll;
 
     //nome feature - colore/valore
     Map<String, String> viewColorMap = new HashMap<>();
@@ -81,27 +86,33 @@ public class ExperimentResult extends ControllerGUI {
 
     //----------- Prototipo -----------//
     public VBox prototype_container;
-    public VBox prototype_vertical_header;
-    public VBox prototype_value_container;
-    //nume feature - valore prototipale
-    private final Map<String, String> prototype = new HashMap<>();
+    public HBox proto_value_container;
+    public ScrollPane prototype_scroll;
 
+    //----------- Predizione -----------//
+    public VBox prediction_res_container;
+    public VBox pres_res_vertical_header;
+    public VBox prediction_value_container;
+    public ScrollPane prediction_scroll;
+    public HBox res_hbox;
 
     @Override
     public void init() {
+        horizontalScrollingEnabler(case_scroll);
+        horizontalScrollingEnabler(prototype_scroll);
+        horizontalScrollingEnabler(prediction_scroll);
         initCollapseBehaviour();
         choicheBoxInit();
-
-        //disattivo tutto quello che rappresenta la visione
         res_container.setVisible(false);
-
         warn_label.setText("");
+
+
     }
 
 
     @Override
     public void refresh() {
-
+        //do nothing
     }
 
     // Questo metodo viene chiamato solo quando si arriva alla schermata tramite un nuovo esperimento
@@ -111,15 +122,6 @@ public class ExperimentResult extends ControllerGUI {
         this.inferences = inferences;
         this.retrived = retrived;
         choicheBoxPopulate();
-
-
-
-        /*
-        Usa activeInference.getResults() per mostrare:
-        risultato target
-        eventuali info finali
-        */
-
     }
 
     /**
@@ -128,7 +130,6 @@ public class ExperimentResult extends ControllerGUI {
     public void showResults() {
         //altri check in caso da mettere qua!
         warn_label.setVisible(true);
-        retrived_container.setVisible(false);
         setBadLabel(warn_label);
         //controllo vista categorica
         if (!catParametersSaved.get()) {
@@ -154,15 +155,17 @@ public class ExperimentResult extends ControllerGUI {
 
         setGoodLabel(warn_label);
         warn_label.setText("Risultati calcolati!");
-        res_container.setVisible(false);
+        res_container.setVisible(true);
+
+        //casi recuperati
         loadCaseTable();
 
-        //todo:
-        // caricare il prototipo
-        // loadPrototype()
-        // caricare il risultato
-        // loadResTable()
-        // altri risultati da caricare qua!
+        //prototipo
+        loadPrototypeTable();
+
+        //risultato predizione
+        loadResTable();
+
 
     }
 
@@ -189,12 +192,24 @@ public class ExperimentResult extends ControllerGUI {
         //operatori di vista
         op_vista_box_categoriche.getItems().clear();
         activeViewCategoriche = null;
-        op_vista_box_categoriche.getItems().addAll(Classification.getAllSupportedTypes(false));
+        ArrayList<String> supportedClass = new ArrayList<>();
+        for (String strat : Classification.getAllSupportedTypes()) {
+            if (strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
+                supportedClass.add(strat);
+            }
+        }
+        op_vista_box_categoriche.getItems().addAll(supportedClass);
         op_vista_box_categoriche.getSelectionModel().select(0);
 
         op_vista_box_numeriche.getItems().clear();
         activeViewNumeric = null;
-        op_vista_box_numeriche.getItems().addAll(Regression.getAllSupportedTypes(false));
+        ArrayList<String> supportedReg = new ArrayList<>();
+        for (String strat : Regression.getAllSupportedTypes()) {
+            if (strat.toLowerCase().contains("Omogeneita".toLowerCase())) {
+                supportedReg.add(strat);
+            }
+        }
+        op_vista_box_numeriche.getItems().addAll(supportedReg);
         op_vista_box_numeriche.getSelectionModel().select(0);
 
     }
@@ -284,7 +299,10 @@ public class ExperimentResult extends ControllerGUI {
         //se le strategie di vista falliscono quà lo so già!
 
         //aggiungo l'angolo
-        createCorner();
+        Label corner = new Label("CASI / FEATURE");
+        corner.getStyleClass().addAll("value", "header");
+        retrived_vertical_header.getChildren().add(corner);
+        addHorizontalWhiteSeparator(retrived_vertical_header);
 
         int i = 1;
         for (CaseResult retrivedCase : retrived) {
@@ -308,10 +326,7 @@ public class ExperimentResult extends ControllerGUI {
             i++;
 
         }
-        //info: popolazione analizzata
-        InferenceResult<?> risultato = activeInference.getResults();
-        int numberOfCaseAnalized = risultato.getAnalyzedPopulationInc();
-        Object resultValue = risultato.getResult();
+
     }
 
     /**
@@ -327,9 +342,6 @@ public class ExperimentResult extends ControllerGUI {
         Metadata metadata = packData.getMetadataByNome(nomeFeature);
         //recupero l'operazione supportata
         SupportedOperation supportedOp = metadata.getClass().getAnnotation(SupportedOperation.class);
-        if (supportedOp == null) {
-            System.out.println(nomeFeature + " -> SupportedOperation assente, skip");
-        }
         var supportedTypes = Arrays.asList(supportedOp.SupportedType());
 
         try {
@@ -423,13 +435,6 @@ public class ExperimentResult extends ControllerGUI {
         return header;
     }
 
-    private void createCorner() {
-        Label corner = new Label("CASI / FEATURE");
-        corner.getStyleClass().addAll("value", "header");
-        retrived_vertical_header.getChildren().add(corner);
-        addHorizontalWhiteSeparator(retrived_vertical_header);
-    }
-
 
     /*------------------------------------/
                TABELLA PROTOTIPO
@@ -437,17 +442,9 @@ public class ExperimentResult extends ControllerGUI {
 
     private void loadPrototypeTable() {
         //pulizia
-        prototype_value_container.getChildren().clear();
-        prototype_vertical_header.getChildren().clear();
-        //riga 0 header
-        //riga 1 valori prototipali ( no target )
-        //riga 2 vista ( metrica descrittiva )
-    }
-
-    private void buildPrototype() {
-        //pulisco il vecchio prototipo
-        prototype.clear();
+        proto_value_container.getChildren().clear();
         PackData packData = getMainManager().getConfigManager().getPackData();
+        int i = 0;
         for (String nomeFeature : packData.getNomiFeature()) {
 
             //consideriamo solo le feature descrittive
@@ -455,15 +452,97 @@ public class ExperimentResult extends ControllerGUI {
             if (usage == null || usage != 1) {
                 continue;
             }
-
-            /*
-
-
             try {
-                InferenceResult<?> result = packData.applyClasOperator()
+                proto_value_container.getChildren().add(createProtoCard(nomeFeature, i));
+                addVerticalBlackSeparator(proto_value_container);
+            } catch (Exception e) {
+                System.out.println("path protocard sbagliato");
             }
-            */
+            i++;
         }
+    }
+
+    private AnchorPane createProtoCard(String nomeFeature, int i) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/experiment/proto_card.fxml"));
+        AnchorPane protoCard = fxmlLoader.load();
+        ProtoCard cardController = fxmlLoader.getController();
+        Metadata metadata = getMainManager().getConfigManager().getPackData().getMetadataByNome(nomeFeature);
+        cardController.setFields(nomeFeature, metadata, this);
+        cardController.setNav(getNav());
+        if (i % 2 == 0) {
+            protoCard.getStyleClass().add("card-even");
+        } else {
+            protoCard.getStyleClass().add("card-odd");
+        }
+        return protoCard;
+    }
+
+
+    /*------------------------------------/
+              RISULTATI PREDIZIONE
+    /------------------------------------*/
+    private void loadResTable() {
+        prediction_value_container.getChildren().clear();
+        pres_res_vertical_header.getChildren().clear();
+
+        if (activeInference == null || activeInference.getResults() == null) {
+            warn_label.setText("Nessun risultato disponibile");
+            setBadLabel(warn_label);
+            warn_label.setVisible(true);
+            return;
+
+        }
+
+        //recupero della predizione
+        Object res = activeInference.getResults().getResult();
+        String result = String.valueOf(res);
+
+        String target = "";
+
+        Hashtable<String, Integer> roles = getMainManager().getConfigManager().getPackData().getAllFeaturesUsage();
+        for (Map.Entry<String, Integer> entry : roles.entrySet()) {
+            if (entry.getValue() != null && entry.getValue() == 2) {
+                target = entry.getKey();
+                break;
+            }
+        }
+
+        //prima colonna
+
+
+        //angolo (riga 0)
+        Label corner = new Label("");
+        corner.getStyleClass().addAll("value", "header");
+        pres_res_vertical_header.getChildren().add(corner);
+        addHorizontalWhiteSeparator(pres_res_vertical_header);
+
+        //nome della strategia di inferenza (riga 1)
+        Label stratLabel = new Label(activeInference.getStrategyName());
+        stratLabel.getStyleClass().addAll("value", "header");
+        pres_res_vertical_header.getChildren().add(stratLabel);
+        addHorizontalWhiteSeparator(pres_res_vertical_header);
+
+        //seconda colonna
+        //nome della feature target
+        HBox header = new HBox();
+        header.getStyleClass().addAll("header");
+        Label featureNameLabel = new Label(target);
+        featureNameLabel.getStyleClass().addAll("value", "header");
+        header.getChildren().add(featureNameLabel);
+        addVerticalBlackSeparator(header);
+        prediction_value_container.getChildren().add(header);
+
+
+        //valore della predizione
+        HBox row = new HBox();
+        Label resLabel = new Label(result);
+        resLabel.getStyleClass().addAll("value");
+        row.getChildren().add(resLabel);
+        addVerticalBlackSeparator(row);
+        prediction_value_container.getChildren().add(row);
+        Separator sep = new Separator(Orientation.HORIZONTAL);
+        sep.getStyleClass().addAll("last_sep");
+        prediction_value_container.getChildren().add(sep);
 
     }
 
@@ -501,4 +580,14 @@ public class ExperimentResult extends ControllerGUI {
     public void setViewOperatorCollapsed(boolean viewOperatorCollapsed) {
         isViewOperatorCollapsed = viewOperatorCollapsed;
     }
+
+    public ArrayList<CaseResult> getRetrived() {
+        return retrived;
+    }
+
+    public void setRetrived(ArrayList<CaseResult> retrived) {
+        this.retrived = retrived;
+    }
+
+
 }

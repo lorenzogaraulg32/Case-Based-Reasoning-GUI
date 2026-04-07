@@ -11,16 +11,11 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<ScrollPane fx:id="main_container" fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentResult">
-    <VBox fx:id="settings_container" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" spacing="10.0">
+<ScrollPane fx:id="main_container" fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentResult">
+    <VBox fx:id="settings_container" maxHeight="1.7976931348623157E308" prefWidth="1000.0" spacing="10.0">
         <padding>
             <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
         </padding>
-        <HBox alignment="CENTER_LEFT" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" spacing="20.0">
-            <Label minWidth="150.0" styleClass="sub_title" text="Strategia Inferenza" />
-            <ChoiceBox fx:id="inference_box" prefHeight="30.0" prefWidth="150.0" />
-        </HBox>
-        <Separator prefWidth="200.0" />
         <HBox>
             <Label alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" minWidth="150.0" text="Operatori vista" textFill="GREEN">
               <font>
@@ -58,19 +53,17 @@
              </HBox>
             <Separator prefWidth="200.0" styleClass="horizontal_blue" />
          </VBox>
-      <HBox spacing="10.0">
-         <children>
-                <Label styleClass="sub_title" text="Numeriche" />
+        <HBox spacing="10.0">
+            <Label styleClass="sub_title" text="Numeriche" />
             <Button fx:id="nvc_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#collapseNumViewOperatorsSection" styleClass="collapse_button" />
-         </children>
-      </HBox>
+        </HBox>
           <Separator>
               <VBox.margin>
                   <Insets top="-10.0" />
               </VBox.margin>
           </Separator>
 
-         <VBox fx:id="num_container_vista" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
+               <VBox fx:id="num_container_vista" maxWidth="1.7976931348623157E308" minHeight="200.0" spacing="10.0">
              <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
                  <VBox.margin>
                      <Insets top="10.0" />
@@ -87,42 +80,76 @@
                  <VBox fx:id="num_param_container" maxWidth="1.7976931348623157E308" spacing="20.0" HBox.hgrow="ALWAYS" />
              </HBox>
    
-   
+         
             <Separator prefWidth="200.0" styleClass="horizontal_blue" />
          </VBox>
         <VBox alignment="CENTER" spacing="20.0">
             <Label fx:id="warn_label" styleClass="warning_label" text="Label" />
             <Button fx:id="show_res_btn" mnemonicParsing="false" onMouseClicked="#showResults" styleClass="red_btn" text="Visualizza Risultati" />
         </VBox>
-        <VBox fx:id="res_container" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" spacing="10.0">
+        <VBox fx:id="res_container" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0">
            <Separator prefWidth="200.0" />
             <VBox fx:id="retrived_container" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0">
                 <Label styleClass="sub_title" text="Casi recuperati" />
-                <Separator prefWidth="200.0" />
+                <Separator prefWidth="200.0">
+               <VBox.margin>
+                  <Insets top="-10.0" />
+               </VBox.margin>
+            </Separator>
                 <HBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS">
                     <VBox fx:id="retrived_vertical_header" />
-                    <ScrollPane fx:id="case_scroll" fitToWidth="true" hbarPolicy="ALWAYS" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" vbarPolicy="NEVER" HBox.hgrow="SOMETIMES">
+                    <ScrollPane fx:id="case_scroll" fitToHeight="true" fitToWidth="true" hbarPolicy="ALWAYS" maxHeight="1.7976931348623157E308" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
 
-                        <VBox fx:id="retrived_value_container" alignment="CENTER" maxHeight="1.7976931348623157E308" prefWidth="100.0" />
+                              <VBox fx:id="retrived_value_container" alignment="CENTER" maxHeight="1.7976931348623157E308" />
                     </ScrollPane>
                 </HBox>
                 <Separator prefWidth="200.0" />
+            <VBox.margin>
+               <Insets top="10.0" />
+            </VBox.margin>
             </VBox>
             <VBox fx:id="prototype_container" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0">
                 <Label styleClass="sub_title" text="Prototipo" />
+                <Separator prefWidth="200.0">
+               <VBox.margin>
+                  <Insets top="-10.0" />
+               </VBox.margin>
+            </Separator>
+                <ScrollPane fx:id="prototype_scroll" fitToHeight="true" fitToWidth="true" hbarPolicy="ALWAYS" maxHeight="1.7976931348623157E308" vbarPolicy="NEVER">
+                    <HBox fx:id="proto_value_container" />
+                </ScrollPane>
+            <Separator prefWidth="200.0" />
+            <VBox.margin>
+               <Insets top="10.0" />
+            </VBox.margin>
+            </VBox>
+            <VBox fx:id="prediction_res_container" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0">
+                <VBox.margin>
+                    <Insets top="10.0" />
+                </VBox.margin>
+                <Label styleClass="sub_title" text="Risultati" />
+                <Separator prefWidth="200.0">
+                    <VBox.margin>
+                        <Insets top="-10.0" />
+                    </VBox.margin>
+                </Separator>
+                <HBox alignment="CENTER_LEFT" maxHeight="50.0" minHeight="50.0" prefHeight="50.0" spacing="20.0">
+                    <Label minWidth="150.0" styleClass="sub_title" text="Strategia Inferenza" />
+                    <ChoiceBox fx:id="inference_box" prefHeight="30.0" prefWidth="150.0" />
+                </HBox>
                 <Separator prefWidth="200.0" />
-                <HBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308">
-                    <VBox fx:id="prototype_vertical_header" />
-                    <ScrollPane fx:id="prototype_scroll" fitToWidth="true" hbarPolicy="ALWAYS" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" vbarPolicy="NEVER" HBox.hgrow="SOMETIMES">
-                        <VBox fx:id="prototype_value_container" alignment="CENTER" maxHeight="1.7976931348623157E308" prefWidth="100.0" />
+                <HBox fx:id="res_hbox" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308">
+                    <VBox fx:id="pres_res_vertical_header" />
+                    <ScrollPane fx:id="prediction_scroll" fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" vbarPolicy="NEVER">
+                        <VBox fx:id="prediction_value_container" alignment="CENTER_LEFT" fillWidth="false" />
                     </ScrollPane>
                 </HBox>
             </VBox>
         </VBox>
-        <stylesheets>
-            <URL value="@../../styles/common.css" />
-            <URL value="@../../styles/experiment/experiment_result.css" />
-            <URL value="@../../styles/strategy_parameter_selection.css" />
-        </stylesheets>
     </VBox>
+    <stylesheets>
+        <URL value="@../../styles/common.css" />
+        <URL value="@../../styles/experiment/experiment_result.css" />
+        <URL value="@../../styles/strategy_parameter_selection.css" />
+    </stylesheets>
 </ScrollPane>

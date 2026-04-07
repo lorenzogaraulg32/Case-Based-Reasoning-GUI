@@ -18,6 +18,11 @@
     -fx-alignment: center;
 }
 
+.proto_value {
+    -fx-font-weight: bold;
+    -fx-text-fill: #EA580C;
+    -fx-font-size: 14px;
+}
 
 .header {
     -fx-background-color: #0b0b64;
@@ -37,4 +42,23 @@
     -fx-background-color: #ffb09c;
 }
 
+.card-even {
+    -fx-background-color: #e8eafd;
+}
 
+.card-odd {
+    -fx-background-color: #d7dcff;
+}
+
+.last_sep {
+    -fx-pref-width: 115px;
+    -fx-min-width: 115px;
+    -fx-max-width: 115px;
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.last_sep .line {
+    -fx-border-color: black;
+    -fx-border-width: 1 0 0 0;
+}

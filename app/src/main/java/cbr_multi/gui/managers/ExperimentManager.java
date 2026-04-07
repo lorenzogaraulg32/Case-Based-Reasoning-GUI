@@ -151,6 +151,8 @@ public class ExperimentManager {
                 } else {
                     warn_label.setText("Errore interno");
                 }
+            } else {
+                warn_label.setText("Errore interno");
             }
             return false;
         }
@@ -195,6 +197,8 @@ public class ExperimentManager {
                 } else {
                     warn_label.setText("Errore interno");
                 }
+            } else {
+                warn_label.setText("Errore interno");
             }
             return false;
         }

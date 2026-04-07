@@ -2,7 +2,6 @@ package cbr_multi.gui.managers;
 
 import cbr_multi.gui.cambio_scene.Navigator;
 import cbr_multi.gui.utility.ControllerBridge;
-import cbr_multi.gui.validation.ValidationManager;
 
 import java.io.IOException;
 

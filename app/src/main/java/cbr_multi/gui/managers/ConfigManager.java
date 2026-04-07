@@ -59,6 +59,7 @@ public class ConfigManager implements ControllerBridge {
         } catch (Exception e) {
             //dovrebbe essere impossibile finire qua, se ci finiamo vuol dire che qualcosa è sbagliato nella validazione front-end
             e.printStackTrace();
+            infoAlert("Failure", "Generazione datapack fallita", "La generazione del datapack non è andata a buon fine");
         }
     }
 
@@ -119,6 +120,8 @@ public class ConfigManager implements ControllerBridge {
                 allowedValues.addAll(Arrays.asList(metadataProprieta.range.split(";")));
             }
 
+
+
             // controllo UI sui valori fuori range (solo informativo per notifica all'utente)
             for (int i = 1; i < CSVRows.size(); i++) {
 
@@ -147,11 +150,14 @@ public class ConfigManager implements ControllerBridge {
                 }
             }
 
+            if (columnIndex < 0) {
+                return;
+            }
             //Validazione reale
             for (int i = 1; i < CSVRows.size(); i++) {
 
                 ArrayList<String> row = CSVRows.get(i);
-                //if (columnIndex >= row.size()) continue;
+                if (columnIndex >= row.size()) continue;
 
                 String value = row.get(columnIndex);
                 if (value == null || value.isBlank()) continue;

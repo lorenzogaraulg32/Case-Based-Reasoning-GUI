@@ -1,6 +1,5 @@
 package cbr_multi.gui.validation;
 
-import cbr_multi.gui.managers.ExperimentManager;
 import cbr_multi.gui.managers.MainManager;
 import cbrlib.packagedata.strategy.inference.Regression.validation.ValidationRegressionFoldsResults;
 import cbrlib.packagedata.strategy.inference.classificazione.validation.MulticlassConfusionMatrix;
@@ -34,7 +33,7 @@ public class ValidationHelper {
      * visualizza i parametri usati per l'ultima validazione
      */
     static void showValidationParameters(MainManager mainManager, String targetFeature, String validationStrategy, String retrivalStrategy, String inferenceStrategy, VBox result_container) {
-        ExperimentManager experimentManager = mainManager.getExperimentManager();
+
 
         //titolo e separator
         Label title = new Label("RISULTATI DELLA VALIDAZIONE");
@@ -327,6 +326,7 @@ public class ValidationHelper {
                 table.getChildren().add(separator);
             }
         } catch (Exception e) {
+            table.getChildren().add(new Label("Errore nel caricamento dei risultati per classe"));
             e.printStackTrace();
         }
         scroll.setContent(table);
@@ -375,7 +375,7 @@ public class ValidationHelper {
         //metto l'angolo
         leftGrid.add(corner, 0, 0);
 
-        // HEADER RIGHE
+        // header righe
         for (int i = 0; i < labels.size(); i++) {
             String text = labels.get(i);
             Label rowHeader = new Label(text);
@@ -398,7 +398,7 @@ public class ValidationHelper {
 
         }
 
-        // CELLE
+        // celle
         for (int i = 0; i < labels.size(); i++) {
             for (int j = 0; j < labels.size(); j++) {
                 int value = matrix.getMatrixCell(i, j);
@@ -460,7 +460,7 @@ public class ValidationHelper {
         }
 
 
-        // LEFT VIEWPORT
+        //viewport sx
         StackPane leftViewport = new StackPane(leftGrid);
         leftViewport.getStyleClass().add("matrix-left-viewport");
         leftViewport.setMinWidth(ROW_HEADER_W);
@@ -480,12 +480,6 @@ public class ValidationHelper {
         bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         bodyScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        // SYNC SCROLL
-        bodyScroll.hvalueProperty().addListener((obs, o, n) -> {
-            double contentWidth = bodyGrid.getBoundsInLocal().getWidth();
-            double viewportWidth = bodyScroll.getViewportBounds().getWidth();
-            double maxX = Math.max(0, contentWidth - viewportWidth);
-        });
 
         //scrolling orizzontale
         bodyScroll.addEventFilter(ScrollEvent.SCROLL, e -> {

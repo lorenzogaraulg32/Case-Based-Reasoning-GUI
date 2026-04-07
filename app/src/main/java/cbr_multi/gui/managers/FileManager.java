@@ -235,7 +235,7 @@ public class FileManager implements ControllerBridge {
         this.CSVRows.clear();
         ArrayList<ArrayList<String>> rows = readAllCsvRows();
         if (rows.isEmpty()) {
-            throw new Exception("Il file è vuoto");
+            throw new Exception("Nessuna riga del csv è stata letta");
         } else {
             this.CSVRows = rows;
         }

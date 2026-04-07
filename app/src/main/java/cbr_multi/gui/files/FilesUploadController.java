@@ -67,11 +67,12 @@ public class FilesUploadController extends ControllerGUI implements ControllerBr
 
         try {
             if (!fileManager.canLoadNewCsv(file)) return;
-            fileManager.setFileCSV(file);
-            fileManager.readAllCSV();
 
             //Al caricamento di un nuovo csv viene eliminata la configurazione precedente
             getMainManager().resetConfiguration();
+
+            fileManager.setFileCSV(file);
+            fileManager.readAllCSV();
         } catch (Exception e) {
             e.printStackTrace();
             fileManager.setFileCSV(null);
@@ -103,12 +104,14 @@ public class FilesUploadController extends ControllerGUI implements ControllerBr
             metaLoader.loadConfig();
 
             getMainManager().resetConfiguration();
-            fileManager.setUploadedFileConfig(file);
             fileManager.generateWorkingFile(file);
+            fileManager.setUploadedFileConfig(file);
             fileManager.setDefaultGenerated(false);
         } catch (Exception e) {
             //Eccezzione: JSON non valido / non leggibile
             e.printStackTrace();
+            fileManager.setUploadedFileConfig(null);
+            fileManager.setWorkingFileConfig(null);
             incompatibleFileAlert();
         }
         updateMetadataConfigTable(getNav());

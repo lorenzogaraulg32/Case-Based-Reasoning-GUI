@@ -1,6 +1,7 @@
 package cbr_multi.gui.validation;
 
 import cbr_multi.gui.ControllerGUI;
+import cbr_multi.gui.managers.ValidationManager;
 import cbr_multi.gui.utility.Collapser;
 import cbr_multi.gui.utility.SettingsModel;
 import cbrlib.packagedata.PackData;
@@ -122,6 +123,12 @@ public class ValidationController extends ControllerGUI {
                 Object result = getMainManager().getValidationManager().runValidation(
                         packData,
                         getMainManager().getValidationManager().getValidationStrategy());
+
+                if (result == null) {
+                    warn_label.setVisible(true);
+                    setGoodLabel(warn_label);
+                    warn_label.setText("Errore nel rilevamento della classe inferenza (class or reg");
+                }
 
                 //pulizia dei container post risultato ricevuto
                 result_container.getChildren().clear();
@@ -380,6 +387,7 @@ public class ValidationController extends ControllerGUI {
     }
 
     public void onSaveInference() {
+
         inferenceSettingsModel.onSaveStrategy(getMainManager().getValidationManager().getInferenceStrategy(),
                 getMainManager().getValidationManager().getInferenceParameterFields(),
                 getMainManager().getValidationManager().getInferenceParametersSaved());

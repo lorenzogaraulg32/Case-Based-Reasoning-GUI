@@ -316,39 +316,12 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
 
         warn_label.setVisible(true);
         setBadLabel(warn_label);
-        /* come si crea il caso realmente
+
         HashMap<String, String> caso = getNewCaseFromTable();
         if (caso == null) {
             return;
         }
         String[] orderedValues = buildOrderedCaseValues(caso);
-        */
-
-        /*caso di test*/
-        HashMap<String, String> newCaseMap = new HashMap<>();
-
-        newCaseMap.put("age", "26");
-        newCaseMap.put("height", "181");
-        newCaseMap.put("weight", "74");
-        newCaseMap.put("team", "Bologna");
-        newCaseMap.put("experience_years", "5");
-        newCaseMap.put("preferred_foot", "right");
-        newCaseMap.put("skills", "passing-vision-control");
-        newCaseMap.put("injury_history", "none");
-        newCaseMap.put("speed", "7.4");
-        newCaseMap.put("stamina", "8.2");
-        newCaseMap.put("strength", "7.1");
-        newCaseMap.put("nationality", "Italy");
-        newCaseMap.put("contract_years", "4");
-        newCaseMap.put("market_value", "15.0");
-        newCaseMap.put("traits", "creative");
-        newCaseMap.put("passing_accuracy", "85");
-        newCaseMap.put("goals_last_season", "5");
-        newCaseMap.put("training_focus", "passing-vision");
-        newCaseMap.put("assists_last_season", "8");
-
-
-        String[] orderedValues = buildOrderedCaseValues(newCaseMap);
 
         //se il result è null la validazione è andata abuon fine, altrimenti mostro il msg di errore
         if (experimentManager.checkExperiment(orderedValues, packData, warn_label)) {

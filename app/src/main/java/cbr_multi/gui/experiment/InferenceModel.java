@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class InferenceModel {
+
     private String strategyName;
     private HashMap<String, TextField> mappaSettings = new HashMap<>();
     private final AtomicBoolean inferenceParameterSaved = new AtomicBoolean(false);

@@ -7,12 +7,12 @@ import cbrlib.metadata.Metadata;
 import cbrlib.plugincomponentssystem.annotation.SupportedFeature;
 import cbrlib.plugincomponentssystem.annotation.specification.PluginableType;
 import cbrlib.plugincomponentssystem.loaderplugin.LoaderPluginable;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.Spinner;
+import javafx.scene.control.*;
+import javafx.util.StringConverter;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 public class FeatureRoleCardController extends ControllerGUI implements ControllerBridge {
 
@@ -72,15 +72,52 @@ public class FeatureRoleCardController extends ControllerGUI implements Controll
         loadDistanceChoices();
     }
 
+
+
+
     //gestione dello spinner del peso, con listener e init
     private void weigthSetUp() {
 
-        weight.setValueFactory(
-                new javafx.scene.control.SpinnerValueFactory.DoubleSpinnerValueFactory(
+        SpinnerValueFactory.DoubleSpinnerValueFactory valueFactory =
+                new SpinnerValueFactory.DoubleSpinnerValueFactory(
                         minValue, maxValue, metadata.getPeso(), step
-                )
-        );
+                );
+
+        weight.setValueFactory(valueFactory);
         weight.setEditable(true);
+
+        TextField editor = weight.getEditor();
+
+        UnaryOperator<TextFormatter.Change> filter = change -> {
+            String newText = change.getControlNewText();
+
+            if (newText.isEmpty()) {
+                return change;
+            }
+
+            if (newText.matches("\\d*(\\.\\d*)?")) {
+                return change;
+            }
+
+            return null;
+        };
+
+        editor.setTextFormatter(new TextFormatter<>(filter));
+
+        valueFactory.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Double value) {
+                return value == null ? "" : value.toString();
+            }
+
+            @Override
+            public Double fromString(String text) {
+                if (text == null || text.isBlank()) {
+                    return metadata.getPeso() != null ? metadata.getPeso() : 1.0;
+                }
+                return Double.parseDouble(text);
+            }
+        });
 
         weight.valueProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
@@ -88,12 +125,24 @@ public class FeatureRoleCardController extends ControllerGUI implements Controll
             }
         });
 
-        weight.focusedProperty().addListener((obs, oldVal, isNowFocused) -> {
+        editor.setOnAction(e -> {
+            try {
+                weight.increment(0);
+            } catch (Exception ignored) {
+                weight.getValueFactory().setValue(
+                        metadata.getPeso() != null ? metadata.getPeso() : 1.0
+                );
+            }
+        });
+
+        editor.focusedProperty().addListener((obs, oldVal, isNowFocused) -> {
             if (!isNowFocused) {
                 try {
                     weight.increment(0);
                 } catch (Exception ignored) {
-                    weight.getValueFactory().setValue(metadata.getPeso() != null ? metadata.getPeso() : 1.0);
+                    weight.getValueFactory().setValue(
+                            metadata.getPeso() != null ? metadata.getPeso() : 1.0
+                    );
                 }
             }
         });

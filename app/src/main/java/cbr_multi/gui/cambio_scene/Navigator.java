@@ -110,7 +110,6 @@ public class Navigator {
 
 
     public void showExperimentResults() {
-        containerLayoutController.getMenuController().enableExperimentResultBtn();
         show("/ui/experiment/experiment_result.fxml");
     }
 
@@ -122,6 +121,14 @@ public class Navigator {
         return cache;
     }
 
+
+    public ContainerLayoutController getContainerLayoutController() {
+        return containerLayoutController;
+    }
+
+    public void setContainerLayoutController(ContainerLayoutController containerLayoutController) {
+        this.containerLayoutController = containerLayoutController;
+    }
 
     /**
      * Gestisce il salvataggio delle scene in memoria, per caricarle una sola volta e mantenere la configurazione attiva al cambio.
@@ -139,4 +146,5 @@ public class Navigator {
             return controller;
         }
     }
+
 }

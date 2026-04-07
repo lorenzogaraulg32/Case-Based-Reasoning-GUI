@@ -1,6 +1,8 @@
 package cbr_multi.gui.experiment;
 
 import cbr_multi.gui.ControllerGUI;
+import cbr_multi.gui.utility.Collapser;
+import cbr_multi.gui.utility.SettingsModel;
 import cbrlib.caso.CaseResult;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;
@@ -19,70 +21,98 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ExperimentResult extends ControllerGUI {
 
+
     //risultati da visualizzare
-    ArrayList<InferenceModel> inferences;
-    ArrayList<CaseResult> retrived;
+    private ArrayList<InferenceModel> inferences;
+    private ArrayList<CaseResult> retrived;
 
     //ciò che è attivo al momento
-    InferenceModel activeInference;
-    Regression activeViewNumeric;
-    Classification activeViewCategoriche;
+    private InferenceModel activeInference;
+    private Regression activeViewNumeric;
+    private Classification activeViewCategoriche;
 
     //grafica generale
     public ChoiceBox<String> inference_box;
     public ScrollPane main_container;
     public Label warn_label;
     public Button show_res_btn;
+    public VBox res_container;
 
-    //operatore di vista categorico
+    //----------- operatori di vista -----------//
+    public VBox view_operators_container;
+    private boolean isViewOperatorCollapsed = false;
+    private double viewOperatorsHeight;
+
+
+    //categorico
     public ChoiceBox<String> op_vista_box_categoriche;
-    public VBox cat_container;
     public Label warn_label_cat;
     public Button cat_strat_btn;
     public VBox cat_param_container;
     public HashMap<String, TextField> catParameterFields = new HashMap<>();
     private final AtomicBoolean catParametersSaved = new AtomicBoolean(false);
+    SettingsModel categoricSettingsModel;
+    public VBox cat_container_vista;
+    Collapser catContainerCollapser;
+    public Button cvc_btn;
 
-    //operatore di vista numerico
+
+    //numerico
     public ChoiceBox<String> op_vista_box_numeriche;
     public Label warn_label_num;
     public Button numeric_strat_btn;
     public VBox num_param_container;
-    public VBox num_container;
     public HashMap<String, TextField> numericParameterFields = new HashMap<>();
     private final AtomicBoolean numericParametersSaved = new AtomicBoolean(false);
+    SettingsModel numericSettingsModel;
+    Collapser numContainerCollapser;
+    public VBox num_container_vista;
+    public Button nvc_btn;
 
-    //sezione risultati
-    public VBox result_container;
-    public VBox case_numbers_container;
-    public VBox case_container;
+
+    //----------- Casi recuperati -----------//
+    public VBox retrived_container;
+    public VBox retrived_vertical_header;
+    public VBox retrived_value_container;
 
     //nome feature - colore/valore
     Map<String, String> viewColorMap = new HashMap<>();
     Map<String, Double> viewValueMap = new HashMap<>();
 
+    //----------- Prototipo -----------//
+    public VBox prototype_container;
+    public VBox prototype_vertical_header;
+    public VBox prototype_value_container;
+    //nume feature - valore prototipale
+    private final Map<String, String> prototype = new HashMap<>();
+
 
     @Override
     public void init() {
+        initCollapseBehaviour();
         choicheBoxInit();
-        result_container.setVisible(false);
+
+        //disattivo tutto quello che rappresenta la visione
+        res_container.setVisible(false);
+
         warn_label.setText("");
     }
 
+
     @Override
     public void refresh() {
+
     }
 
-
+    // Questo metodo viene chiamato solo quando si arriva alla schermata tramite un nuovo esperimento
+    //quindi qui dentro nascondo i risultati degli esperimenti successivi, per evitare incongruenze e confusione
+    //i risultati saranno visibili poi ad una nuova pressione di showResults()
     public void setFields(ArrayList<InferenceModel> inferences, ArrayList<CaseResult> retrived) {
-        main_container.setDisable(false);
         this.inferences = inferences;
         this.retrived = retrived;
         choicheBoxPopulate();
 
 
-        System.out.println(activeInference.getResults().getStringResultInfo());
-        System.out.println(activeInference.getResults().getNumericResultInfo());
 
         /*
         Usa activeInference.getResults() per mostrare:
@@ -92,6 +122,49 @@ public class ExperimentResult extends ControllerGUI {
 
     }
 
+    /**
+     * Visualizza i risultati dell'esperimento se passano i check, a seguito della pressione del bottone
+     */
+    public void showResults() {
+        //altri check in caso da mettere qua!
+        warn_label.setVisible(true);
+        retrived_container.setVisible(false);
+        setBadLabel(warn_label);
+        //controllo vista categorica
+        if (!catParametersSaved.get()) {
+            warn_label.setText("Parametri visualizzazione categorica non salvati");
+            return;
+        }
+        //controllo vista numerica
+        if (!numericParametersSaved.get()) {
+            warn_label.setText("Parametri visualizzazione numerica non salvati");
+            return;
+        }
+        //controllo inferenza
+        if (activeInference == null) {
+            warn_label.setText("Inferenza non selezionata");
+            return;
+        }
+
+        if (retrived == null || retrived.isEmpty()) {
+            setBadLabel(warn_label);
+            warn_label.setText("Nessun caso recuperato.");
+            return;
+        }
+
+        setGoodLabel(warn_label);
+        warn_label.setText("Risultati calcolati!");
+        res_container.setVisible(false);
+        loadCaseTable();
+
+        //todo:
+        // caricare il prototipo
+        // loadPrototype()
+        // caricare il risultato
+        // loadResTable()
+        // altri risultati da caricare qua!
+
+    }
 
 
 
@@ -147,9 +220,8 @@ public class ExperimentResult extends ControllerGUI {
             if (newVal != null && !newVal.equals(oldVal)) {
                 try {
                     activeViewCategoriche = Classification.newClassificationStrategy(op_vista_box_categoriche.getSelectionModel().getSelectedItem());
-                    showSettings(cat_param_container,
-                            warn_label_cat,
-                            cat_strat_btn,
+                    categoricSettingsModel = new SettingsModel(cat_param_container, cat_strat_btn, warn_label_cat);
+                    categoricSettingsModel.showSettings(
                             catParametersSaved,
                             catParameterFields,
                             activeViewCategoriche
@@ -164,9 +236,8 @@ public class ExperimentResult extends ControllerGUI {
             if (newVal != null && !newVal.equals(oldVal)) {
                 try {
                     activeViewNumeric = Regression.newRegressionStrategy(op_vista_box_numeriche.getSelectionModel().getSelectedItem());
-                    showSettings(num_param_container,
-                            warn_label_num,
-                            numeric_strat_btn,
+                    numericSettingsModel = new SettingsModel(num_param_container, numeric_strat_btn, warn_label_num);
+                    numericSettingsModel.showSettings(
                             numericParametersSaved,
                             numericParameterFields,
                             activeViewNumeric
@@ -179,75 +250,37 @@ public class ExperimentResult extends ControllerGUI {
     }
 
     public void onSaveNum(MouseEvent mouseEvent) {
-        onSaveStrategy(activeViewNumeric,
+        numericSettingsModel.onSaveStrategy(activeViewNumeric,
                 numericParameterFields,
-                numericParametersSaved,
-                warn_label_num,
-                numeric_strat_btn);
+                numericParametersSaved
+        );
     }
 
     public void onSaveCat(MouseEvent mouseEvent) {
-        onSaveStrategy(activeViewCategoriche,
+        categoricSettingsModel.onSaveStrategy(activeViewCategoriche,
                 catParameterFields,
-                catParametersSaved,
-                warn_label_cat,
-                cat_strat_btn);
-    }
-
-    //mettiamo che per visualizzare i risultati serve che le strategie siano scelte e aposto, poi con un pulsante diventano visualizzabili
-    public void showResults(MouseEvent mouseEvent) {
-        //altri check in caso da mettere qua!
-        warn_label.setVisible(true);
-        result_container.setVisible(false);
-        setBadLabel(warn_label);
-        //controllo vista categorica
-        if (!catParametersSaved.get()) {
-            warn_label.setText("Parametri visualizzazione categorica non salvati");
-            return;
-        }
-        //controllo vista numerica
-        if (!numericParametersSaved.get()) {
-            warn_label.setText("Parametri visualizzazione numerica non salvati");
-            return;
-        }
-        //controllo inferenza
-        if (activeInference == null) {
-            warn_label.setText("Inferenza non selezionata");
-            return;
-        }
-
-        if (retrived == null || retrived.isEmpty()) {
-            setBadLabel(warn_label);
-            warn_label.setText("Nessun caso recuperato.");
-            return;
-        }
-
-        setGoodLabel(warn_label);
-        warn_label.setText("Risultati calcolati!");
-        result_container.setVisible(true);
-        loadCaseTable();
-        //altri risultati da caricare qua!
-
+                catParametersSaved
+        );
     }
 
 
     /*------------------------------------/
-                TABELLA CASI
+               TABELLA RETRIVAL
     /------------------------------------*/
     private void loadCaseTable() {
         //clear delle mappe e dei container
         viewColorMap.clear();
         viewValueMap.clear();
-        case_numbers_container.getChildren().clear();
-        case_container.getChildren().clear();
+        retrived_vertical_header.getChildren().clear();
+        retrived_value_container.getChildren().clear();
 
-        InferenceResult<?> risultato = activeInference.getResults();
+
         PackData packData = getMainManager().getConfigManager().getPackData();
 
         ArrayList<String> nomiFeature = packData.getNomiFeature();
 
         //creare header tabella, sono tutte label con lo stile specificato
-        case_container.getChildren().add(createHeader());
+        retrived_value_container.getChildren().add(createHeader());
         //se le strategie di vista falliscono quà lo so già!
 
         //aggiungo l'angolo
@@ -258,8 +291,8 @@ public class ExperimentResult extends ControllerGUI {
             //aggiungo header verticale (numero caso)
             Label number = new Label("CASO #" + i);
             number.getStyleClass().addAll("value", "header");
-            case_numbers_container.getChildren().add(number);
-            addHorizontalWhiteSeparator(case_numbers_container);
+            retrived_vertical_header.getChildren().add(number);
+            addHorizontalWhiteSeparator(retrived_vertical_header);
             HBox card = new HBox();
 
             //mostro valori delle features dei casi recuperati e coloro la cella in base all'omogeneità
@@ -270,16 +303,16 @@ public class ExperimentResult extends ControllerGUI {
                 parseColor(value, nome);
                 addVerticalBlackSeparator(card);
             }
-            case_container.getChildren().add(card);
-            addHorizontalBlackSeparator(case_container);
+            retrived_value_container.getChildren().add(card);
+            addHorizontalBlackSeparator(retrived_value_container);
             i++;
 
         }
         //info: popolazione analizzata
+        InferenceResult<?> risultato = activeInference.getResults();
         int numberOfCaseAnalized = risultato.getAnalyzedPopulationInc();
         Object resultValue = risultato.getResult();
     }
-
 
     /**
      * Calcola il livello di omogeneità per ogni feature, sia numerico che testuale, con lo scopo di colorare le colonne della tabella
@@ -393,22 +426,79 @@ public class ExperimentResult extends ControllerGUI {
     private void createCorner() {
         Label corner = new Label("CASI / FEATURE");
         corner.getStyleClass().addAll("value", "header");
-        case_numbers_container.getChildren().add(corner);
-        addHorizontalWhiteSeparator(case_numbers_container);
+        retrived_vertical_header.getChildren().add(corner);
+        addHorizontalWhiteSeparator(retrived_vertical_header);
     }
 
 
-//classificazione, livello di omogeneità è in StringResultinfo<>
+    /*------------------------------------/
+               TABELLA PROTOTIPO
+    /------------------------------------*/
 
-//display risultati inferenza
-/*
+    private void loadPrototypeTable() {
+        //pulizia
+        prototype_value_container.getChildren().clear();
+        prototype_vertical_header.getChildren().clear();
+        //riga 0 header
+        //riga 1 valori prototipali ( no target )
+        //riga 2 vista ( metrica descrittiva )
+    }
 
-                //creo un altra tabella che ha il caso prototipale
-                //operatore di sintesi popola questa tabella
-                + valore numerico valori di vista
+    private void buildPrototype() {
+        //pulisco il vecchio prototipo
+        prototype.clear();
+        PackData packData = getMainManager().getConfigManager().getPackData();
+        for (String nomeFeature : packData.getNomiFeature()) {
 
-        getResult() restituisce il valore della targetFeature del caso prototipale
-             */
+            //consideriamo solo le feature descrittive
+            Integer usage = packData.getAllFeaturesUsage().get(nomeFeature);
+            if (usage == null || usage != 1) {
+                continue;
+            }
+
+            /*
 
 
+            try {
+                InferenceResult<?> result = packData.applyClasOperator()
+            }
+            */
+        }
+
+    }
+
+
+    /*------------------------------------/
+                 COLLAPSERS
+    /------------------------------------*/
+    public void collapseCatViewOperatorsSection() {
+        catContainerCollapser.collapseViewSection(cvc_btn);
+    }
+
+    public void collapseNumViewOperatorsSection() {
+        numContainerCollapser.collapseViewSection(nvc_btn);
+    }
+
+    private void initCollapseBehaviour() {
+        //di default sono collapsed
+        catContainerCollapser = new Collapser(cat_container_vista);
+        numContainerCollapser = new Collapser(num_container_vista);
+
+        catContainerCollapser.collapseViewSection(cvc_btn);
+        numContainerCollapser.collapseViewSection(nvc_btn);
+    }
+
+
+
+    /*---------------------------------/
+             GETTER E SETTER
+    /---------------------------------*/
+
+    public boolean isViewOperatorCollapsed() {
+        return isViewOperatorCollapsed;
+    }
+
+    public void setViewOperatorCollapsed(boolean viewOperatorCollapsed) {
+        isViewOperatorCollapsed = viewOperatorCollapsed;
+    }
 }

@@ -2,8 +2,8 @@ package cbr_multi.gui.files;
 
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ConfigManager;
-import cbr_multi.gui.utility.ControllerBridge;
 import cbr_multi.gui.managers.FileManager;
+import cbr_multi.gui.utility.ControllerBridge;
 import cbrlib.metadata.loader.MetadataLoaderJson;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -199,7 +199,6 @@ public class FilesUploadController extends ControllerGUI implements ControllerBr
 
         if (configFile != null) {
             config_label.setText(configFile.getAbsolutePath());
-            return;
         }
 
         if (getMainManager().getFileManager().isDefaultGenerated()) {

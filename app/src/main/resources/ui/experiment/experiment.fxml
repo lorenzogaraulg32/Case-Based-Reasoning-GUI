@@ -13,9 +13,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentController">
+<AnchorPane fx:id="main_container" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ExperimentController">
     <ScrollPane fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefWidth="1118.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-        <VBox spacing="10.0">
+        <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="20.0">
 
             <VBox fx:id="new_case_section" spacing="10.0" VBox.vgrow="NEVER">
                 <Label styleClass="sub_title" text="Nuovo Caso" />
@@ -28,27 +28,27 @@
                     <HBox fx:id="new_case_table" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" />
                 </ScrollPane>
                 <Label styleClass="info_label" text="Le features escluse e soluzioni non sono mostrate" />
-            <VBox.margin>
-               <Insets />
-            </VBox.margin>
-            <padding>
-               <Insets top="10.0" />
-            </padding>
+                <VBox.margin>
+                    <Insets />
+                </VBox.margin>
+                <padding>
+                    <Insets top="10.0" />
+                </padding>
 
             </VBox>
 
             <Separator prefWidth="200.0" styleClass="horizontal_blue" />
+            <HBox spacing="10.0">
+                <Label styleClass="sub_title" text="Strategia di recupero" />
+                <Button fx:id="rc_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#collapseRetrivalSection" styleClass="collapse_button" />
+            </HBox>
+            <Separator prefWidth="200.0">
+                <VBox.margin>
+                    <Insets top="-20.0" />
+                </VBox.margin>
+            </Separator>
 
             <VBox fx:id="retrival_section" maxWidth="1.7976931348623157E308" minHeight="200.0" prefWidth="100.0" spacing="10.0">
-                <VBox.margin>
-                    <Insets />
-                </VBox.margin>
-                <Label styleClass="sub_title" text="Strategia di recupero" />
-                <Separator prefWidth="200.0">
-                    <VBox.margin>
-                        <Insets top="-10.0" />
-                    </VBox.margin>
-                </Separator>
                 <HBox alignment="CENTER_LEFT" spacing="80.0" VBox.vgrow="ALWAYS">
                     <VBox.margin>
                         <Insets top="10.0" />
@@ -64,17 +64,20 @@
                     </VBox>
                     <VBox fx:id="retrival_param_container" maxWidth="1.7976931348623157E308" prefWidth="100.0" spacing="20.0" HBox.hgrow="ALWAYS" />
                 </HBox>
+   
+               <Separator prefWidth="200.0" styleClass="horizontal_blue" />
             </VBox>
-
-            <Separator prefWidth="200.0" styleClass="horizontal_blue" />
+            <HBox spacing="10.0">
+                <Label styleClass="sub_title" text="Inferenze" />
+                <Button fx:id="ic_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#collapseInferenceSection" styleClass="collapse_button" />
+            </HBox>
+            <Separator prefWidth="200.0">
+                <VBox.margin>
+                    <Insets top="-20.0" />
+                </VBox.margin>
+            </Separator>
 
             <VBox fx:id="inference_section" maxWidth="1.7976931348623157E308" minHeight="200.0" prefWidth="100.0" spacing="10.0">
-                <Label styleClass="sub_title" text="Inferenze" />
-                <Separator prefWidth="200.0">
-                    <VBox.margin>
-                        <Insets top="-10.0" />
-                    </VBox.margin>
-                </Separator>
                 <HBox maxWidth="1.7976931348623157E308" minHeight="20.0" spacing="40.0" VBox.vgrow="NEVER">
                     <RadioButton fx:id="radio_classificazione" mnemonicParsing="false" onMouseClicked="#onClassificazioneSelected" text="Classificazione">
                         <font>
@@ -86,38 +89,36 @@
                             <Font size="14.0" />
                         </font>
                     </RadioButton>
-               <padding>
-                  <Insets bottom="-20.0" />
-               </padding>
+                    <padding>
+                        <Insets bottom="-20.0" />
+                    </padding>
                 </HBox>
-            <Separator prefWidth="200.0" />
-            <ScrollPane hbarPolicy="ALWAYS" maxHeight="185.0" minHeight="185.0" vbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-               <VBox.margin>
-                  <Insets bottom="10.0" top="10.0" />
-               </VBox.margin>
-               <content>
-                      <HBox fx:id="strategies_container" alignment="CENTER_LEFT" maxHeight="175.0" minHeight="175.0" />
-               </content>
-            </ScrollPane>
+                <Separator prefWidth="200.0" />
+                <ScrollPane fx:id="inference_section_scroll" hbarPolicy="ALWAYS" maxHeight="185.0" minHeight="185.0" vbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                    <VBox.margin>
+                        <Insets bottom="10.0" top="10.0" />
+                    </VBox.margin>
+                    <HBox fx:id="strategies_container" alignment="CENTER_LEFT" maxHeight="175.0" minHeight="175.0" />
+                </ScrollPane>
             </VBox>
             <VBox alignment="TOP_CENTER" spacing="20.0" VBox.vgrow="NEVER">
                 <Label fx:id="warn_label" alignment="CENTER" styleClass="warning_label" text="Datapack non caricato, impossibile effettuare esperimenti" />
                 <Button fx:id="experiment_btn" mnemonicParsing="false" onMouseClicked="#onExperimentClick" styleClass="green_btn" text="Esegui Esperimento" />
-            <VBox.margin>
-               <Insets />
-            </VBox.margin>
-            <padding>
-               <Insets bottom="20.0" />
-            </padding>
+                <VBox.margin>
+                    <Insets top="50.0" />
+                </VBox.margin>
+                <padding>
+                    <Insets bottom="20.0" />
+                </padding>
             </VBox>
 
             <padding>
-              <Insets left="20.0" right="20.0" />
+                <Insets left="20.0" right="20.0" />
             </padding>
         </VBox>
-      <padding>
-         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-      </padding>
+        <padding>
+            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+        </padding>
     </ScrollPane>
     <stylesheets>
         <URL value="@../../styles/common.css" />

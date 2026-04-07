@@ -9,8 +9,10 @@ import cbrlib.plugin_components.type_feature.metadata_feature.MetadataDouble;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import javafx.util.converter.DoubleStringConverter;
 
 import java.util.ArrayList;
+import java.util.function.UnaryOperator;
 
 public class ExperimentNewCaseCardController extends ControllerGUI {
 
@@ -144,23 +146,52 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
 
         double min = (Double) range.get(0);
         double max = (Double) range.get(1);
-        //step dinamico, forse overkill forse no, da valutare, in caso pensavo 0.1
         double step = Math.max((max - min) / 100, 0.1);
-        //all'inizio il valore selezionato sarà il più basso possibile
-        spinner.setValueFactory(
-                new javafx.scene.control.SpinnerValueFactory.DoubleSpinnerValueFactory(
-                        min, max, min, step
-                )
-        );
+
+        SpinnerValueFactory.DoubleSpinnerValueFactory valueFactory = new SpinnerValueFactory.DoubleSpinnerValueFactory(min, max, min, step);
+
+        spinner.setValueFactory(valueFactory);
         spinner.setEditable(true);
+
+        TextField editor = spinner.getEditor();
+
+        UnaryOperator<TextFormatter.Change> filter = change -> {
+            String newText = change.getControlNewText();
+
+            if (newText.isEmpty()) {
+                return change;
+            }
+
+            // solo numeri positivi con decimali opzionali
+            if (newText.matches("\\d*(\\.\\d*)?")) {
+                return change;
+            }
+
+            return null;
+        };
+
+        editor.setTextFormatter(new TextFormatter<>(filter));
+
+        valueFactory.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(Double value) {
+                return value == null ? "" : value.toString();
+            }
+
+            @Override
+            public Double fromString(String text) {
+                if (text == null || text.isBlank()) {
+                    return min;
+                }
+                return Double.parseDouble(text);
+            }
+        });
 
         featureValue = spinner.getValue();
 
-        //new val è il valore della feature, e deve stare nel range definito dal metadato, aggiungo un check che non dovrebbe mai fallire visto che imposto massimo e minimo
         spinner.valueProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 if (newVal < min || newVal > max) {
-                    System.out.println("Errore imprevisto nel set del range, valore impostato al di fuori del range");
                     warning_label.setVisible(true);
                     warning_label.setText("Out of range");
                 } else {
@@ -170,11 +201,19 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
             }
         });
 
-        spinner.focusedProperty().addListener((obs, oldVal, isNowFocused) -> {
-            if (!isNowFocused) {
+        editor.setOnAction(e -> {
+            try {
+                spinner.increment(0);
+            } catch (Exception ex) {
+                spinner.getValueFactory().setValue((Double) featureValue);
+            }
+        });
+
+        editor.focusedProperty().addListener((obs, oldVal, focused) -> {
+            if (!focused) {
                 try {
                     spinner.increment(0);
-                } catch (Exception ignored) {
+                } catch (Exception ex) {
                     spinner.getValueFactory().setValue((Double) featureValue);
                 }
             }

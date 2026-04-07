@@ -2,7 +2,9 @@ package cbr_multi.gui.experiment;
 
 import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.managers.ExperimentManager;
+import cbr_multi.gui.utility.Collapser;
 import cbr_multi.gui.utility.ControllerBridge;
+import cbr_multi.gui.utility.SettingsModel;
 import cbrlib.caso.Case;
 import cbrlib.caso.CaseResult;
 import cbrlib.packagedata.PackData;
@@ -14,6 +16,8 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -28,14 +32,11 @@ import static cbrlib.packagedata.strategy.inference.classificazione.Classificati
 import static cbrlib.packagedata.strategy.retrival.RetrivalStrategy.newRetrivalStrategy;
 
 
-//TODO: AGGIUNGERE DELLE ICONE CON TOOLTIP PER I VARI CAMPI, IN MANIERA DA NOTIFICARE AD UN UTENETE MENO ESPERTO COSA VOGLIO DIRE TERMINOLOGIE TECNICHE
-//TODO: REVISIONE GRAFICA EVENTUALI MIGLIORAMENTI
-//TODO: AGGIUNGERE SEZIONE PER MOSTARE LA CORRELAZIONE NON APPENA CAPISCO COSA DEVO FARE VEDERE
-
 public class ExperimentController extends ControllerGUI implements ControllerBridge {
 
-
     public Label warn_label;
+    public AnchorPane main_container;
+    public Button experiment_btn;
 
     //gestione nuovo caso
     public VBox new_case_section;
@@ -48,6 +49,9 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
     public VBox retrival_param_container;
     public Button retrival_conf_btn;
     public Label warn_label_retrival_strategy;
+    public Button rc_btn;
+    SettingsModel retrivalSettingsModel;
+    Collapser retrivalCollapser;
 
     //gestione inferenza
     private boolean isRegression = false;
@@ -55,20 +59,22 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
     public RadioButton radio_classificazione;
     public RadioButton radio_regressione;
     public HBox strategies_container;
+    public ScrollPane inference_section_scroll;
     private final ArrayList<String> inferenceTypes = new ArrayList<String>();
-
-    public Button experiment_btn;
+    public Button ic_btn;
+    Collapser inferenceCollapser;
 
 
     @Override
     public void init() {
         horizontalScrollingEnabler(new_case_scroll);
+        horizontalScrollingEnabler(inference_section_scroll);
+        initCollapseBehaviour();
         retrivalStrategySectionInit();
         //init inferenza con scelta classificazione
         onClassificazioneSelected();
         warn_label.setText("");
         warn_label.setVisible(true);
-        refresh();
     }
 
     //controlla se packdata è null o meno
@@ -190,10 +196,8 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
                     try {
                         getMainManager().getExperimentManager().setRetrivalStrategy(newRetrivalStrategy(newValue));
                         getMainManager().getExperimentManager().setRetrivalStrategyName(newValue);
-                        showSettings(retrival_param_container,
-                                warn_label_retrival_strategy,
-                                retrival_conf_btn,
-                                getMainManager().getExperimentManager().getRetrivalParametersSaved(),
+                        retrivalSettingsModel = new SettingsModel(retrival_param_container, retrival_conf_btn, warn_label_retrival_strategy);
+                        retrivalSettingsModel.showSettings(getMainManager().getExperimentManager().getRetrivalParametersSaved(),
                                 getMainManager().getExperimentManager().getRetrivalParameterFields(),
                                 getMainManager().getExperimentManager().getRetrivalStrategy());
                     } catch (Exception e) {
@@ -209,13 +213,15 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
     }
 
     public void onSaveRetrival() {
-        onSaveStrategy(getMainManager().getExperimentManager().getRetrivalStrategy(),
+        retrivalSettingsModel.onSaveStrategy(getMainManager().getExperimentManager().getRetrivalStrategy(),
                 getMainManager().getExperimentManager().getRetrivalParameterFields(),
-                getMainManager().getExperimentManager().getRetrivalParametersSaved(),
-                warn_label_retrival_strategy,
-                retrival_conf_btn);
+                getMainManager().getExperimentManager().getRetrivalParametersSaved());
     }
 
+
+    public void collapseRetrivalSection(MouseEvent mouseEvent) {
+        retrivalCollapser.collapseViewSection(rc_btn);
+    }
 
 
 
@@ -277,8 +283,9 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/ui/experiment/inference_card.fxml"));
             HBox card = fxmlLoader.load();
             InferenceCard cardController = fxmlLoader.getController();
-            cardController.setFields(inference, inferenceObj);
             cardController.setNav(getNav());
+            cardController.setMainManager(getMainManager());
+            cardController.setFields(inference, inferenceObj, getMainManager());
             card.getProperties().put("controller", cardController);
             getMainManager().getExperimentManager().getPossibleInferences().add(cardController.getInferenceSettings());
             return card;
@@ -288,7 +295,9 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
         }
     }
 
-
+    public void collapseInferenceSection() {
+        inferenceCollapser.collapseViewSection(ic_btn);
+    }
 
 
 
@@ -413,17 +422,21 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
             warn_label.setText("Non e' stato generato alcun datapack");
             warn_label.setVisible(true);
             setBadLabel(warn_label);
-            new_case_section.setDisable(true);
-            retrival_section.setDisable(true);
-            inference_section.setDisable(true);
-            experiment_btn.setDisable(true);
+            main_container.setDisable(true);
         } else {
-            new_case_section.setDisable(false);
-            retrival_section.setDisable(false);
-            inference_section.setDisable(false);
-            experiment_btn.setDisable(false);
+            main_container.setDisable(false);
+
         }
     }
 
+
+    private void initCollapseBehaviour() {
+        //di default sono collapsed
+        retrivalCollapser = new Collapser(retrival_section);
+        inferenceCollapser = new Collapser(inference_section);
+
+        retrivalCollapser.collapseViewSection(rc_btn);
+        inferenceCollapser.collapseViewSection(ic_btn);
+    }
 
 }

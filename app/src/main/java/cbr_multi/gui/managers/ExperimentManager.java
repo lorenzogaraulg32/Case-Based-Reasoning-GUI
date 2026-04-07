@@ -132,7 +132,6 @@ public class ExperimentManager {
             }
 
         } catch (Exception e) {
-            //todo parsing eccezione e notifica utente
             String msg;
             if (e.getCause() != null) {
                 msg = e.getCause().getMessage();
@@ -143,8 +142,14 @@ public class ExperimentManager {
             if (msg != null && !msg.isBlank()) {
                 if (msg.equalsIgnoreCase("this Feature has no metadata")) {
                     warn_label.setText("La feature risultato non ha una configurazione");
-                }else if(msg.equalsIgnoreCase("this Feature is not supported for Classification")){
+                } else if (msg.equalsIgnoreCase("this Feature is not supported for Classification")) {
                     warn_label.setText("Feature non supportata per Classificazione");
+                } else if (msg.equalsIgnoreCase("this Operation is not supported for Classification")) {
+                    warn_label.setText("Operazione non supportata per Classificazione");
+                } else if (msg.equalsIgnoreCase("this Feature is not a Result Feature")) {
+                    warn_label.setText("Feature non è impostata come soluzione");
+                } else {
+                    warn_label.setText("Errore interno");
                 }
             }
             return false;
@@ -171,12 +176,25 @@ public class ExperimentManager {
             }
 
         } catch (Exception e) {
-            //todo parsing eccezione e notifica utente
             String msg;
             if (e.getCause() != null) {
                 msg = e.getCause().getMessage();
             } else {
                 msg = e.getMessage();
+            }
+
+            if (msg != null && !msg.isBlank()) {
+                if (msg.equalsIgnoreCase("this Feature has no metadata")) {
+                    warn_label.setText("La feature risultato non ha una configurazione");
+                } else if (msg.equalsIgnoreCase("this Feature is not supported for Regression")) {
+                    warn_label.setText("Feature non supportata per Regressione");
+                } else if (msg.equalsIgnoreCase("this Operation is not supported for Regression")) {
+                    warn_label.setText("Operazione non supportata per Regressione");
+                } else if (msg.equalsIgnoreCase("this Feature must be not null, or is not a Result Feature")) {
+                    warn_label.setText("Feature non è impostata come soluzione o è nulla");
+                } else {
+                    warn_label.setText("Errore interno");
+                }
             }
             return false;
         }

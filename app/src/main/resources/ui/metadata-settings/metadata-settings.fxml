@@ -7,14 +7,22 @@
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxWidth="1.7976931348623157E308" spacing="10.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsController">
+<VBox maxWidth="1.7976931348623157E308" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.metadata_settings.MetadataSettingsController">
     <padding>
         <Insets bottom="20.0" left="20.0" right="21.0" top="10.0" />
     </padding>
+   <HBox fx:id="search_container" spacing="20.0" VBox.vgrow="NEVER">
+      <children>
+         <Label styleClass="sub_title" text="Ricerca per nome" />
+         <TextField fx:id="search_field" maxHeight="30.0" maxWidth="150.0" minHeight="30.0" minWidth="150.0" prefHeight="30.0" prefWidth="150.0" styleClass="t" />
+      </children>
+   </HBox>
+   <Separator prefWidth="200.0" />
     <VBox fx:id="table_container" minWidth="1077.0" prefWidth="1077.0">
         <VBox.margin>
             <Insets top="10.0" />
@@ -67,19 +75,11 @@
             </ScrollPane>
         </HBox>
     </VBox>
-    <Label fx:id="warn_label" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="warning_label" text="CARICARE UN FILE DI CONFIGURAZIONE!">
-        <font>
-            <Font name="System Bold" size="16.0" />
-        </font>
-        <VBox.margin>
-            <Insets bottom="10.0" top="20.0" />
-        </VBox.margin>
-    </Label>
-    <Separator prefWidth="1078.0">
-        <VBox.margin>
-            <Insets top="10.0" />
-        </VBox.margin>
-    </Separator>
+   <Separator prefWidth="200.0">
+      <VBox.margin>
+         <Insets top="-10.0" />
+      </VBox.margin>
+   </Separator>
 
     <HBox fx:id="mod_box" alignment="CENTER_LEFT" prefHeight="60.0" prefWidth="1078.0" spacing="20.0">
         <VBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="203.0" spacing="15.0">
@@ -88,6 +88,18 @@
         </VBox>
         <Separator orientation="VERTICAL" prefHeight="200.0" />
         <Button mnemonicParsing="false" onMouseClicked="#onApplyModPressed" styleClass="red_btn" text="APPLICARE MODIFICHE" />
+      <VBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+         <children>
+             <Label fx:id="warn_label" alignment="CENTER" contentDisplay="CENTER" styleClass="warning_label" text="CARICARE UN FILE DI CONFIGURAZIONE!" underline="true" wrapText="true">
+                 <font>
+                     <Font name="System Bold" size="16.0" />
+                 </font>
+             </Label>
+         </children>
+         <padding>
+            <Insets left="30.0" />
+         </padding>
+      </VBox>
         <VBox.margin>
             <Insets bottom="10.0" top="10.0" />
         </VBox.margin>

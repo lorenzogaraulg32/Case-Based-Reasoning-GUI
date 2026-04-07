@@ -22,7 +22,7 @@ public interface ControllerBridge {
         Navigator.CachedView cachedView = nav.getCache().get("/ui/metadata-settings/metadata-settings.fxml");
         if (cachedView != null) {
             MetadataSettingsController metadataSettingsController = (MetadataSettingsController) cachedView.getController();
-            metadataSettingsController.loadTable();
+            metadataSettingsController.loadTableForNewConfig();
             metadataSettingsController.refresh();
         } else {
             nav.showMetadataSettings();
@@ -123,9 +123,10 @@ public interface ControllerBridge {
         if (cachedView != null) {
             ExperimentResult experimentResultController = (ExperimentResult) cachedView.getController();
             experimentResultController.setFields(inferences, retrived);
-            navigator.showExperimentResults();
+            navigator.getContainerLayoutController().getMenuController().enableExperimentResultBtn();
+            navigator.getContainerLayoutController().getMenuController().onResultClicked();
         } else {
-            navigator.showExperimentResults();
+            navigator.getContainerLayoutController().getMenuController().onResultClicked();
             experimentResultValuesInit(navigator, inferences, retrived);
         }
     }

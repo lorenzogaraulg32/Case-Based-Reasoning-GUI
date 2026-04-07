@@ -496,8 +496,24 @@ public class ValidationHelper {
             double maxX = Math.max(0, contentWidth - viewportWidth);
         });
 
+        //scrolling orizzontale
         bodyScroll.addEventFilter(ScrollEvent.SCROLL, e -> {
-            if (e.getDeltaY() != 0) {
+            double delta = e.getDeltaY();
+
+            if (delta != 0) {
+                double contentWidth = bodyGrid.getBoundsInLocal().getWidth();
+                double viewportWidth = bodyScroll.getViewportBounds().getWidth();
+                double maxX = Math.max(0, contentWidth - viewportWidth);
+
+                if (maxX > 0) {
+                    // sensibilità scroll: aumenta/diminuisci il divisore se vuoi più o meno velocità
+                    double pixelShift = -delta;
+                    double hDelta = pixelShift / maxX;
+
+                    double newHValue = Math.max(0, Math.min(1, bodyScroll.getHvalue() + hDelta));
+                    bodyScroll.setHvalue(newHValue);
+                }
+
                 e.consume();
             }
         });

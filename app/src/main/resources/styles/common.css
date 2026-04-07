@@ -245,4 +245,10 @@
 }
 
 
+.collapse_button {
+    -fx-background-color: transparent;
+    -fx-padding: 2 6 2 6;
+    -fx-cursor: hand;
+}
+
 

@@ -1,6 +1,8 @@
 package cbr_multi.gui.validation;
 
 import cbr_multi.gui.ControllerGUI;
+import cbr_multi.gui.utility.Collapser;
+import cbr_multi.gui.utility.SettingsModel;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.Regression.Regression;
 import cbrlib.packagedata.strategy.inference.Regression.validation.ValidationRegressionFoldsResults;
@@ -15,7 +17,6 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 
-import java.util.ArrayList;
 import java.util.Hashtable;
 
 import static cbr_multi.gui.validation.ValidationHelper.*;
@@ -30,12 +31,13 @@ public class ValidationController extends ControllerGUI {
     public VBox main_container;
     public Label warn_label;
 
-
     //target feature
     public VBox target_feature_container;
     public ChoiceBox<String> target_feature_box;
     public Label warn_label_selected_feature;
     public Button target_feature_conf_btn;
+    SettingsModel targetSettingsModel;
+    Collapser targetCollapser;
 
     //retrival
     public VBox retrival_container;
@@ -43,6 +45,8 @@ public class ValidationController extends ControllerGUI {
     public Label warn_label_retrival;
     public Button retrival_conf_btn;
     public VBox retrival_param_container;
+    SettingsModel retrivalSettingsModel;
+    Collapser retrivalCollapser;
 
     //inferenza
     public VBox inference_container;
@@ -52,17 +56,26 @@ public class ValidationController extends ControllerGUI {
     public VBox inference_param_container;
     public RadioButton radio_regressione;
     public RadioButton radio_classificazione;
+    SettingsModel inferenceSettingsModel;
+    Collapser inferenceCollapser;
 
     //validazione
-    public VBox validation_strategy_section;
+    public VBox validation_container;
     public ChoiceBox<String> validation_strategy_choice_box;
     public Button validation_conf_btn;
     public Label warn_label_validation_strategy;
     public VBox validation_param_container;
-
+    SettingsModel validationSettingsModel;
+    Collapser validationCollapser;
     //misc
     public VBox button_container;
     public VBox result_container;
+
+    //collapse
+    public Button vc_btn;
+    public Button ic_btn;
+    public Button rc_btn;
+    public Button fc_btn;
 
 
     @Override
@@ -70,6 +83,7 @@ public class ValidationController extends ControllerGUI {
         validationSectionInit();
         retrivalStrategySectionInit();
         inferenceSectionInit();
+        initCollapseBehaviour();
     }
 
 
@@ -179,12 +193,13 @@ public class ValidationController extends ControllerGUI {
                     try {
                         getMainManager().getValidationManager().setValidationStrategy(ValidationStrategy.newValidationStrategy(newValue));
                         getMainManager().getValidationManager().setValidationStrategyName(newValue);
-                        showSettings(validation_param_container,
-                                warn_label_validation_strategy,
-                                validation_conf_btn,
-                                getMainManager().getValidationManager().getValidationParametersSaved(),
+
+                        validationSettingsModel = new SettingsModel(validation_param_container, validation_conf_btn, warn_label_validation_strategy);
+
+                        validationSettingsModel.showSettings(getMainManager().getValidationManager().getValidationParametersSaved(),
                                 getMainManager().getValidationManager().getValidationParamFields(),
                                 getMainManager().getValidationManager().getValidationStrategy());
+
                     } catch (Exception e) {
                         //l'eccezione è solo quando arriva null al metodo che crea la nuova validation strategy
                         System.out.println("La strategia di validazione e' nulla!");
@@ -198,13 +213,15 @@ public class ValidationController extends ControllerGUI {
     }
 
     public void onSaveValidation(MouseEvent mouseEvent) {
-        onSaveStrategy(getMainManager().getValidationManager().getValidationStrategy(),
+        validationSettingsModel.onSaveStrategy(getMainManager().getValidationManager().getValidationStrategy(),
                 getMainManager().getValidationManager().getValidationParamFields(),
-                getMainManager().getValidationManager().getValidationParametersSaved(), warn_label_validation_strategy,
-                validation_conf_btn);
+                getMainManager().getValidationManager().getValidationParametersSaved());
 
     }
 
+    public void collapseValidationSection() {
+        validationCollapser.collapseViewSection(vc_btn);
+    }
 
 
 
@@ -213,6 +230,7 @@ public class ValidationController extends ControllerGUI {
     /------------------------------------*/
 
     private void targetFeatureSectionInit() {
+        targetSettingsModel = new SettingsModel(target_feature_container, target_feature_conf_btn, warn_label);
         warn_label_selected_feature.setVisible(true);
 
         target_feature_box.getItems().clear();
@@ -227,10 +245,6 @@ public class ValidationController extends ControllerGUI {
                 warn_label_selected_feature.setVisible(true);
                 target_feature_conf_btn.setDisable(false);
             }
-            System.out.println("===== DEBUG SELEZIONE TARGET =====");
-            System.out.println("Target Feature selected: " + getMainManager().getValidationManager().getTargetFeature());
-            System.out.println("Target Feature object: " + getMainManager().getValidationManager().getTargetFeature().getClass());
-            System.out.println("====================================");
         });
         if (!target_feature_box.getItems().isEmpty()) {
             target_feature_box.getSelectionModel().select(0);
@@ -254,7 +268,9 @@ public class ValidationController extends ControllerGUI {
         }
     }
 
-
+    public void collapseFeatureSection() {
+        targetCollapser.collapseViewSection(fc_btn);
+    }
 
 
 
@@ -275,10 +291,8 @@ public class ValidationController extends ControllerGUI {
                     try {
                         getMainManager().getValidationManager().setRetrivalStrategy(newRetrivalStrategy(newValue));
                         getMainManager().getValidationManager().setRetrivalStrategyName(newValue);
-                        showSettings(retrival_param_container,
-                                warn_label_retrival,
-                                retrival_conf_btn,
-                                getMainManager().getValidationManager().getRetrivalParametersSaved(),
+                        retrivalSettingsModel = new SettingsModel(retrival_param_container, retrival_conf_btn, warn_label_retrival);
+                        retrivalSettingsModel.showSettings(getMainManager().getValidationManager().getRetrivalParametersSaved(),
                                 getMainManager().getValidationManager().getRetrivalParameterFields(),
                                 getMainManager().getValidationManager().getRetrivalStrategy());
                     } catch (Exception e) {
@@ -297,11 +311,14 @@ public class ValidationController extends ControllerGUI {
      * Salva i parametri impostati dall'utente se validi, warning text altrimenti
      */
     public void onSaveRetrival() {
-        onSaveStrategy(getMainManager().getValidationManager().getRetrivalStrategy(),
+        retrivalSettingsModel.onSaveStrategy(getMainManager().getValidationManager().getRetrivalStrategy(),
                 getMainManager().getValidationManager().getRetrivalParameterFields(),
-                getMainManager().getValidationManager().getRetrivalParametersSaved(),
-                warn_label_retrival,
-                retrival_conf_btn);
+                getMainManager().getValidationManager().getRetrivalParametersSaved()
+        );
+    }
+
+    public void collapseRetrivalSection() {
+        retrivalCollapser.collapseViewSection(rc_btn);
     }
 
 
@@ -319,10 +336,8 @@ public class ValidationController extends ControllerGUI {
                             getMainManager().getValidationManager().setInferenceStrategy(Regression.newRegressionStrategy(newValue));
                         }
                         getMainManager().getValidationManager().setInferenceStrategyName(newValue);
-                        showSettings(inference_param_container,
-                                warn_label_inference,
-                                inference_conf_btn,
-                                getMainManager().getValidationManager().getInferenceParametersSaved(),
+                        inferenceSettingsModel = new SettingsModel(inference_param_container, inference_conf_btn, warn_label_inference);
+                        inferenceSettingsModel.showSettings(getMainManager().getValidationManager().getInferenceParametersSaved(),
                                 getMainManager().getValidationManager().getInferenceParameterFields(),
                                 getMainManager().getValidationManager().getInferenceStrategy()
                         );
@@ -356,11 +371,13 @@ public class ValidationController extends ControllerGUI {
     }
 
     public void onSaveInference() {
-        onSaveStrategy(getMainManager().getValidationManager().getInferenceStrategy(),
+        inferenceSettingsModel.onSaveStrategy(getMainManager().getValidationManager().getInferenceStrategy(),
                 getMainManager().getValidationManager().getInferenceParameterFields(),
-                getMainManager().getValidationManager().getInferenceParametersSaved(),
-                warn_label_inference,
-                inference_conf_btn);
+                getMainManager().getValidationManager().getInferenceParametersSaved());
+    }
+
+    public void collapseInferenceSection() {
+        inferenceCollapser.collapseViewSection(ic_btn);
     }
 
 
@@ -382,13 +399,16 @@ public class ValidationController extends ControllerGUI {
         }
     }
 
+    private void initCollapseBehaviour() {
+        //di default sono collapsed
+        retrivalCollapser = new Collapser(retrival_container);
+        inferenceCollapser = new Collapser(inference_container);
+        targetCollapser = new Collapser(target_feature_container);
+        validationCollapser = new Collapser(validation_container);
 
-
-
-
-    /*------------------------------------/
-                   UTILITY
-    /------------------------------------*/
-
-
+        retrivalCollapser.collapseViewSection(rc_btn);
+        inferenceCollapser.collapseViewSection(ic_btn);
+        targetCollapser.collapseViewSection(fc_btn);
+        validationCollapser.collapseViewSection(vc_btn);
+    }
 }

@@ -31,72 +31,60 @@ public class MenuController extends ControllerGUI {
 
     public void onFilesBTNClicked() {
         getNav().showFiles();
-        files_upload_btn.getStyleClass().add("active");
-        metadata_settings_button.getStyleClass().remove("active");
-        features_roles_btn.getStyleClass().remove("active");
-        experiment_btn.getStyleClass().remove("active");
-        validation_btn.getStyleClass().remove("active");
-        experiment_res_btn.getStyleClass().remove("active");
-        header.setText("Caricamento dei files");
+        setActive(files_upload_btn, "Caricamento dei files");
     }
 
     public void onMetadataSettingsClicked() {
         getNav().showMetadataSettings();
-        files_upload_btn.getStyleClass().remove("active");
-        metadata_settings_button.getStyleClass().add("active");
-        features_roles_btn.getStyleClass().remove("active");
-        experiment_btn.getStyleClass().remove("active");
-        validation_btn.getStyleClass().remove("active");
-        experiment_res_btn.getStyleClass().remove("active");
-        header.setText("Impostazione dei metadati");
+        setActive(metadata_settings_button, "Impostazione dei metadati");
     }
 
     public void onFeaturesRolesClicked() {
         getNav().showFeaturesRoles();
-        files_upload_btn.getStyleClass().remove("active");
-        metadata_settings_button.getStyleClass().remove("active");
-        features_roles_btn.getStyleClass().add("active");
-        experiment_btn.getStyleClass().remove("active");
-        validation_btn.getStyleClass().remove("active");
-        experiment_res_btn.getStyleClass().remove("active");
-        header.setText("Definizione dei ruoli");
+        setActive(features_roles_btn, "Definizione dei ruoli");
     }
 
     public void onExperimentClicked() {
         getNav().showExperiment();
-        files_upload_btn.getStyleClass().remove("active");
-        metadata_settings_button.getStyleClass().remove("active");
-        features_roles_btn.getStyleClass().remove("active");
-        experiment_btn.getStyleClass().add("active");
-        validation_btn.getStyleClass().remove("active");
-        experiment_res_btn.getStyleClass().remove("active");
-        header.setText("Esperimento");
+        setActive(experiment_btn, "Esperimento");
+
     }
 
     public void onValidationClicked() {
         getNav().showValidation();
-        files_upload_btn.getStyleClass().remove("active");
-        metadata_settings_button.getStyleClass().remove("active");
-        features_roles_btn.getStyleClass().remove("active");
-        experiment_btn.getStyleClass().remove("active");
-        validation_btn.getStyleClass().add("active");
-        experiment_res_btn.getStyleClass().remove("active");
-        header.setText("Validazione");
+        setActive(validation_btn, "Validazione");
+
     }
 
     public void onResultClicked() {
         getNav().showExperimentResults();
-        experiment_res_btn.getStyleClass().add("active");
-        files_upload_btn.getStyleClass().remove("active");
-        metadata_settings_button.getStyleClass().remove("active");
-        features_roles_btn.getStyleClass().remove("active");
-        experiment_btn.getStyleClass().remove("active");
-        validation_btn.getStyleClass().remove("active");
-        header.setText("Risultati Esperimento");
+        setActive(experiment_res_btn, "Risultati Esperimento");
+    }
+
+    /* !!!!!! EVENTUALI NUOVI BOTTONI VANNO AGGIUNTI ALL'ARRAY!!!!! */
+    private void setActive(Button activeButton, String headerText) {
+        Button[] buttons = {
+                files_upload_btn,
+                metadata_settings_button,
+                features_roles_btn,
+                experiment_btn,
+                validation_btn,
+                experiment_res_btn
+        };
+
+        for (Button button : buttons) {
+            button.getStyleClass().remove("active");
+        }
+
+        if (!activeButton.getStyleClass().contains("active")) {
+            activeButton.getStyleClass().add("active");
+        }
+
+        header.setText(headerText);
     }
 
 
-    public void enableExperimentResultBtn(){
+    public void enableExperimentResultBtn() {
         experiment_res_btn.setDisable(false);
     }
 }

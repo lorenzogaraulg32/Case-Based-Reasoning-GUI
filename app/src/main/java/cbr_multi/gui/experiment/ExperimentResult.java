@@ -4,6 +4,7 @@ import cbr_multi.gui.ControllerGUI;
 import cbr_multi.gui.utility.Collapser;
 import cbr_multi.gui.utility.SettingsModel;
 import cbrlib.caso.CaseResult;
+import cbrlib.feature.Feature;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.InferenceResult;
@@ -322,10 +323,21 @@ public class ExperimentResult extends ControllerGUI {
 
             //mostro valori delle features dei casi recuperati e coloro la cella in base all'omogeneità
             for (String nome : nomiFeature) {
-                Label value = new Label(retrivedCase.getFeature(nome).getValoreToString());
-                value.getStyleClass().addAll("value");
-                card.getChildren().add(value);
-                parseColor(value, nome);
+                Label l = new Label();
+
+                Feature feature = retrivedCase.getFeature(nome);
+                Object value = (feature != null) ? feature.getValore() : null;
+
+                if (value == null) {
+                    System.out.println("Valore nullo rilevato per feature: " + nome);
+                    l.setText("");
+                } else {
+                    l.setText(value.toString());
+                }
+
+                l.getStyleClass().add("value");
+                card.getChildren().add(l);
+                parseColor(l, nome);
                 addVerticalBlackSeparator(card);
             }
             retrived_value_container.getChildren().add(card);
@@ -598,7 +610,7 @@ public class ExperimentResult extends ControllerGUI {
             collapser.collapseViewSection(btn);
         }
     }
-    
+
 
     public void collapseBehaviourAll(MouseEvent mouseEvent) {
         boolean atLeastOneExtended = false;

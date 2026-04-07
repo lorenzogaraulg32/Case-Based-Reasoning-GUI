@@ -41,6 +41,12 @@ public class SettingsModel {
         param_container.getChildren().clear();
         mappaSettings.clear();
 
+        if (strategy == null) {
+            isSaved.set(false);
+            paramsNotSaved(saveBtn, "Strategia non disponibile");
+            return;
+        }
+
         //recupero dei parametri
         ArrayList<String> parametri = new ArrayList<>(strategy.getParameter());
         parametri.sort((a, b) -> {

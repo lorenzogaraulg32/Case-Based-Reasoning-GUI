@@ -9,7 +9,6 @@ import cbrlib.plugin_components.type_feature.metadata_feature.MetadataDouble;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-import javafx.util.converter.DoubleStringConverter;
 
 import java.util.ArrayList;
 import java.util.function.UnaryOperator;
@@ -83,6 +82,12 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         opzionaleCheck();
 
         ArrayList<Object> range = mc.getRange();
+        if (range == null || range.size() < 2) {
+            warning_label.setVisible(true);
+            setBadLabel(warning_label);
+            warning_label.setText("Range metadato non valido");
+            return new TextField();
+        }
         ArrayList<String> rangeAsString = new ArrayList<>();
         for (Object o : range) {
             rangeAsString.add(String.valueOf(o));
@@ -144,6 +149,13 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
         Spinner<Double> spinner = new Spinner<>();
         ArrayList<Object> range = md.getRange();
 
+        if (range == null || range.size() < 2) {
+            warning_label.setVisible(true);
+            setBadLabel(warning_label);
+            warning_label.setText("Range metadato non valido");
+            return new Spinner<>();
+        }
+
         double min = (Double) range.get(0);
         double max = (Double) range.get(1);
         double step = Math.max((max - min) / 100, 0.1);
@@ -163,7 +175,7 @@ public class ExperimentNewCaseCardController extends ControllerGUI {
             }
 
             // solo numeri positivi con decimali opzionali
-            if (newText.matches("\\d*(\\.\\d*)?")) {
+            if (newText.matches("-?\\d*(\\.\\d*)?")) {
                 return change;
             }
 

@@ -58,6 +58,10 @@ public class StrategyValidator {
     }
 
     public static String checkInferenceSingle(Metadata targetFeatureMetadata, Strategy inferenceStrategy, AtomicBoolean inferenceParametersSaved) {
+        if (targetFeatureMetadata == null) {
+            return "Metadata del target non disponibile";
+        }
+
         String tipo = targetFeatureMetadata.getTipo();
 
         if (inferenceStrategy == null) {
@@ -123,7 +127,6 @@ public class StrategyValidator {
             return "Valori nuovo caso incorretti";
         }
     }
-
 
 
 }

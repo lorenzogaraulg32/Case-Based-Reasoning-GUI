@@ -137,20 +137,27 @@ public class ProtoCard extends ControllerGUI {
         }
         settingsModel.onSaveStrategy(selectedInference, paramFields, paramSaved);
         if (paramSaved.get()) {
-            if (isRegression) {
-                proto_value.setText(String.valueOf(
-                        resController.getMainManager().getConfigManager().getPackData().applyRegOperator(
-                                false,
-                                resController.getRetrived(),
-                                nome_feature.getText(),
-                                (Regression) selectedInference).getResult()));
-            } else {
-                proto_value.setText(
-                        resController.getMainManager().getConfigManager().getPackData().applyClasOperator(
-                                false,
-                                resController.getRetrived(),
-                                nome_feature.getText(),
-                                (Classification) selectedInference).getResult());
+            try {
+                if (isRegression) {
+                    proto_value.setText(String.valueOf(
+                            resController.getMainManager().getConfigManager().getPackData().applyRegOperator(
+                                    false,
+                                    resController.getRetrived(),
+                                    nome_feature.getText(),
+                                    (Regression) selectedInference).getResult()));
+                } else {
+                    proto_value.setText(
+                            resController.getMainManager().getConfigManager().getPackData().applyClasOperator(
+                                    false,
+                                    resController.getRetrived(),
+                                    nome_feature.getText(),
+                                    (Classification) selectedInference).getResult());
+                }
+            } catch (Exception e) {
+                proto_value.setText("none");
+                warn_label.setVisible(true);
+                setBadLabel(warn_label);
+                warn_label.setText("Operatore non applicabile");
             }
         }
     }

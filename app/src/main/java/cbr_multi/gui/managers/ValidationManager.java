@@ -1,6 +1,5 @@
-package cbr_multi.gui.validation;
+package cbr_multi.gui.managers;
 
-import cbr_multi.gui.managers.MainManager;
 import cbrlib.metadata.Metadata;
 import cbrlib.packagedata.PackData;
 import cbrlib.packagedata.strategy.inference.InferenceBase;
@@ -94,10 +93,16 @@ public class ValidationManager {
         System.out.println("===================================");
 
 
-        PackData packData = mainManager.getConfigManager().getPackData();
         warn_label.setVisible(true);
         setBadLabel(warn_label);
         String warning = "";
+
+
+        PackData packData = mainManager.getConfigManager().getPackData();
+        if (packData == null) {
+            warn_label.setText("Datapack non disponibile");
+            return false;
+        }
 
 
         //check 1 targetFeature sia stata salvata

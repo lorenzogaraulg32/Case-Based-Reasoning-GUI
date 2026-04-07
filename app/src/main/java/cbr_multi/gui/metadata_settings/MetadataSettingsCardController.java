@@ -58,6 +58,7 @@ public class MetadataSettingsCardController extends ControllerGUI {
     }
 
     public void refresh() {
+        if (metadataProprieta == null || status == null || card == null || getMainManager() == null) return;
         resetStatus();
         addIcons();
         getMainManager().getConfigManager().validateMetadata(this.metadataProprieta, getMainManager().getFileManager());

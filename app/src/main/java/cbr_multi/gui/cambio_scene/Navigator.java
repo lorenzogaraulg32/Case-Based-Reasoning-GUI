@@ -56,7 +56,7 @@ public class Navigator {
             containerLayoutController.getMenuController().onFeaturesRolesClicked();
             containerLayoutController.getMenuController().onFilesBTNClicked();
 
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -83,7 +83,7 @@ public class Navigator {
             containerLayoutController.setContent(cached.view);
 
 
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }

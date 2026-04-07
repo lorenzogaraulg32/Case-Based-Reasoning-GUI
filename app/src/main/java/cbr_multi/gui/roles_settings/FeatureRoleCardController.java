@@ -73,14 +73,15 @@ public class FeatureRoleCardController extends ControllerGUI implements Controll
     }
 
 
-
-
     //gestione dello spinner del peso, con listener e init
     private void weigthSetUp() {
 
+        double initialWeight = metadata.getPeso() != null ? metadata.getPeso() : 1.0;
+
+
         SpinnerValueFactory.DoubleSpinnerValueFactory valueFactory =
                 new SpinnerValueFactory.DoubleSpinnerValueFactory(
-                        minValue, maxValue, metadata.getPeso(), step
+                        minValue, maxValue, initialWeight, step
                 );
 
         weight.setValueFactory(valueFactory);

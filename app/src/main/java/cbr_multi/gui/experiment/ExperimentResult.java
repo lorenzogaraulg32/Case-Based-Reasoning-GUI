@@ -89,7 +89,7 @@ public class ExperimentResult extends ControllerGUI {
     public VBox prototype_container;
     public HBox proto_value_container;
     public ScrollPane prototype_scroll;
-    private final Map<Collapser, Button> allCardsCollapser = new HashMap();
+    private final Map<Collapser, Button> allCardsCollapser = new HashMap<>();
 
     //----------- Predizione -----------//
     public VBox prediction_res_container;
@@ -148,8 +148,8 @@ public class ExperimentResult extends ControllerGUI {
             return;
         }
         //controllo inferenza
-        if (activeInference == null) {
-            warn_label.setText("Inferenza non selezionata");
+        if (activeInference == null || activeInference.getResults() == null) {
+            warn_label.setText("Inferenza non selezionata o non eseguita");
             return;
         }
 
@@ -186,6 +186,13 @@ public class ExperimentResult extends ControllerGUI {
         //Inferenza
         inference_box.getItems().clear();
         activeInference = null;
+
+        if (inferences == null) {
+            warn_label.setText("Nessuna inferenza disponibile");
+            setBadLabel(warn_label);
+            return;
+        }
+
         for (InferenceModel i : inferences) {
             if (i.isConsidered()) {
                 inference_box.getItems().add(i.getStrategyName());
@@ -205,7 +212,7 @@ public class ExperimentResult extends ControllerGUI {
             }
         }
         op_vista_box_categoriche.getItems().addAll(supportedClass);
-        op_vista_box_categoriche.getSelectionModel().select(0);
+
 
         op_vista_box_numeriche.getItems().clear();
         activeViewNumeric = null;
@@ -216,8 +223,13 @@ public class ExperimentResult extends ControllerGUI {
             }
         }
         op_vista_box_numeriche.getItems().addAll(supportedReg);
-        op_vista_box_numeriche.getSelectionModel().select(0);
 
+        if (!op_vista_box_categoriche.getItems().isEmpty()) {
+            op_vista_box_categoriche.getSelectionModel().select(0);
+        }
+        if (!op_vista_box_numeriche.getItems().isEmpty()) {
+            op_vista_box_numeriche.getSelectionModel().select(0);
+        }
     }
 
     private void choicheBoxInit() {
@@ -225,6 +237,11 @@ public class ExperimentResult extends ControllerGUI {
         inference_box.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null && !newVal.equals(oldVal)) {
                 activeInference = null;
+                if (inferences == null) {
+                    warn_label.setText("Nessuna inferenza disponibile");
+                    setBadLabel(warn_label);
+                    return;
+                }
                 for (InferenceModel i : inferences) {
                     if (i.isConsidered()) {
                         if (i.getStrategyName().equals(newVal)) {
@@ -273,6 +290,7 @@ public class ExperimentResult extends ControllerGUI {
     }
 
     public void onSaveNum(MouseEvent mouseEvent) {
+        if (numericSettingsModel == null || activeViewNumeric == null) return;
         numericSettingsModel.onSaveStrategy(activeViewNumeric,
                 numericParameterFields,
                 numericParametersSaved
@@ -280,6 +298,7 @@ public class ExperimentResult extends ControllerGUI {
     }
 
     public void onSaveCat(MouseEvent mouseEvent) {
+        if (categoricSettingsModel == null || activeViewCategoriche == null) return;
         categoricSettingsModel.onSaveStrategy(activeViewCategoriche,
                 catParameterFields,
                 catParametersSaved
@@ -323,8 +342,8 @@ public class ExperimentResult extends ControllerGUI {
 
             //mostro valori delle features dei casi recuperati e coloro la cella in base all'omogeneità
             for (String nome : nomiFeature) {
+                if (packData.getAllFeaturesUsage().get(nome) == 0) continue;
                 Label l = new Label();
-
                 Feature feature = retrivedCase.getFeature(nome);
                 Object value = (feature != null) ? feature.getValore() : null;
 
@@ -359,8 +378,18 @@ public class ExperimentResult extends ControllerGUI {
 
         //recupero il metadato
         Metadata metadata = packData.getMetadataByNome(nomeFeature);
+        if (metadata == null) {
+            warn_label.setText("Metadata non trovato per la feature: " + nomeFeature);
+            setBadLabel(warn_label);
+            return;
+        }
         //recupero l'operazione supportata
         SupportedOperation supportedOp = metadata.getClass().getAnnotation(SupportedOperation.class);
+        if (supportedOp == null) {
+            warn_label.setText("meatdato senza SupportedOperation");
+            setBadLabel(warn_label);
+            return;
+        }
         var supportedTypes = Arrays.asList(supportedOp.SupportedType());
 
         try {
@@ -368,8 +397,11 @@ public class ExperimentResult extends ControllerGUI {
             if (supportedTypes.contains(OperationType.InferenceClassification)) {
                 InferenceResult<String> result = packData.applyClasOperator(false, retrieved, nomeFeature, activeViewCategoriche);
 
-                if (result == null) System.out.println(nomeFeature + " -> risultato nullo");
-
+                if (result == null) {
+                    viewColorMap.put(nomeFeature, null);
+                    viewValueMap.put(nomeFeature, null);
+                    return;
+                }
 
                 String level = result.getResult(); // per classificazione il livello è nel result
                 Double numeric = null;
@@ -387,8 +419,11 @@ public class ExperimentResult extends ControllerGUI {
             else if (supportedTypes.contains(OperationType.InferenceRegression)) {
                 InferenceResult<Double> result = packData.applyRegOperator(false, retrieved, nomeFeature, activeViewNumeric);
 
-                if (result == null) System.out.println(nomeFeature + " -> risultato nullo");
-
+                if (result == null) {
+                    viewColorMap.put(nomeFeature, null);
+                    viewValueMap.put(nomeFeature, null);
+                    return;
+                }
 
                 Double numeric = result.getResult(); // per regressione il valore numerico è nel result
                 String level = null;
@@ -409,9 +444,6 @@ public class ExperimentResult extends ControllerGUI {
 
         } catch (Exception e) {
             System.out.println(nomeFeature + " -> errore nel calcolo omogeneità: " + e.getMessage());
-
-            //! Questo è il workaroud per quando l'utente sceglie strategie che non hanno colorazione/valori nelle mappe,
-            //! quindi in teoria non sono ancora supportate come operatori di vista
             warn_label.setText("Startegie scelte non supportate dal sistema");
             setBadLabel(warn_label);
         }
@@ -445,6 +477,7 @@ public class ExperimentResult extends ControllerGUI {
         ArrayList<String> nomiFeature = getMainManager().getConfigManager().getPackData().getNomiFeature();
         for (String nome : nomiFeature) {
             //devo escludere le feature che hanno ruolo 0.
+            if (getMainManager().getConfigManager().getPackData().getAllFeaturesUsage().get(nome) == 0) continue;
             getVistaParametesrFeature(getMainManager().getConfigManager().getPackData(), retrived, nome);
             Label nLabel = new Label(nome);
             nLabel.getStyleClass().addAll("value", "header");
@@ -462,6 +495,8 @@ public class ExperimentResult extends ControllerGUI {
     private void loadPrototypeTable() {
         //pulizia
         proto_value_container.getChildren().clear();
+        allCardsCollapser.clear();
+
         PackData packData = getMainManager().getConfigManager().getPackData();
         int i = 0;
         for (String nomeFeature : packData.getNomiFeature()) {
@@ -610,7 +645,6 @@ public class ExperimentResult extends ControllerGUI {
             collapser.collapseViewSection(btn);
         }
     }
-
 
     public void collapseBehaviourAll(MouseEvent mouseEvent) {
         boolean atLeastOneExtended = false;

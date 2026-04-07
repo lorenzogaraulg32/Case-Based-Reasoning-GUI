@@ -16,20 +16,24 @@
         <padding>
             <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
         </padding>
-        <HBox>
-            <Label alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" minWidth="150.0" text="Operatori vista" textFill="GREEN">
+        <HBox maxWidth="1.7976931348623157E308">
+            <Label alignment="CENTER" contentDisplay="CENTER" minWidth="150.0" text="Operatori vista" textFill="GREEN">
               <font>
                   <Font name="System Bold" size="18.0" />
               </font>
             </Label>
+            <HBox alignment="CENTER_RIGHT" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+                <padding>
+                    <Insets right="20.0" />
+                </padding>
+                <Label onMouseClicked="#collapseBehaviourAll" styleClass="collapse_all" text="expande/collapse all" textFill="RED" underline="true" />
+            </HBox>
         </HBox>
         <Separator prefWidth="200.0" />
-      <HBox maxWidth="1.7976931348623157E308" spacing="10.0">
-         <children>
-                <Label styleClass="sub_title" text="Categoriche" />
-               <Button fx:id="cvc_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#collapseCatViewOperatorsSection" styleClass="collapse_button" />
-         </children>
-      </HBox>
+        <HBox maxWidth="1.7976931348623157E308" spacing="10.0">
+            <Label styleClass="sub_title" text="Categoriche" />
+            <Button fx:id="cvc_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#collapseCatViewOperatorsSection" styleClass="collapse_button" />
+        </HBox>
           <Separator>
               <VBox.margin>
                   <Insets top="-10.0" />
@@ -109,7 +113,20 @@
             </VBox.margin>
             </VBox>
             <VBox fx:id="prototype_container" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="10.0">
-                <Label styleClass="sub_title" text="Prototipo" />
+            <HBox>
+               <children>
+                      <Label styleClass="sub_title" text="Prototipo" />
+                   <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                       <HBox.margin>
+                           <Insets />
+                       </HBox.margin>
+                       <padding>
+                           <Insets right="20.0" />
+                       </padding>
+                       <Label fx:id="collapse_all" onMouseClicked="#collapseBehaviourAllProto" styleClass="collapse_all" text="expande/collapse all" textFill="RED" underline="true" />
+                   </HBox>
+               </children>
+            </HBox>
                 <Separator prefWidth="200.0">
                <VBox.margin>
                   <Insets top="-10.0" />

@@ -88,6 +88,7 @@ public class ExperimentResult extends ControllerGUI {
     public VBox prototype_container;
     public HBox proto_value_container;
     public ScrollPane prototype_scroll;
+    private final Map<Collapser, Button> allCardsCollapser = new HashMap();
 
     //----------- Predizione -----------//
     public VBox prediction_res_container;
@@ -95,6 +96,10 @@ public class ExperimentResult extends ControllerGUI {
     public VBox prediction_value_container;
     public ScrollPane prediction_scroll;
     public HBox res_hbox;
+
+
+    private final ArrayList<Collapser> allCollapser = new ArrayList<>();
+
 
     @Override
     public void init() {
@@ -474,6 +479,9 @@ public class ExperimentResult extends ControllerGUI {
         } else {
             protoCard.getStyleClass().add("card-odd");
         }
+
+        allCardsCollapser.put(cardController.collapser, cardController.c_btn);
+
         return protoCard;
     }
 
@@ -563,11 +571,51 @@ public class ExperimentResult extends ControllerGUI {
         catContainerCollapser = new Collapser(cat_container_vista);
         numContainerCollapser = new Collapser(num_container_vista);
 
+        allCollapser.add(catContainerCollapser);
+        allCollapser.add(numContainerCollapser);
+
         catContainerCollapser.collapseViewSection(cvc_btn);
         numContainerCollapser.collapseViewSection(nvc_btn);
     }
 
+    public void collapseBehaviourAllProto(MouseEvent mouseEvent) {
+        boolean atLeastOneExtended = false;
 
+        for (Collapser collapser : allCardsCollapser.keySet()) {
+            if (!collapser.isCollapsed()) {
+                atLeastOneExtended = true;
+                break;
+            }
+        }
+
+        for (Map.Entry<Collapser, Button> entry : allCardsCollapser.entrySet()) {
+            Collapser collapser = entry.getKey();
+            Button btn = entry.getValue();
+
+            collapser.setCollapsed(!atLeastOneExtended);
+            collapser.collapseViewSection(btn);
+        }
+    }
+    
+
+    public void collapseBehaviourAll(MouseEvent mouseEvent) {
+        boolean atLeastOneExtended = false;
+        for (Collapser collapser : allCollapser) {
+            if (!collapser.isCollapsed()) {
+                atLeastOneExtended = true;
+                break;
+            }
+        }
+
+        for (Collapser collapser : allCollapser) {
+            collapser.setCollapsed(!atLeastOneExtended);
+        }
+
+
+        catContainerCollapser.collapseViewSection(cvc_btn);
+        numContainerCollapser.collapseViewSection(nvc_btn);
+    }
+    
 
     /*---------------------------------/
              GETTER E SETTER

@@ -17,6 +17,7 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.Hashtable;
 
 import static cbr_multi.gui.validation.ValidationHelper.*;
@@ -30,12 +31,14 @@ public class ValidationController extends ControllerGUI {
 
     public VBox main_container;
     public Label warn_label;
+    public Label collapse_all;
 
     //target feature
     public VBox target_feature_container;
     public ChoiceBox<String> target_feature_box;
     public Label warn_label_selected_feature;
     public Button target_feature_conf_btn;
+
     SettingsModel targetSettingsModel;
     Collapser targetCollapser;
 
@@ -70,6 +73,9 @@ public class ValidationController extends ControllerGUI {
     //misc
     public VBox button_container;
     public VBox result_container;
+
+    ArrayList<Collapser> allCollapser = new ArrayList<>();
+
 
     //collapse
     public Button vc_btn;
@@ -405,6 +411,30 @@ public class ValidationController extends ControllerGUI {
         inferenceCollapser = new Collapser(inference_container);
         targetCollapser = new Collapser(target_feature_container);
         validationCollapser = new Collapser(validation_container);
+
+        allCollapser.add(retrivalCollapser);
+        allCollapser.add(inferenceCollapser);
+        allCollapser.add(targetCollapser);
+        allCollapser.add(validationCollapser);
+
+        retrivalCollapser.collapseViewSection(rc_btn);
+        inferenceCollapser.collapseViewSection(ic_btn);
+        targetCollapser.collapseViewSection(fc_btn);
+        validationCollapser.collapseViewSection(vc_btn);
+    }
+
+    public void collapseBehaviourAll(MouseEvent mouseEvent) {
+        boolean atLeastOneExtended = false;
+        for (Collapser collapser : allCollapser) {
+            if (!collapser.isCollapsed()) {
+                atLeastOneExtended = true;
+                break;
+            }
+        }
+
+        for (Collapser collapser : allCollapser) {
+            collapser.setCollapsed(!atLeastOneExtended);
+        }
 
         retrivalCollapser.collapseViewSection(rc_btn);
         inferenceCollapser.collapseViewSection(ic_btn);

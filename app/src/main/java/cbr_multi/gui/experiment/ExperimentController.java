@@ -65,6 +65,8 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
     Collapser inferenceCollapser;
 
 
+    ArrayList<Collapser> allCollapser = new ArrayList<>();
+
     @Override
     public void init() {
         horizontalScrollingEnabler(new_case_scroll);
@@ -435,8 +437,30 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
         retrivalCollapser = new Collapser(retrival_section);
         inferenceCollapser = new Collapser(inference_section);
 
+        allCollapser.add(retrivalCollapser);
+        allCollapser.add(inferenceCollapser);
+
         retrivalCollapser.collapseViewSection(rc_btn);
         inferenceCollapser.collapseViewSection(ic_btn);
+    }
+
+
+    public void collapseBehaviourAll(MouseEvent mouseEvent) {
+        boolean atLeastOneExtended = false;
+        for (Collapser collapser : allCollapser) {
+            if (!collapser.isCollapsed()) {
+                atLeastOneExtended = true;
+                break;
+            }
+        }
+
+        for (Collapser collapser : allCollapser) {
+            collapser.setCollapsed(!atLeastOneExtended);
+        }
+
+        retrivalCollapser.collapseViewSection(rc_btn);
+        inferenceCollapser.collapseViewSection(ic_btn);
+
     }
 
 }

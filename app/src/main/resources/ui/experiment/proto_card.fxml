@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+
+<AnchorPane maxWidth="300.0" minWidth="300.0" prefWidth="300.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cbr_multi.gui.experiment.ProtoCard">
+   <children>
+      <VBox alignment="TOP_CENTER" maxHeight="320.0" maxWidth="300.0" minHeight="100.0" minWidth="300.0" prefWidth="300.0" spacing="10.0" AnchorPane.bottomAnchor="43.0" AnchorPane.topAnchor="0.0">
+          <padding>
+              <Insets bottom="10.0" />
+          </padding>
+      
+      
+         <Separator prefWidth="200.0" />
+          <HBox alignment="TOP_CENTER" spacing="10.0">
+      
+              <Label fx:id="nome_feature" text="Nomefeature">
+               <font>
+                  <Font size="14.0" />
+               </font>
+            </Label>
+              <Button fx:id="c_btn" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#collapseSection" styleClass="collapse_button" />
+          </HBox>
+          <Separator prefWidth="200.0" />
+          <VBox fx:id="inference_container" alignment="TOP_CENTER" spacing="10.0">
+              <ChoiceBox fx:id="box" prefWidth="150.0" />
+              <Label fx:id="warn_label" text="Label" />
+              <Button fx:id="save_btn" mnemonicParsing="false" onMouseClicked="#saveParam" styleClass="strategy_save_btn" text="Salva" />
+              <Separator prefWidth="200.0" />
+              <VBox fx:id="param_container" prefHeight="180.0" prefWidth="280.0">
+               <padding>
+                  <Insets left="10.0" right="10.0" />
+               </padding>
+            </VBox>
+          </VBox>
+      
+          <stylesheets>
+              <URL value="@../../styles/common.css" />
+              <URL value="@../../styles/experiment/experiment_result.css" />
+              <URL value="@../../styles/strategy_parameter_selection.css" />
+          </stylesheets>
+      </VBox>
+      <VBox alignment="CENTER" maxHeight="43.0" maxWidth="1.7976931348623157E308" minHeight="43.0" prefHeight="43.0" spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+         <children>
+             <Separator prefWidth="200.0" />
+             <Label fx:id="proto_value" alignment="CENTER" contentDisplay="CENTER" styleClass="proto_value" text="Valore Prototipale">
+                 <font>
+                 <Font size="14.0" />
+                 </font>
+               <VBox.margin>
+                  <Insets bottom="10.0" />
+               </VBox.margin>
+             </Label>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

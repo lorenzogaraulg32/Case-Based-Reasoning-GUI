@@ -33,7 +33,7 @@ public class ValidationHelper {
     /**
      * visualizza i parametri usati per l'ultima validazione
      */
-    static void showValidationParameters(MainManager mainManager, String targetFeature, String validationStrategy, String retrivalStrategy, String inferenceStrategy ,VBox result_container) {
+    static void showValidationParameters(MainManager mainManager, String targetFeature, String validationStrategy, String retrivalStrategy, String inferenceStrategy, VBox result_container) {
         ExperimentManager experimentManager = mainManager.getExperimentManager();
 
         //titolo e separator
@@ -72,11 +72,6 @@ public class ValidationHelper {
     }
 
 
-
-
-
-
-
     /*------------------------------------/
              RISULTATI REGRESSIONE
     /------------------------------------*/
@@ -85,7 +80,6 @@ public class ValidationHelper {
      * Visualizza i risultati della validazione se questa è una regressione
      */
     static void showValidationRegressionResults(ValidationRegressionFoldsResults res, VBox result_container) {
-
         VBox genericResultsContainer = parametersContainerCreator();
 
 
@@ -144,9 +138,6 @@ public class ValidationHelper {
 
         result_container.getChildren().add(genericResultsContainer);
     }
-
-
-
 
 
 

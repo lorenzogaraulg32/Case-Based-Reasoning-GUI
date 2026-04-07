@@ -455,7 +455,7 @@ public class PackData {
         if (config == null)
         {
             Logger.writeLogsErr("PackData", "this Feature has no metadata");
-            throw new IllegalArgumentException("");
+            throw new IllegalArgumentException("this Feature has no metadata");
         }
         else if ( !(Arrays.asList( config.getClass().getAnnotation(SupportedOperation.class).SupportedType() ).contains(OperationType.InferenceRegression)) )
         {

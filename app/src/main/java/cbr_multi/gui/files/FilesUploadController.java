@@ -202,6 +202,8 @@ public class FilesUploadController extends ControllerGUI implements ControllerBr
 
         if (configFile != null) {
             config_label.setText(configFile.getAbsolutePath());
+        }else{
+            config_label.setText("Selezionare file di configurazione da caricare");
         }
 
         if (getMainManager().getFileManager().isDefaultGenerated()) {
@@ -211,7 +213,6 @@ public class FilesUploadController extends ControllerGUI implements ControllerBr
         } else {
             default_conf_btn.setDisable(false);
             default_conf_label.setText("E' possibile generare una configurazione di default. Attenzione, questa azione rimuovera' il file di configurazione se presente");
-            config_label.setText("Selezionare file di configurazione da caricare");
         }
     }
 

@@ -17,6 +17,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 
+import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -139,12 +140,18 @@ public class ProtoCard extends ControllerGUI {
         if (paramSaved.get()) {
             try {
                 if (isRegression) {
-                    proto_value.setText(String.valueOf(
-                            resController.getMainManager().getConfigManager().getPackData().applyRegOperator(
+                    double result = ((Number) resController.getMainManager()
+                            .getConfigManager()
+                            .getPackData()
+                            .applyRegOperator(
                                     false,
                                     resController.getRetrived(),
                                     nome_feature.getText(),
-                                    (Regression) selectedInference).getResult()));
+                                    (Regression) selectedInference
+                            ).getResult()).doubleValue();
+
+                    DecimalFormat df = new DecimalFormat("#.##");
+                    proto_value.setText(df.format(result));
                 } else {
                     proto_value.setText(
                             resController.getMainManager().getConfigManager().getPackData().applyClasOperator(
@@ -154,6 +161,7 @@ public class ProtoCard extends ControllerGUI {
                                     (Classification) selectedInference).getResult());
                 }
             } catch (Exception e) {
+                e.printStackTrace();
                 proto_value.setText("none");
                 warn_label.setVisible(true);
                 setBadLabel(warn_label);

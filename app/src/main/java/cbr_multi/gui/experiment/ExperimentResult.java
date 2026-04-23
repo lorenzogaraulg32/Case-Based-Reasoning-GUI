@@ -688,5 +688,9 @@ public class ExperimentResult extends ControllerGUI {
         this.retrived = retrived;
     }
 
+    public void resetWarn(){
+        warn_label.setText("");
+    }
+
 
 }

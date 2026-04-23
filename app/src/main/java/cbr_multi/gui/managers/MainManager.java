@@ -17,7 +17,6 @@ public class MainManager implements ControllerBridge {
     private final Navigator navigator;
 
     public MainManager(Navigator navigator) {
-
         this.navigator = navigator;
         this.fileManager = new FileManager();
         this.configManager = new ConfigManager();

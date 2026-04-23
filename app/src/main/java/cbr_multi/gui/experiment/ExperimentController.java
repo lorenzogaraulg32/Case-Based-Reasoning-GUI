@@ -317,10 +317,51 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
         warn_label.setVisible(true);
         setBadLabel(warn_label);
 
-        HashMap<String, String> caso = getNewCaseFromTable();
+        /*HashMap<String, String> caso = getNewCaseFromTable();
         if (caso == null) {
             return;
         }
+        */
+
+
+        HashMap<String, String> caso = new HashMap<>();
+
+        caso.put("age", "25");
+        caso.put("height", "180");
+        caso.put("weight", "75");
+
+        caso.put("team", "Milan");
+        //caso.put("position", "Midfielder");
+
+        caso.put("experience_years", "5");
+        caso.put("preferred_foot", "right");
+
+        // composito (opzionale)
+        caso.put("skills", "passing;vision;control");
+
+        // composito (strongRange=true → obbligatorio e valido)
+        caso.put("injury_history", "none");
+
+        caso.put("speed", "7");
+        caso.put("stamina", "8");
+        caso.put("strength", "6");
+
+        caso.put("nationality", "Italy");
+
+        caso.put("contract_years", "3");
+        caso.put("market_value", "40");
+
+        // opzionale
+        caso.put("traits", "leader");
+
+        caso.put("passing_accuracy", "85");
+        caso.put("goals_last_season", "10");
+
+        // opzionale composito
+        caso.put("training_focus", "passing;vision");
+
+        caso.put("assists_last_season", "7");
+
         String[] orderedValues = buildOrderedCaseValues(caso);
 
         //se il result è null la validazione è andata abuon fine, altrimenti mostro il msg di errore
@@ -337,7 +378,6 @@ public class ExperimentController extends ControllerGUI implements ControllerBri
             if (retrived == null) {
                 return;
             }
-
 
             if (isRegression) {
                 boolean esito = getMainManager().getExperimentManager().runRegressionExperiment(retrived, packData, warn_label);

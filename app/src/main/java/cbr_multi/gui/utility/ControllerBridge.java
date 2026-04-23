@@ -123,6 +123,7 @@ public interface ControllerBridge {
         if (cachedView != null) {
             ExperimentResult experimentResultController = (ExperimentResult) cachedView.getController();
             experimentResultController.setFields(inferences, retrived);
+            experimentResultController.resetWarn();
             navigator.getContainerLayoutController().getMenuController().enableExperimentResultBtn();
             navigator.getContainerLayoutController().getMenuController().onResultClicked();
         } else {

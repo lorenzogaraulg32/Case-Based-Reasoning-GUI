@@ -37,7 +37,7 @@ The project was developed with the objective of making an existing command-line 
 - JavaFX
 - FXML
 - CSS
-- Maven
+- Gradle
 - Case-Based Reasoning engine integration
 - Plugin-based strategy discovery
 
@@ -68,6 +68,55 @@ The main workflow supported by the application is:
 9. Run validation procedures
 10. Analyze validation metrics and confusion matrices
 
+### How to Run
+
+The project can be executed using the Gradle wrapper.
+
+On Linux/macOS:
+
+```bash
+./gradlew run
+```
+
+On Windows:
+
+```bash
+gradlew.bat run
+```
+
+To build the project:
+
+```bash
+./gradlew build
+```
+
+On Windows:
+
+```bash
+gradlew.bat build
+```
+
+To run the tests:
+
+```bash
+./gradlew test
+```
+
+On Windows:
+
+```bash
+gradlew.bat test
+```
+
+The project can also be executed from an IDE by configuring the Gradle run task or the appropriate JavaFX application entry point.
+
+### Notes and Limitations
+
+- If `customConfig` files are modified, the dataset must be reloaded for the changes to take effect.
+- This is because custom configuration files define how dataset values are loaded and interpreted.
+- Confusion matrices are used to display classification validation results.
+- Some parts of the application depend on the external CBR engine and on compatible dataset/configuration files.
+
 ### Thesis Document
 
 The full thesis document is available in the `docs/` folder:
@@ -81,7 +130,7 @@ This project was developed as a university thesis project.
 The codebase reflects the requirements, constraints, and development context of the thesis work.  
 Some parts of the application depend on the external CBR engine and on specific configuration/data files.
 
-Running the project in a new environment may require setting up the required engine dependencies, JavaFX runtime, and compatible input files.
+Running the project in a new environment may require setting up the required engine dependencies, JavaFX runtime, Gradle configuration, and compatible input files.
 
 ### License / Usage
 
@@ -92,7 +141,7 @@ All rights are reserved. No permission is granted to copy, modify, distribute, o
 
 ## Italiano
 
-CBR-Experiment-Studio è un’applicazione desktop sviluppata in JavaFX come progetto di tesi.
+Case-Based-Reasoning-GUI è un’applicazione desktop sviluppata in JavaFX come progetto di tesi.
 
 L’obiettivo del progetto era progettare e sviluppare un ambiente grafico per la configurazione e l’esecuzione di esperimenti in sistemi Case-Based Reasoning.
 
@@ -127,7 +176,7 @@ Il progetto nasce con l’obiettivo di rendere più accessibile, configurabile e
 - JavaFX
 - FXML
 - CSS
-- Maven
+- Gradle
 - Integrazione con motore Case-Based Reasoning
 - Scoperta dinamica di strategie tramite sistema a plugin
 
@@ -158,6 +207,55 @@ Il flusso principale supportato dall’applicazione è:
 9. Esecuzione delle procedure di validazione
 10. Analisi delle metriche di validazione e delle matrici di confusione
 
+### Come eseguire il progetto
+
+Il progetto può essere avviato tramite il Gradle wrapper.
+
+Su Linux/macOS:
+
+```bash
+./gradlew run
+```
+
+Su Windows:
+
+```bash
+gradlew.bat run
+```
+
+Per effettuare la build:
+
+```bash
+./gradlew build
+```
+
+Su Windows:
+
+```bash
+gradlew.bat build
+```
+
+Per eseguire i test:
+
+```bash
+./gradlew test
+```
+
+Su Windows:
+
+```bash
+gradlew.bat test
+```
+
+Il progetto può essere eseguito anche da un IDE configurando il task Gradle di esecuzione o l’entry point JavaFX appropriato.
+
+### Note e limitazioni
+
+- Se vengono modificati i file `customConfig`, è necessario ricaricare il dataset affinché le modifiche abbiano effetto.
+- Questo perché i file di configurazione personalizzati definiscono il modo in cui i valori del dataset vengono caricati e interpretati.
+- Le matrici di confusione vengono utilizzate per visualizzare i risultati della validazione nei problemi di classificazione.
+- Alcune parti dell’applicazione dipendono dal motore CBR esterno e da file dataset/configurazione compatibili.
+
 ### Documento di tesi
 
 Il documento completo della tesi è disponibile nella cartella `docs/`:
@@ -171,7 +269,7 @@ Il progetto è stato sviluppato come progetto di tesi universitario.
 La struttura del codice riflette i requisiti, i vincoli e il contesto di sviluppo del lavoro di tesi.  
 Alcune parti dell’applicazione dipendono dal motore CBR esterno e da specifici file di configurazione/dataset.
 
-L’esecuzione del progetto in un nuovo ambiente potrebbe richiedere la configurazione delle dipendenze del motore, del runtime JavaFX e di file di input compatibili.
+L’esecuzione del progetto in un nuovo ambiente potrebbe richiedere la configurazione delle dipendenze del motore, del runtime JavaFX, della configurazione Gradle e di file di input compatibili.
 
 ### Licenza / Utilizzo
 

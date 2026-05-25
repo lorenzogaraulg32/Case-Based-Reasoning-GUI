@@ -1,19 +1,29 @@
-# Ignore Gradle project-specific cache directory
-.gradle
-/.idea/
-.vscode
+# Gradle
+.gradle/
+build/
+*/build/
 
-# Ignore Gradle build output directory
-build
-app/bin
-app/build
-app/data/specificfile/*
-!app/data/specificfile/.gitkeep
+# IDE / editor
+.idea/
+.vscode/
+*.iml
 
-#ignore some code
-app/src/main/java/cbrlib/packagedata/strategy/analysis
-app/src/main/java/cbrlib/plugin_components/analysis
+# OS files
+.DS_Store
+Thumbs.db
 
-#ignore data file in test particolari
+# Build output
+app/bin/
+app/build/
+
+# Application generated data
+app/data/
+
+
+# Ignored code / external or generated analysis components
+app/src/main/java/cbrlib/packagedata/strategy/analysis/
+app/src/main/java/cbrlib/plugin_components/analysis/
+
+# Test datasets / local experimental data
 app/src/test/java/testparticolari/adataset/*
 !app/src/test/java/testparticolari/adataset/.gitkeep
